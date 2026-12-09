@@ -1,0 +1,83 @@
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+
+import { Association } from '@/components/home/Association'
+import { Contact } from '@/components/home/Contact'
+import { Hero } from '@/components/home/Hero'
+import { LatestPosts } from '@/components/home/LatestPosts'
+import { Partners } from '@/components/home/Partners'
+import { PressMediaStrip } from '@/components/home/PressMediaStrip'
+import { ProjectRail } from '@/components/home/ProjectRail'
+import { Social } from '@/components/home/Social'
+import { SiteShell } from '@/components/layout/SiteShell'
+import { JsonLd } from '@/components/seo/JsonLd'
+import { heroTitle, institutionalText, pickLocalized } from '@/content/institutional'
+import {
+  getLatestPosts,
+  getPartners,
+  getPressMedia,
+  getProjects,
+  getSiteSettings,
+} from '@/lib/data/queries'
+import { isLocale, locales, type Locale } from '@/lib/i18n'
+import { homePath } from '@/lib/i18n/routes'
+import { organizationJsonLd } from '@/lib/seo/jsonld'
+import { buildMetadata, ogImageFrom } from '@/lib/seo/metadata'
+
+type Params = Promise<{ locale: string }>
+
+/** La landing existe dans toutes les locales (interface traduite, texte institutionnel en repli FR). */
+const homeAlternates = Object.fromEntries(locales.map((l) => [l, homePath(l)])) as Record<
+  Locale,
+  string
+>
+
+/** Description par défaut : première phrase du texte institutionnel (aucun texte inventé). */
+function defaultDescription(locale: Locale): string {
+  const { text } = pickLocalized(institutionalText, locale)
+  const first = text.split(/(?<=\.)\s/)[0] ?? text
+  return first.length > 300 ? `${first.slice(0, 297)}…` : first
+}
+
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { locale } = await params
+  if (!isLocale(locale)) return {}
+  const settings = await getSiteSettings(locale)
+  const title =
+    settings.homeMetaTitle || `${pickLocalized(heroTitle, locale).text} — ${settings.siteName}`
+  return buildMetadata({
+    locale,
+    title,
+    description: settings.homeMetaDescription || defaultDescription(locale),
+    paths: homeAlternates,
+    image: ogImageFrom(settings.homeOgImage, settings.defaultOgImage),
+    siteName: settings.organizationName,
+  })
+}
+
+export default async function HomePage({ params }: { params: Params }) {
+  const { locale } = await params
+  if (!isLocale(locale)) notFound()
+
+  const [settings, projects, press, posts, partners] = await Promise.all([
+    getSiteSettings(locale),
+    getProjects(locale),
+    getPressMedia(locale),
+    getLatestPosts(locale, 3),
+    getPartners(locale),
+  ])
+
+  return (
+    <SiteShell locale={locale} alternates={homeAlternates}>
+      <JsonLd data={organizationJsonLd(settings)} />
+      <Hero locale={locale} />
+      <Association locale={locale} />
+      <ProjectRail projects={projects} locale={locale} />
+      <PressMediaStrip items={press} locale={locale} />
+      <LatestPosts posts={posts} locale={locale} />
+      <Partners partners={partners} locale={locale} />
+      <Social profiles={settings.socialProfiles} locale={locale} />
+      <Contact settings={settings} locale={locale} />
+    </SiteShell>
+  )
+}

@@ -1,0 +1,213 @@
+/**
+ * Libellés d’interface (FR — langue source).
+ * Le texte institutionnel et le titre du hero ne sont PAS ici : voir `src/content/institutional.ts`.
+ */
+import { systemLabels } from '../system'
+
+const fr = {
+  common: {
+    skipToContent: 'Aller au contenu',
+    homeLabel: systemLabels.fr.homeLabel,
+    externalLink: '(nouvel onglet)',
+    loading: 'Chargement…',
+    sourceLanguageNotice: 'Contenu disponible en français',
+  },
+  nav: {
+    home: 'Accueil',
+    label: 'Navigation principale',
+    association: 'L’association',
+    projects: 'Projets',
+    news: 'Actualités',
+    partners: 'Partenaires',
+    contact: 'Contact',
+    openMenu: 'Ouvrir le menu',
+    closeMenu: 'Fermer le menu',
+    menu: 'Menu',
+  },
+  language: {
+    label: 'Langue',
+    choose: 'Choisir la langue',
+    current: 'langue actuelle',
+    unavailable: 'indisponible pour cette page',
+  },
+  hero: {
+    eyebrow: 'Les Amis du Judaïsme Marocain — AJM',
+    ctaProjects: 'Découvrir les projets',
+    ctaNews: 'Voir les actualités',
+  },
+  association: {
+    heading: 'L’association',
+    axesHeading: 'Les axes de l’AJM',
+  },
+  projects: {
+    heading: 'Projets AJM',
+    seeNews: 'Voir les actualités du projet',
+    count: '{n} projets',
+    scrollHint: 'Faites défiler pour voir tous les projets',
+    previous: 'Projets précédents',
+    next: 'Projets suivants',
+  },
+  press: {
+    heading: 'AJM dans la presse',
+    subheading: 'Ils parlent d’AJM',
+    pause: 'Mettre le défilement en pause',
+    play: 'Reprendre le défilement',
+  },
+  latestNews: {
+    heading: 'Dernières nouvelles et événements',
+    seeAll: 'Toutes les actualités',
+    empty: 'Aucune publication pour le moment.',
+  },
+  partners: {
+    heading: 'Partenaires',
+  },
+  social: {
+    heading: 'Réseaux sociaux',
+    follow: 'Suivre l’AJM sur {network}',
+  },
+  contact: {
+    heading: 'Contact',
+    office: 'Bureau',
+    headOffice: 'Siège social',
+    phone: 'Téléphone',
+    email: 'E-mail',
+    formHeading: 'Écrire à l’AJM',
+    name: 'Nom',
+    emailField: 'E-mail',
+    subject: 'Sujet',
+    subjectPlaceholder: 'Choisir un sujet',
+    message: 'Message',
+    consent:
+      'J’accepte que les informations saisies soient utilisées par l’AJM pour répondre à ma demande.',
+    required: 'obligatoire',
+    submit: 'Envoyer le message',
+    sending: 'Envoi en cours…',
+    success:
+      'Merci, votre message a bien été envoyé. L’AJM vous répondra dans les meilleurs délais.',
+    errorSummary: 'Le formulaire contient des erreurs :',
+    errors: {
+      name: 'Indiquez votre nom (2 à 120 caractères).',
+      email: 'Indiquez une adresse e-mail valide.',
+      subject: 'Choisissez un sujet.',
+      message: 'Écrivez un message (10 à 5 000 caractères).',
+      consent: 'Votre accord est nécessaire pour traiter la demande.',
+      rateLimited: 'Trop de messages envoyés. Merci de réessayer dans quelques minutes.',
+      spam: 'Le message n’a pas pu être envoyé. Merci de réessayer.',
+      unavailable:
+        'Le formulaire est momentanément indisponible. Vous pouvez écrire directement à {email}.',
+      generic: 'Une erreur est survenue. Merci de réessayer ou d’écrire à {email}.',
+    },
+    subjects: {
+      general: 'Information générale',
+      partnership: 'Proposition de partenariat',
+      documents: 'Partage de documents ou témoignages',
+      press: 'Presse',
+    },
+  },
+  footer: {
+    contactHeading: 'Contact',
+    navHeading: 'Navigation',
+    legalHeading: 'Informations',
+    manageCookies: 'Gérer les cookies',
+    iconsCredit: 'Icônes : Streamline Flex (CC BY 4.0)',
+    rights: '© {year} Les Amis du Judaïsme Marocain — AJM',
+  },
+  news: {
+    pageTitle: 'Page {page}',
+    statPosts: 'publications',
+    statPostsOne: 'publication',
+    statProjects: 'projets',
+    title: 'Actualités',
+    intro: 'Actualités, événements et actions de l’association, par projet.',
+    breadcrumb: 'Fil d’Ariane',
+    total: '{n} publications',
+    totalOne: '1 publication',
+    filterLabel: 'Filtrer par projet',
+    allProjects: 'Tous les projets',
+    resultsFor: '{n} publications pour « {project} »',
+    resultsForOne: '1 publication pour « {project} »',
+    emptyTitle: 'Aucune publication pour ce projet',
+    emptyText:
+      'Ce projet n’a pas encore de publication dans cette langue. Consultez l’ensemble des actualités.',
+    emptyAll: 'Aucune publication n’est disponible pour le moment.',
+    seeAll: 'Voir toutes les actualités',
+    pagination: 'Pagination',
+    previousPage: 'Page précédente',
+    nextPage: 'Page suivante',
+    pageOf: 'Page {page} sur {total}',
+    readMore: 'Lire la suite',
+  },
+  article: {
+    inBrief: 'En bref',
+    project: 'Projet',
+    dates: 'Dates',
+    location: 'Lieu',
+    published: 'Publié le',
+    updated: 'Mis à jour le',
+    type: 'Type',
+    languages: 'Langues disponibles',
+    gallery: 'Galerie',
+    attribution: 'Attribution',
+    publisher: 'Publié par',
+    author: 'Auteur',
+    contributors: 'Contributeurs',
+    partners: 'Partenaires',
+    credits: 'Crédits',
+    related: 'À lire aussi',
+    backToNews: 'Retour aux actualités',
+    machineTranslated: 'Cet article a été traduit automatiquement depuis le français.',
+    readOriginal: 'Lire la version originale',
+    dateRange: 'du {start} au {end}',
+  },
+  actionTypes: {
+    event: 'Événement',
+    conference: 'Conférence',
+    'study-trip': 'Voyage d’étude',
+    exhibition: 'Exposition',
+    show: 'Spectacle',
+    publication: 'Publication',
+    announcement: 'Annonce',
+    other: 'Action',
+  },
+  media: {
+    openImage: 'Agrandir l’image {n}',
+    close: 'Fermer',
+    previous: 'Image précédente',
+    next: 'Image suivante',
+    position: 'Image {n} sur {total}',
+    externalContent: 'Contenu externe ({provider})',
+    loadExternal: 'Charger le contenu',
+    externalNotice:
+      'Ce contenu est hébergé par {provider}. Son chargement peut déposer des cookies tiers.',
+    openExternal: 'Ouvrir sur {provider}',
+    video: 'Vidéo',
+  },
+  consent: {
+    title: 'Cookies et mesure d’audience',
+    description:
+      'Le site utilise des cookies nécessaires à son fonctionnement. Avec votre accord, il utilise aussi des outils de mesure d’audience. Vous pouvez modifier votre choix à tout moment.',
+    acceptAll: 'Tout accepter',
+    rejectAll: 'Tout refuser',
+    customize: 'Personnaliser',
+    save: 'Enregistrer mes choix',
+    preferencesTitle: 'Préférences de cookies',
+    always: 'Toujours actif',
+    categories: {
+      necessary: 'Nécessaires',
+      necessaryText: 'Indispensables au fonctionnement du site et à la mémorisation de vos choix.',
+      analytics: 'Mesure d’audience',
+      analyticsText:
+        'Statistiques de visite anonymisées (Google Analytics 4 via Google Tag Manager).',
+      marketing: 'Marketing et contenus tiers',
+      marketingText:
+        'Contenus de plateformes tierces et éventuels tags publicitaires. Aucun n’est utilisé à ce jour.',
+    },
+  },
+  notFound: systemLabels.fr.notFound,
+  error: systemLabels.fr.error,
+}
+
+export default fr
+
+type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> }
+export type Dictionary = Widen<typeof fr>

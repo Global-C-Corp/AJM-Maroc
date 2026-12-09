@@ -1,0 +1,39 @@
+import type { ReactNode } from 'react'
+
+import { getPartners, getSiteSettings } from '@/lib/data/queries'
+import type { Locale } from '@/lib/i18n'
+
+import { Footer } from './Footer'
+import { Header } from './Header'
+import type { Alternates } from './types'
+
+/** En-tête + contenu principal (cible du lien d’évitement) + pied de page. */
+export async function SiteShell({
+  locale,
+  alternates,
+  current,
+  children,
+}: {
+  locale: Locale
+  alternates: Alternates
+  current?: 'news'
+  children: ReactNode
+}) {
+  const [settings, partners] = await Promise.all([getSiteSettings(locale), getPartners(locale)])
+  const sections = { partners: partners.length > 0 }
+  return (
+    <>
+      <Header
+        locale={locale}
+        alternates={alternates}
+        settings={settings}
+        current={current}
+        sections={sections}
+      />
+      <main id="contenu" tabIndex={-1} className="flex-1 focus:outline-none">
+        {children}
+      </main>
+      <Footer locale={locale} settings={settings} sections={sections} />
+    </>
+  )
+}

@@ -1,0 +1,340 @@
+@import 'tailwindcss';
+
+/*
+ * Design system AJM V1 — THÈME CLAIR UNIQUEMENT (docs/specs/03_DESIGN_SYSTEM.md).
+ * Interdits : color-scheme: dark, light-dark(), data-theme="dark", variante dark:.
+ *
+ * Architecture : tokens globaux → tokens sémantiques → utilitaires Tailwind → composants AJM.
+ */
+
+/* La variante `dark:` est neutralisée : elle ne correspond à aucun sélecteur. */
+@custom-variant dark (&:where(.ajm-dark-mode-is-out-of-scope));
+
+@theme {
+  /* Palette remise à zéro : seules les couleurs du design system existent. */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+
+  /* Tokens globaux — marque */
+  --color-blue-ribbon-50: #edf5ff;
+  --color-blue-ribbon-100: #d7e8ff;
+  --color-blue-ribbon-200: #b9d8ff;
+  --color-blue-ribbon-300: #88c0ff;
+  --color-blue-ribbon-400: #509eff;
+  --color-blue-ribbon-500: #2879ff;
+  --color-blue-ribbon-600: #145dff;
+  --color-blue-ribbon-700: #0a44eb;
+  --color-blue-ribbon-800: #0f38be;
+  --color-blue-ribbon-900: #133495;
+  --color-blue-ribbon-950: #11225a;
+
+  /* Tokens globaux — neutres */
+  --color-neutral-0: #ffffff;
+  --color-neutral-50: #f6f8fc;
+  --color-neutral-100: #eef1f7;
+  --color-neutral-200: #dfe4ee;
+  --color-neutral-500: #6b7590;
+  --color-neutral-600: #525b74;
+  --color-neutral-800: #262c3d;
+  --color-neutral-900: #171b27;
+  --color-neutral-950: #0d1019;
+
+  /* Tokens sémantiques V1 */
+  --color-bg: #ffffff;
+  --color-bg-subtle: #edf5ff;
+  --color-bg-muted: #f6f8fc;
+  --color-surface: #ffffff;
+  --color-fg: #171b27;
+  --color-fg-muted: #525b74;
+  --color-border: #dfe4ee;
+  --color-brand: #145dff;
+  --color-brand-hover: #0a44eb;
+  --color-brand-strong: #0f38be;
+  --color-on-brand: #ffffff;
+  --color-on-brand-muted: #d7e8ff;
+  --color-accent: #ffd528;
+  --color-accent-hover: #ffdf5c;
+  --color-accent-active: #f5c800;
+  --color-on-accent: #11225a;
+  --color-focus: #11225a;
+  --color-deep: #11225a;
+  --color-danger: #b3261e;
+  --color-danger-subtle: #fdecea;
+  --color-success: #1e6b3a;
+  --color-success-subtle: #e7f5ec;
+
+  /* Typographie — familles (surchargées par script, voir plus bas) */
+  --font-heading: var(--font-zilla-slab), 'Zilla Slab', Georgia, serif;
+  --font-body: var(--font-ibm-plex-sans), 'IBM Plex Sans', system-ui, sans-serif;
+  --font-sans: var(--font-body);
+
+  /* Typographie — échelle (taille / interlignage / graisse) */
+  --text-display-xl: clamp(2.5rem, 1.55rem + 3.2vw, 4rem);
+  --text-display-xl--line-height: 1.0625;
+  --text-display-xl--font-weight: 700;
+  --text-display-l: clamp(2.25rem, 1.6rem + 2.3vw, 3.25rem);
+  --text-display-l--line-height: 1.115;
+  --text-display-l--font-weight: 700;
+  --text-h1: clamp(2rem, 1.55rem + 1.6vw, 2.75rem);
+  --text-h1--line-height: 1.11;
+  --text-h1--font-weight: 700;
+  --text-h2: clamp(1.75rem, 1.45rem + 1.1vw, 2.25rem);
+  --text-h2--line-height: 1.14;
+  --text-h2--font-weight: 700;
+  --text-h3: 1.5rem;
+  --text-h3--line-height: 1.21;
+  --text-h3--font-weight: 600;
+  --text-body-l: 1.125rem;
+  --text-body-l--line-height: 1.61;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.59;
+  --text-body-s: 0.9375rem;
+  --text-body-s--line-height: 1.53;
+  --text-label: 0.875rem;
+  --text-label--line-height: 1.43;
+  --text-label--font-weight: 500;
+  --text-button: 1rem;
+  --text-button--line-height: 1.25;
+  --text-button--font-weight: 600;
+
+  /* Rayons */
+  --radius-*: initial;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+
+  /* Conteneur principal */
+  --container-page: 77.5rem; /* 1240px */
+  --container-prose: 44rem;
+
+  /* Ombres */
+  --shadow-card: 0 1px 2px rgb(17 34 90 / 0.06), 0 8px 24px -12px rgb(17 34 90 / 0.18);
+  --shadow-raised: 0 12px 32px -12px rgb(17 34 90 / 0.28);
+
+  --animate-marquee: ajm-marquee var(--marquee-duration, 40s) linear infinite;
+  @keyframes ajm-marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(calc(-50% * var(--marquee-dir, 1)));
+    }
+  }
+}
+
+/* Polices par script. TODO(AJM): typographies AR/HE définitives. */
+:root:lang(ar) {
+  --font-heading: var(--font-plex-arabic), 'IBM Plex Sans Arabic', 'Noto Naskh Arabic', sans-serif;
+  --font-body: var(--font-plex-arabic), 'IBM Plex Sans Arabic', 'Noto Naskh Arabic', sans-serif;
+}
+:root:lang(he) {
+  --font-heading: var(--font-plex-hebrew), 'IBM Plex Sans Hebrew', 'Noto Sans Hebrew', sans-serif;
+  --font-body: var(--font-plex-hebrew), 'IBM Plex Sans Hebrew', 'Noto Sans Hebrew', sans-serif;
+}
+/* Un fragment français (texte institutionnel non traduit) garde la typographie latine. */
+:lang(fr),
+:lang(en) {
+  --font-heading: var(--font-zilla-slab), 'Zilla Slab', Georgia, serif;
+  --font-body: var(--font-ibm-plex-sans), 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-block-start: 6rem;
+  }
+
+  /* Header + filtre projets sticky : le focus clavier ne doit pas être masqué (WCAG 2.4.11). */
+  html:has([data-sticky-filter]) {
+    scroll-padding-block-start: 10.5rem;
+  }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-body);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+  }
+
+  /* Sur fond de marque, le focus utilise l’accent jaune. */
+  .on-brand :focus-visible {
+    outline-color: var(--color-accent);
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Icônes directionnelles : retournées en RTL. Jamais les logos, photos, documents. */
+  [dir='rtl'] .directional-icon {
+    transform: scaleX(-1);
+  }
+
+  /* Contenu riche des articles (Lexical). Propriétés logiques uniquement (RTL). */
+  .prose-ajm {
+    font-size: var(--text-body-l);
+    line-height: var(--text-body-l--line-height);
+    color: var(--color-fg);
+    overflow-wrap: break-word;
+  }
+  .prose-ajm > * + * {
+    margin-block-start: 1.25em;
+  }
+  .prose-ajm h2 {
+    margin-block-start: 2.2em;
+    font-family: var(--font-heading);
+    font-size: var(--text-h2);
+    line-height: var(--text-h2--line-height);
+    font-weight: 700;
+    color: var(--color-deep);
+  }
+  .prose-ajm h3 {
+    margin-block-start: 1.8em;
+    font-family: var(--font-heading);
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+    font-weight: 600;
+    color: var(--color-deep);
+  }
+  .prose-ajm h2 + *,
+  .prose-ajm h3 + * {
+    margin-block-start: 0.75em;
+  }
+  /* Liens et listes : uniquement le texte éditorial (pas les galeries / contenus intégrés). */
+  .prose-ajm :is(p, li, blockquote, h2, h3) a {
+    color: var(--color-brand-strong);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    border-radius: var(--radius-sm);
+  }
+  .prose-ajm :is(p, li, blockquote, h2, h3) a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .prose-ajm > :is(ul, ol),
+  .prose-ajm li > :is(ul, ol) {
+    padding-inline-start: 1.4em;
+  }
+  .prose-ajm > ul,
+  .prose-ajm li > ul {
+    list-style: disc;
+  }
+  .prose-ajm > ol,
+  .prose-ajm li > ol {
+    list-style: decimal;
+  }
+  .prose-ajm > :is(ul, ol) > li + li,
+  .prose-ajm li > :is(ul, ol) > li + li {
+    margin-block-start: 0.4em;
+  }
+  .prose-ajm > :is(ul, ol) > li::marker,
+  .prose-ajm li > :is(ul, ol) > li::marker {
+    color: var(--color-brand);
+  }
+  .prose-ajm li > :is(ul, ol) {
+    margin-block-start: 0.4em;
+  }
+  .prose-ajm blockquote {
+    margin-block: 2em;
+    padding-block: 0.25em;
+    padding-inline-start: 1.25em;
+    border-inline-start: 4px solid var(--color-accent);
+    font-family: var(--font-heading);
+    font-size: 1.375rem;
+    line-height: 1.45;
+    color: var(--color-deep);
+  }
+  .prose-ajm strong {
+    font-weight: 600;
+  }
+  .prose-ajm figure {
+    margin-block: 2.5rem;
+  }
+  :root:lang(ar) .prose-ajm,
+  :root:lang(he) .prose-ajm {
+    line-height: 1.8;
+  }
+}
+
+@utility section-pad {
+  padding-block: clamp(52px, 6vw, 96px);
+}
+
+@utility page-container {
+  inline-size: 100%;
+  max-inline-size: var(--container-page);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+}
+
+@utility visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-blue-ribbon-300) transparent;
+}
+
+/*
+ * Deux sections consécutives de même fond (sections optionnelles absentes) : pas de double
+ * espacement vertical. Hors @layer pour primer sur l’utilitaire section-pad.
+ */
+.section-pad.bg-bg-muted + .section-pad.bg-bg-muted,
+.section-pad:not([class*='bg-']) + .section-pad:not([class*='bg-']) {
+  padding-block-start: 0;
+}

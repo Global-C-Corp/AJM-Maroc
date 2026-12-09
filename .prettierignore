@@ -1,0 +1,8 @@
+.next
+node_modules
+pnpm-lock.yaml
+src/payload-types.ts
+src/app/(payload)/admin/importMap.js
+src/components/ui/icons.generated.ts
+src/migrations/*.json
+docs/specs
