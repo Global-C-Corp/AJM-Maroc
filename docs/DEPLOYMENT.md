@@ -33,8 +33,9 @@ ni dans un champ Payload public.
 
 ## 3. Build et migrations
 
-- Commande de build Vercel : `pnpm build:deploy` (= `payload migrate`, seed si `SEED_ON_DEPLOY`, puis
-  `next build`).
+- Build Vercel : le script `vercel-build` de `package.json` lance `pnpm build:deploy`
+  (= `payload migrate`, seed si `SEED_ON_DEPLOY`, puis `next build`). Aucune commande à saisir dans
+  le tableau de bord ; une surcharge « Build Command » éventuelle doit rester `pnpm build:deploy`.
 - Le schéma est versionné dans `src/migrations/`. Après toute modification de collection :
   `pnpm migrate:create`, relire, committer. Ne jamais modifier la production à la main.
 - Le build n’accède pas à la base pour générer les pages : elles sont rendues à la demande puis
@@ -44,9 +45,8 @@ ni dans un champ Payload public.
 
 ## 3 bis. Preview Vercel (branche de développement)
 
-1. Importer `Global-C-Corp/AJM-Maroc` dans Vercel. Framework : **Next.js** ; Build Command :
-   `pnpm build:deploy`. Tant que `main` ne contient pas l’application, le déploiement de production
-   de `main` échoue : c’est attendu.
+1. Importer `Global-C-Corp/AJM-Maroc` dans Vercel. Framework : **Next.js** (la commande de build
+   vient du script `vercel-build`).
 2. Storage → **Neon** (région Frankfurt, sans branche par preview) relié au projet pour
    **Preview** uniquement → crée `DATABASE_URL`.
 3. Storage → **Blob** (accès public) relié pour **Preview** uniquement → crée `BLOB_READ_WRITE_TOKEN`.
