@@ -1,4 +1,5 @@
 import type { Media } from '@/payload-types'
+import { getSiteUrl } from '@/lib/site-url'
 
 export type MediaSize = 'thumbnail' | 'card' | 'large' | 'og'
 
@@ -59,6 +60,5 @@ export function toImage(value: unknown, size?: MediaSize): ImageData | null {
 
 export function absoluteUrl(path: string): string {
   if (/^https?:\/\//.test(path)) return path
-  const base = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/$/, '')
-  return `${base}${path.startsWith('/') ? '' : '/'}${path}`
+  return `${getSiteUrl()}${path.startsWith('/') ? '' : '/'}${path}`
 }

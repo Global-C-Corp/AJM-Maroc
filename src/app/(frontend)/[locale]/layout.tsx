@@ -14,6 +14,7 @@ import { Providers } from '@/components/layout/Providers'
 import { consentBootstrapScript, type ConsentMode } from '@/lib/consent'
 import { getSiteSettings } from '@/lib/data/queries'
 import { getDictionary, getDirection, isLocale } from '@/lib/i18n'
+import { getSiteUrl } from '@/lib/site-url'
 
 import '../globals.css'
 
@@ -55,7 +56,7 @@ export function generateStaticParams() {
 }
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+  metadataBase: new URL(getSiteUrl()),
   applicationName: 'AJM — Les Amis du Judaïsme Marocain',
   formatDetection: { telephone: false },
 }

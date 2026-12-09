@@ -3,6 +3,8 @@
  *
  *   pnpm seed                 → projets + réglages (+ admin si SEED_ADMIN_EMAIL/PASSWORD et aucun utilisateur)
  *   pnpm seed -- --demo       → ajoute des publications de DÉMONSTRATION (refusé en production)
+ *   pnpm seed:deploy          → étape de build Vercel : n’agit que si SEED_ON_DEPLOY est défini
+ *                               (`1` → projets + réglages ; `demo` → + démonstration, previews uniquement)
  *
  * Les publications de démonstration sont clairement marquées « [Démo] » et ne doivent
  * jamais être publiées en production.
@@ -15,7 +17,20 @@ import { contactSeed, projectSeeds } from '@/content/institutional'
 import { TRANSLATION_QUEUE } from '@/hooks/translation'
 import { isTranslationConfigured } from '@/lib/translation/provider'
 
-const demo = process.argv.includes('--demo')
+const deployMode = process.argv.includes('--deploy')
+const seedOnDeploy = process.env.SEED_ON_DEPLOY?.trim()
+if (deployMode && !seedOnDeploy) {
+  console.log('[seed] SEED_ON_DEPLOY non défini : seed ignoré.')
+  process.exit(0)
+}
+const demo = process.argv.includes('--demo') || (deployMode && seedOnDeploy === 'demo')
+// Sur Vercel, seule la production est concernée (les previews ont leur propre base).
+const productionEnv = process.env.VERCEL_ENV
+  ? process.env.VERCEL_ENV === 'production'
+  : process.env.NODE_ENV === 'production'
+if (demo && productionEnv) {
+  throw new Error('Le seed de démonstration est interdit en production.')
+}
 
 const payload = await getPayload({ config })
 const log = (msg: string) => payload.logger.info(`[seed] ${msg}`)
@@ -79,11 +94,8 @@ if (users.totalDocs === 0 && process.env.SEED_ADMIN_EMAIL && process.env.SEED_AD
   log(`administrateur créé : ${process.env.SEED_ADMIN_EMAIL}`)
 }
 
-// --- Démonstration (local uniquement) ------------------------------------
+// --- Démonstration (local et previews uniquement) ------------------------
 if (demo) {
-  if (process.env.NODE_ENV === 'production')
-    throw new Error('Le seed de démonstration est interdit en production.')
-
   const text = (t: string, format = 0) => ({
     type: 'text',
     text: t,

@@ -64,13 +64,11 @@ export function getTranslationProvider(): TranslationProvider | null {
   if (!name) return null
   const provider = providers[name]
   if (!provider) return null
-  if (
-    provider.name === 'pseudo' &&
-    process.env.NODE_ENV === 'production' &&
-    !process.env.ALLOW_PSEUDO_TRANSLATION
-  ) {
+  if (provider.name === 'pseudo') {
     // Le pseudo-fournisseur ne doit jamais publier de faux contenus en production.
-    return null
+    // Toléré sur un build de production hors prod (preview Vercel) avec ALLOW_PSEUDO_TRANSLATION.
+    if (process.env.VERCEL_ENV === 'production') return null
+    if (process.env.NODE_ENV === 'production' && !process.env.ALLOW_PSEUDO_TRANSLATION) return null
   }
   return provider
 }

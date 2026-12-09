@@ -18,26 +18,45 @@ ci-dessous est à réaliser (ou à valider) par l’AJM.
 | ---------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------- |
 | `DATABASE_URL`                           | oui                | Chaîne Neon (pooled), distincte par environnement                                                             |
 | `PAYLOAD_SECRET`                         | oui                | `openssl rand -hex 32` ; le build échoue en production sans elle                                              |
-| `NEXT_PUBLIC_SITE_URL`                   | oui                | URL canonique sans slash final (TODO(AJM) : `https://ajm-maroc.org` ou `www`)                                 |
+| `NEXT_PUBLIC_SITE_URL`                   | oui (production)   | URL canonique sans slash final (TODO(AJM) : `https://ajm-maroc.org` ou `www`). Preview : laisser vide         |
 | `BLOB_READ_WRITE_TOKEN`                  | oui (prod/preview) | Créé automatiquement en liant un store Vercel Blob au projet                                                  |
 | `CRON_SECRET`                            | oui                | Secret du cron Vercel (envoyé en `Authorization: Bearer`)                                                     |
 | `TRANSLATION_PROVIDER`                   | non                | TODO(AJM). Vide : aucune traduction automatique (statut « erreur » explicite, le FR s’enregistre normalement) |
 | `CONTACT_DELIVERY` / `CONTACT_RECIPIENT` | non                | TODO(AJM). Vide : le formulaire répond « indisponible » et invite à écrire par e-mail                         |
 | `TRUST_CLOUDFLARE`                       | non                | `true` uniquement si tout le trafic passe par le proxy Cloudflare (voir §6)                                   |
 | `NEXT_PUBLIC_GTM_ID`                     | non                | Sinon : Réglages du site → Mesure d’audience                                                                  |
+| `SEED_ON_DEPLOY`                         | non                | `1` : 11 projets + coordonnées au build ; `demo` : + publications « [Démo] » (previews seulement)             |
+| `ALLOW_PSEUDO_TRANSLATION`               | non                | Preview seulement, avec `TRANSLATION_PROVIDER=pseudo` : faux textes EN/AR/HE pour relire la mise en page      |
 
 Les clés des futurs fournisseurs (traduction, e-mail) seront ajoutées ici, jamais dans le dépôt
 ni dans un champ Payload public.
 
 ## 3. Build et migrations
 
-- Commande de build Vercel : `pnpm build:deploy` (= `payload migrate` puis `next build`).
+- Commande de build Vercel : `pnpm build:deploy` (= `payload migrate`, seed si `SEED_ON_DEPLOY`, puis
+  `next build`).
 - Le schéma est versionné dans `src/migrations/`. Après toute modification de collection :
   `pnpm migrate:create`, relire, committer. Ne jamais modifier la production à la main.
 - Le build n’accède pas à la base pour générer les pages : elles sont rendues à la demande puis
   mises en cache (ISR) et invalidées par les hooks Payload (`revalidateTag`).
-- Premier déploiement : `pnpm seed` (11 projets + coordonnées) depuis un poste pointant sur la base
-  de production, puis création du premier compte dans `/admin`.
+- Premier déploiement : `SEED_ON_DEPLOY=1` le temps d’un build (ou `pnpm seed` depuis un poste
+  pointant sur la base), puis création du premier compte dans `/admin`.
+
+## 3 bis. Preview Vercel (branche de développement)
+
+1. Importer `Global-C-Corp/AJM-Maroc` dans Vercel. Framework : **Next.js** ; Build Command :
+   `pnpm build:deploy`. Tant que `main` ne contient pas l’application, le déploiement de production
+   de `main` échoue : c’est attendu.
+2. Storage → **Neon** (région Frankfurt, sans branche par preview) relié au projet pour
+   **Preview** uniquement → crée `DATABASE_URL`.
+3. Storage → **Blob** (accès public) relié pour **Preview** uniquement → crée `BLOB_READ_WRITE_TOKEN`.
+4. Settings → Environment Variables, environnement **Preview** : `PAYLOAD_SECRET` (aléatoire,
+   « Sensitive »), `SEED_ON_DEPLOY=demo` ; facultatif : `TRANSLATION_PROVIDER=pseudo` et
+   `ALLOW_PSEUDO_TRANSLATION=1`. Ne pas définir `NEXT_PUBLIC_SITE_URL` (URL de branche automatique).
+5. Déployer la branche, ouvrir `/admin` et créer immédiatement le premier compte.
+
+Les fonctions tournent en `fra1` (`vercel.json`) : choisir la même région pour Neon. Les previews
+sont protégées par l’authentification Vercel et envoient `noindex` (robots.txt `Disallow: /`).
 
 ## 4. Cron (traductions)
 
