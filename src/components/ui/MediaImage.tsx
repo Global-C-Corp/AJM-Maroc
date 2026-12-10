@@ -19,6 +19,8 @@ export function MediaImage({ media, size, sizes, className, priority, alt, fill 
   const image = toImage(media, size)
   if (!image || image.isVideo) return null
   const style = image.focal ? { objectPosition: `${image.focal.x}% ${image.focal.y}%` } : undefined
+  const unoptimized = image.mimeType === 'image/svg+xml'
+
   if (fill) {
     return (
       <Image
@@ -29,6 +31,7 @@ export function MediaImage({ media, size, sizes, className, priority, alt, fill 
         className={cx('object-cover', className)}
         style={style}
         priority={priority}
+        unoptimized={unoptimized}
       />
     )
   }
@@ -42,6 +45,7 @@ export function MediaImage({ media, size, sizes, className, priority, alt, fill 
       className={className}
       style={style}
       priority={priority}
+      unoptimized={unoptimized}
     />
   )
 }
