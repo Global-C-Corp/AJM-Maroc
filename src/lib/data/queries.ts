@@ -10,8 +10,16 @@ import type { Media, Partner, Post, PressMedia, Project, SiteSetting } from '@/p
 import { availabilityWhere } from './availability'
 import { getPayloadClient } from './payload'
 
-/** 1 carte mise en avant (pleine largeur) + 9 cartes (3 × 3 sur desktop). */
-export const NEWS_PAGE_SIZE = 10
+/**
+ * Archive (maquette « Afficher plus ») : 1 carte mise en avant + 9 cartes (3 × 3), puis 9 de plus
+ * par clic. `?page=N` affiche les N premiers lots.
+ */
+export const NEWS_FIRST_BATCH = 10
+export const NEWS_NEXT_BATCH = 9
+
+export function newsShownCount(batches: number): number {
+  return NEWS_FIRST_BATCH + NEWS_NEXT_BATCH * (Math.max(1, batches) - 1)
+}
 
 export { availabilityWhere, availableLocales } from './availability'
 
@@ -30,7 +38,7 @@ export const getSiteSettings = unstable_cache(
 
 export type ProjectSummary = Pick<
   Project,
-  'id' | 'name' | 'slug' | 'description' | 'icon' | 'order'
+  'id' | 'name' | 'slug' | 'shortName' | 'description' | 'icon' | 'order'
 > & {
   logo: Media | null
 }
@@ -52,6 +60,7 @@ export const getProjects = unstable_cache(
       id: p.id,
       name: p.name,
       slug: p.slug,
+      shortName: p.shortName ?? null,
       description: p.description,
       icon: p.icon,
       order: p.order,
@@ -170,13 +179,12 @@ export const getLatestPosts = unstable_cache(
 
 export type PostList = {
   docs: PostCard[]
-  page: number
-  totalPages: number
   totalDocs: number
 }
 
+/** Les `limit` publications les plus récentes (tous projets ou un projet), disponibles dans la locale. */
 export const getPostList = unstable_cache(
-  async (locale: Locale, projectId: number | null, page: number): Promise<PostList> => {
+  async (locale: Locale, projectId: number | null, limit: number): Promise<PostList> => {
     const payload = await getPayloadClient()
     const where: Where = projectId
       ? { and: [availabilityWhere(locale), { project: { equals: projectId } }] }
@@ -187,22 +195,53 @@ export const getPostList = unstable_cache(
       fallbackLocale: 'fr',
       where,
       sort: '-publishedAt',
-      limit: NEWS_PAGE_SIZE,
-      page,
+      limit,
       depth: 1,
       select: cardSelect,
       populate: { projects: { name: true, slug: true } },
       overrideAccess: false,
     })
-    return {
-      docs: (result.docs as Post[]).map(toCard),
-      page: result.page ?? page,
-      totalPages: result.totalPages,
-      totalDocs: result.totalDocs,
-    }
+    return { docs: (result.docs as Post[]).map(toCard), totalDocs: result.totalDocs }
   },
   ['post-list'],
   { tags: [cacheTags.posts, cacheTags.projects, cacheTags.media] },
+)
+
+export type NewsStats = {
+  total: number
+  /** Nombre de publications disponibles par identifiant de projet. */
+  byProject: Record<number, number>
+  /** Année de la plus ancienne action relatée (date d’événement, sinon de publication). */
+  firstYear: number | null
+}
+
+/** Compteurs de l’archive (hero, filtre par projet, cartes projets de la landing). */
+export const getNewsStats = unstable_cache(
+  async (locale: Locale): Promise<NewsStats> => {
+    const payload = await getPayloadClient()
+    const { docs } = await payload.find({
+      collection: 'posts',
+      locale,
+      where: availabilityWhere(locale),
+      depth: 0,
+      limit: 0,
+      pagination: false,
+      select: { project: true, publishedAt: true, eventStart: true },
+      overrideAccess: false,
+    })
+    const byProject: Record<number, number> = {}
+    let firstYear: number | null = null
+    for (const doc of docs as Array<Pick<Post, 'project' | 'publishedAt' | 'eventStart'>>) {
+      const projectId = typeof doc.project === 'object' ? doc.project?.id : doc.project
+      if (typeof projectId === 'number') byProject[projectId] = (byProject[projectId] ?? 0) + 1
+      const date = doc.eventStart || doc.publishedAt
+      const year = date ? new Date(date).getUTCFullYear() : NaN
+      if (Number.isFinite(year) && (firstYear === null || year < firstYear)) firstYear = year
+    }
+    return { total: docs.length, byProject, firstYear }
+  },
+  ['news-stats'],
+  { tags: [cacheTags.posts, cacheTags.projects] },
 )
 
 export const countPosts = unstable_cache(
@@ -291,9 +330,12 @@ export const getAllPostRefs = unstable_cache(
   { tags: [cacheTags.posts] },
 )
 
+export type RelatedReason = 'project' | 'picked' | 'recent'
+export type RelatedPost = PostCard & { reason: RelatedReason }
+
 /**
  * Publications liées. Priorité (04_UI_WIREFRAMES.md) : même projet → relations explicites → repli éditorial
- * (plus récentes).
+ * (plus récentes). Chaque carte indique pourquoi elle est proposée.
  */
 export const getRelatedPosts = unstable_cache(
   async (
@@ -302,10 +344,10 @@ export const getRelatedPosts = unstable_cache(
     projectId: number | null,
     explicitIds: number[],
     limit: number,
-  ): Promise<PostCard[]> => {
+  ): Promise<RelatedPost[]> => {
     const payload = await getPayloadClient()
-    const picked = new Map<number, PostCard>()
-    const fetch = async (extra: Where | null, max: number) => {
+    const picked = new Map<number, RelatedPost>()
+    const fetch = async (extra: Where | null, max: number, reason: RelatedReason) => {
       if (max <= 0) return
       const conditions: Where[] = [
         availabilityWhere(locale),
@@ -324,11 +366,11 @@ export const getRelatedPosts = unstable_cache(
         populate: { projects: { name: true, slug: true } },
         overrideAccess: false,
       })
-      for (const doc of docs as Post[]) picked.set(doc.id, toCard(doc))
+      for (const doc of docs as Post[]) picked.set(doc.id, { ...toCard(doc), reason })
     }
-    if (projectId) await fetch({ project: { equals: projectId } }, limit)
-    if (explicitIds.length) await fetch({ id: { in: explicitIds } }, limit - picked.size)
-    await fetch(null, limit - picked.size)
+    if (projectId) await fetch({ project: { equals: projectId } }, limit, 'project')
+    if (explicitIds.length) await fetch({ id: { in: explicitIds } }, limit - picked.size, 'picked')
+    await fetch(null, limit - picked.size, 'recent')
     return [...picked.values()].slice(0, limit)
   },
   ['related-posts'],

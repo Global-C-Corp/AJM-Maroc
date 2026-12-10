@@ -14,6 +14,7 @@ import { JsonLd } from '@/components/seo/JsonLd'
 import { heroTitle, institutionalText, pickLocalized } from '@/content/institutional'
 import {
   getLatestPosts,
+  getNewsStats,
   getPartners,
   getPressMedia,
   getProjects,
@@ -59,12 +60,13 @@ export default async function HomePage({ params }: { params: Params }) {
   const { locale } = await params
   if (!isLocale(locale)) notFound()
 
-  const [settings, projects, press, posts, partners] = await Promise.all([
+  const [settings, projects, press, posts, partners, stats] = await Promise.all([
     getSiteSettings(locale),
     getProjects(locale),
     getPressMedia(locale),
     getLatestPosts(locale, 3),
     getPartners(locale),
+    getNewsStats(locale),
   ])
 
   return (
@@ -72,9 +74,9 @@ export default async function HomePage({ params }: { params: Params }) {
       <JsonLd data={organizationJsonLd(settings)} />
       <Hero locale={locale} />
       <Association locale={locale} />
-      <ProjectRail projects={projects} locale={locale} />
+      <ProjectRail projects={projects} stats={stats} locale={locale} />
       <PressMediaStrip items={press} locale={locale} />
-      <LatestPosts posts={posts} locale={locale} />
+      <LatestPosts posts={posts} total={stats.total} locale={locale} />
       <Partners partners={partners} locale={locale} />
       <Social profiles={settings.socialProfiles} locale={locale} />
       <Contact settings={settings} locale={locale} />

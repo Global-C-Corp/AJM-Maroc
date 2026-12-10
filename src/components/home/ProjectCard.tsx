@@ -1,62 +1,95 @@
 import Link from 'next/link'
 
-import { Glyph } from '@/components/ui/Glyph'
+import { zelligeAt } from '@/components/brand/ZelligeDefs'
+import { ZelligePanel } from '@/components/brand/ZelligePanel'
 import { AJMIcon, isIconName } from '@/components/ui/Icon'
 import { MediaImage } from '@/components/ui/MediaImage'
 import type { ProjectSummary } from '@/lib/data/queries'
-import { getDictionary, type Locale } from '@/lib/i18n'
+import { cx } from '@/lib/cx'
+import { format, getDictionary, type Locale } from '@/lib/i18n'
 import { newsPath } from '@/lib/i18n/routes'
 
+/** Fenêtre en arc garnie de zellige, logo (ou icône en attendant les logos) dans un médaillon. */
+export function ProjectWindow({
+  project,
+  index,
+  className,
+}: {
+  project: Pick<ProjectSummary, 'logo' | 'icon'>
+  index: number
+  className?: string
+}) {
+  return (
+    <div
+      className={cx(
+        'relative aspect-[5/4] overflow-hidden rounded-t-[50%_62.5%] border-[7px] border-surface shadow-[0_0_0_1px_var(--color-blue-ribbon-200)] transition-transform duration-250',
+        className,
+      )}
+    >
+      <ZelligePanel zellige={zelligeAt(index)} />
+      <span className="absolute inset-0 m-auto grid size-22 place-items-center overflow-hidden rounded-full bg-white shadow-[0_0_0_4px_var(--color-accent)]">
+        {project.logo ? (
+          <MediaImage
+            media={project.logo}
+            size="thumbnail"
+            sizes="64px"
+            className="size-16 object-contain"
+            alt=""
+          />
+        ) : isIconName(project.icon) ? (
+          <AJMIcon name={project.icon} size={50} />
+        ) : null}
+      </span>
+    </div>
+  )
+}
+
+/**
+ * Carte projet. Avec au moins une publication, toute la carte mène aux actualités filtrées ;
+ * sinon elle n’est pas un lien (« Pas encore de publication »), conformément à la maquette.
+ */
 export function ProjectCard({
   project,
   locale,
   index,
+  total,
+  count,
 }: {
   project: ProjectSummary
   locale: Locale
   index: number
+  total: number
+  count: number
 }) {
   const t = getDictionary(locale)
-  const headingId = `project-${project.slug}`
-  return (
-    <article
-      aria-labelledby={headingId}
-      className="group relative flex h-full flex-col rounded-lg border border-border bg-surface p-6 shadow-card transition-shadow hover:shadow-raised"
-    >
-      <div className="flex items-center justify-between gap-3">
-        <span className="inline-flex size-16 items-center justify-center overflow-hidden rounded-md bg-bg-subtle">
-          {project.logo ? (
-            <MediaImage
-              media={project.logo}
-              size="thumbnail"
-              sizes="64px"
-              className="size-14 object-contain"
-              alt=""
-            />
-          ) : isIconName(project.icon) ? (
-            <AJMIcon name={project.icon} size={36} />
-          ) : null}
-        </span>
-        <span aria-hidden="true" className="font-heading text-h3 text-blue-ribbon-200" dir="ltr">
-          {String(index + 1).padStart(2, '0')}
-        </span>
-      </div>
-      <h3 id={headingId} className="mt-5 text-h3 text-deep">
+  const body = (
+    <>
+      <ProjectWindow project={project} index={index} className="group-hover:-translate-y-1" />
+      <span className="text-[0.8125rem] font-semibold text-fg-muted">
+        {format(t.projects.position, { n: index + 1, total })}
+      </span>
+      <h3 className="text-card group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4">
         {project.name}
       </h3>
-      <p className="mt-3 line-clamp-5 text-body-s text-fg-muted">{project.description}</p>
-      <Link
-        href={newsPath(locale, { projet: project.slug })}
-        className="mt-auto inline-flex items-center gap-1.5 pt-5 text-label font-semibold text-brand after:absolute after:inset-0 after:rounded-lg hover:text-brand-hover"
-      >
-        {t.projects.seeNews}
-        <span className="visually-hidden"> — {project.name}</span>
-        <Glyph
-          name="arrow-right"
-          size={16}
-          className="transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
-        />
-      </Link>
-    </article>
+      <p className="text-body-s text-fg-muted">{project.description}</p>
+      {count > 0 ? (
+        <span className="mt-auto pt-1 text-body-s font-semibold text-brand-strong">
+          {count === 1 ? t.projects.seeOne : format(t.projects.seeCount, { n: count })}{' '}
+          <span aria-hidden="true" className="directional-icon inline-block">
+            →
+          </span>
+        </span>
+      ) : (
+        <span className="mt-auto pt-1 text-label text-fg-muted">{t.projects.none}</span>
+      )}
+    </>
+  )
+  const classes =
+    'flex w-full flex-col gap-2.5 rounded-lg border border-border bg-surface px-3 pt-3 pb-[18px]'
+  if (count === 0) return <article className={classes}>{body}</article>
+  return (
+    <Link href={newsPath(locale, { projet: project.slug })} className={cx(classes, 'group')}>
+      {body}
+    </Link>
   )
 }

@@ -20,24 +20,61 @@ export const heroTitle: Localized = {
 }
 
 /**
- * Axes de l’AJM, repris du texte institutionnel (aucune information ajoutée).
- * TODO(AJM): valider les libellés courts.
+ * Accroche du hero, titre de la section « L’association » et axes : textes de travail repris des
+ * maquettes HTML validées pour la refonte (dérivés du texte institutionnel et de la liste des
+ * projets, aucune information ajoutée). TODO(AJM): valider ces formulations et leurs traductions.
  */
+export const heroLede: Localized = {
+  fr: 'Créée en 2016 par des citoyens marocains juifs et musulmans, l’association œuvre pour la mémoire d’une communauté juive marocaine deux fois millénaire.',
+}
+
+export const associationHeading: Localized = {
+  fr: 'Le devoir de mémoire envers une communauté deux fois millénaire',
+}
+
+/** Année de création (texte institutionnel). */
+export const foundingYear = 2016
+
 export const associationAxes: Array<{
-  icon: 'shield-1' | 'home-2' | 'book-reading' | 'earth-1'
-  label: Localized
+  icon: 'home-2' | 'music-note-circle' | 'user-collaborate-group' | 'feather-pen' | 'earth-1'
+  title: Localized
+  text: Localized
 }> = [
-  { icon: 'shield-1', label: { fr: 'Devoir de mémoire' } },
   {
     icon: 'home-2',
-    label: { fr: 'Préservation du patrimoine juif marocain matériel et immatériel' },
+    title: { fr: 'Patrimoine matériel' },
+    text: { fr: 'Lieux, bâtis et objets à sauvegarder et réhabiliter.' },
   },
   {
-    icon: 'book-reading',
-    label: { fr: 'Faire connaître la culture judéo-marocaine, au Maroc comme à l’étranger' },
+    icon: 'music-note-circle',
+    title: { fr: 'Patrimoine immatériel' },
+    text: { fr: 'Mémoire orale, musique, langues, fêtes et traditions.' },
   },
-  { icon: 'earth-1', label: { fr: 'Promotion d’un Maroc moderne, multiculturel et tolérant' } },
+  {
+    icon: 'user-collaborate-group',
+    title: { fr: 'Transmission' },
+    text: { fr: 'Faire connaître la culture judéo-marocaine aux nouvelles générations.' },
+  },
+  {
+    icon: 'feather-pen',
+    title: { fr: 'Recherche et publications' },
+    text: { fr: 'Coopérations académiques, documentation et ouvrages.' },
+  },
+  {
+    icon: 'earth-1',
+    title: { fr: 'Relations internationales' },
+    text: { fr: 'Échanges avec les institutions et les communautés à l’étranger.' },
+  },
 ]
+
+/**
+ * Le texte institutionnel en paragraphes, sans modifier un seul mot : la première phrase (présentation)
+ * puis la suite (missions), comme dans la maquette.
+ */
+export function institutionalParagraphs(text: string): string[] {
+  const at = text.indexOf(' Cette association ')
+  return at > 0 ? [text.slice(0, at), text.slice(at + 1)] : [text]
+}
 
 /** Retourne le texte dans la locale demandée, ou le français (avec sa langue réelle). */
 export function pickLocalized(value: Localized, locale: Locale): { text: string; lang: Locale } {
@@ -46,12 +83,18 @@ export function pickLocalized(value: Localized, locale: Locale): { text: string;
   return { text: value.fr, lang: 'fr' }
 }
 
-/** Données initiales des 11 projets officiels (seed Payload uniquement — jamais lues par le site). */
+/**
+ * Données initiales des 11 projets officiels (seed Payload uniquement — jamais lues par le site).
+ * Icônes : correspondance des maquettes HTML. `legacyIcon` = icône du premier seed, remplacée au
+ * prochain seed seulement si l’éditeur ne l’a pas modifiée.
+ */
 export const projectSeeds = [
   {
     order: 1,
     slug: 'madem',
-    icon: 'airport-plane',
+    shortName: 'MADEM',
+    icon: 'passport-globe',
+    legacyIcon: 'airport-plane',
     name: 'Le Maroc aujourd’hui et demain (MADEM)',
     description:
       'L’association organise régulièrement des voyages d’étude pour une vingtaine de jeunes juifs d’origine marocaine résidant à l’étranger et soucieux de connaître le pays de leurs ancêtres sous ses différents aspects, politique, économique, social, culturel et religieux.',
@@ -59,7 +102,8 @@ export const projectSeeds = [
   {
     order: 2,
     slug: 'maroc-en-mouvement',
-    icon: 'presentation',
+    icon: 'megaphone-1',
+    legacyIcon: 'presentation',
     name: 'Le Maroc en Mouvement',
     description:
       'L’association organise régulièrement auprès des Marocains du monde et des citoyens des pays d’accueil, des réunions d’information sur le Maroc actuel avec ses réalités et ses défis.',
@@ -67,7 +111,8 @@ export const projectSeeds = [
   {
     order: 3,
     slug: 'jewish-days',
-    icon: 'music-note-circle',
+    icon: 'tickets',
+    legacyIcon: 'music-note-circle',
     name: 'Jewish Days',
     description:
       'L’Association organise annuellement dans différentes villes du Royaume les « Jewish days », ensemble d’activités culturelles (conférences, visites de lieux de culte, projections de films, concerts, spectacles, expositions...) pour promouvoir la culture judéo-marocaine.',
@@ -107,7 +152,8 @@ export const projectSeeds = [
   {
     order: 8,
     slug: 'rehabilitation',
-    icon: 'watchtower-castle',
+    icon: 'screwdriver-wrench',
+    legacyIcon: 'watchtower-castle',
     name: 'Réhabilitation',
     description:
       'L’association promeut et anime de nombreux projets de réhabilitation de lieux de présence juive au Maroc.',
@@ -131,7 +177,8 @@ export const projectSeeds = [
   {
     order: 11,
     slug: 'celebration-fetes-juives',
-    icon: 'party-popper',
+    icon: 'calendar-mark',
+    legacyIcon: 'party-popper',
     name: 'Célébration des fêtes juives',
     description:
       'L’association accueille ses amis de toutes confessions à l’occasion des fêtes juives (Mimouna, Shabbat, Soukkot...).',
@@ -147,4 +194,12 @@ export const contactSeed = {
   headOfficeConfirmed: false,
   phone: '+212 (0) 537 70 84 52',
   email: 'ajm.maroc@hotmail.com',
+}
+
+/** Attributs `lang` / `dir` d’un texte affiché en repli français sur une page d’une autre langue. */
+export function fallbackAttrs(
+  picked: { lang: Locale },
+  locale: Locale,
+): { lang?: string; dir?: 'ltr' } {
+  return picked.lang !== locale ? { lang: picked.lang, dir: 'ltr' } : {}
 }

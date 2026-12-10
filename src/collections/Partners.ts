@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { activeOrAuthenticated, authenticated } from '@/access'
 import { httpsUrlValidator } from '@/fields/url'
+import { partnerCategoryOptions } from '@/lib/partners'
 import { cacheTags, revalidateCollection, revalidateCollectionDelete } from '@/hooks/revalidate'
 
 export const Partners: CollectionConfig = {
@@ -26,6 +27,13 @@ export const Partners: CollectionConfig = {
   },
   fields: [
     { name: 'name', type: 'text', label: 'Nom', required: true },
+    {
+      name: 'category',
+      type: 'select',
+      label: 'Catégorie',
+      admin: { description: 'Regroupement de la section « Partenaires » de la page d’accueil.' },
+      options: partnerCategoryOptions.map((o) => ({ ...o })),
+    },
     { name: 'logo', type: 'upload', relationTo: 'media', label: 'Logo' },
     { name: 'url', type: 'text', label: 'Site web', validate: httpsUrlValidator },
     {

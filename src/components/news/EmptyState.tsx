@@ -1,25 +1,31 @@
-import { AJMButtonLink } from '@/components/ui/Button'
-import { AJMIcon } from '@/components/ui/Icon'
+import Link from 'next/link'
 
-/** État vide : explication + action vers toutes les actualités. */
+import { AJMIcon, isIconName } from '@/components/ui/Icon'
+
+/** État vide (maquette) : icône du projet, explication, retour à toutes les actualités. */
 export function EmptyState({
+  icon,
   title,
   text,
   action,
 }: {
+  icon?: string | null
   title: string
   text: string
   action?: { href: string; label: string }
 }) {
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center gap-4 rounded-lg border border-dashed border-border bg-bg-muted px-6 py-12 text-center">
-      <AJMIcon name="news-paper" size={48} />
-      <h2 className="text-h3 text-deep">{title}</h2>
-      <p className="text-fg-muted">{text}</p>
+    <div className="grid justify-items-start gap-3 rounded-lg bg-bg-subtle p-10">
+      <AJMIcon name={isIconName(icon) ? icon : 'news-paper'} size={56} />
+      <h2 className="text-h3">{title}</h2>
+      <p className="max-w-[60ch] text-fg-muted">{text}</p>
       {action ? (
-        <AJMButtonLink href={action.href} variant="secondary" arrow>
+        <Link
+          href={action.href}
+          className="mt-1 inline-flex min-h-12 items-center rounded-md bg-brand px-[22px] text-button text-on-brand transition-colors hover:bg-brand-hover"
+        >
           {action.label}
-        </AJMButtonLink>
+        </Link>
       ) : null}
     </div>
   )

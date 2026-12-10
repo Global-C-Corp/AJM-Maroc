@@ -19,7 +19,7 @@ export default function ErrorPage({ error, retry }: { error: unknown; retry: () 
         const t = systemLabels[locale].error
         return (
           <>
-            <h1 className="text-h1 text-deep">{t.title}</h1>
+            <h1 className="text-section text-fg">{t.title}</h1>
             <p className="text-body-l text-fg-muted">{t.text}</p>
             <div className="flex flex-wrap justify-center gap-3">
               <button type="button" onClick={() => retry()} className={buttonClasses('primary')}>

@@ -119,18 +119,12 @@ export function ContactForm({
   const errorList = fieldOrder.filter((f) => errors[f])
   const inputClass = (field: ContactField) =>
     cx(
-      'w-full rounded-md border bg-surface px-4 py-3 text-body text-fg placeholder:text-fg-muted/70 transition-colors hover:border-blue-ribbon-400',
-      errors[field] ? 'border-danger' : 'border-neutral-500/60',
+      'min-h-12 w-full rounded-md border bg-surface px-3 py-2.5 text-base leading-[1.4] text-fg transition-colors focus:border-brand-strong focus:outline-2 focus:outline-offset-0 focus:outline-brand-strong',
+      errors[field] ? 'border-danger shadow-[0_0_0_1px_var(--color-danger)]' : 'border-border',
     )
 
   return (
-    <form
-      action="/api/contact"
-      method="post"
-      noValidate
-      onSubmit={onSubmit}
-      className="flex flex-col gap-5"
-    >
+    <form action="/api/contact" method="post" noValidate onSubmit={onSubmit} className="grid gap-4">
       <input type="hidden" name="locale" value={locale} />
       {/* Pot de miel : invisible pour les humains, ignoré des technologies d’assistance. */}
       <div aria-hidden="true" className="absolute -z-10 size-0 overflow-hidden opacity-0">
@@ -160,7 +154,7 @@ export function ContactForm({
         </div>
       ) : null}
 
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-4 min-[521px]:grid-cols-2">
         <Field
           id="contact-name"
           label={labels.name}
@@ -249,12 +243,12 @@ export function ContactForm({
           maxLength={5000}
           aria-invalid={Boolean(errors.message)}
           aria-describedby={errors.message ? 'contact-message-error' : undefined}
-          className={cx(inputClass('message'), 'min-h-40 resize-y')}
+          className={cx(inputClass('message'), 'min-h-[140px] resize-y')}
         />
       </Field>
 
       <div>
-        <div className="flex items-start gap-3">
+        <div className="flex items-start gap-2.5">
           <input
             id="contact-consent"
             name="consent"
@@ -262,10 +256,10 @@ export function ContactForm({
             required
             aria-invalid={Boolean(errors.consent)}
             aria-describedby={errors.consent ? 'contact-consent-error' : undefined}
-            className="mt-1 size-5 shrink-0 accent-brand"
+            className="mt-[3px] size-5 shrink-0 accent-brand"
           />
           <label htmlFor="contact-consent" className="text-body-s">
-            {labels.consent} <span className="text-fg-muted">({labels.required})</span>
+            {labels.consent} <RequiredMark label={labels.required} />
           </label>
         </div>
         {errors.consent ? (
@@ -275,15 +269,14 @@ export function ContactForm({
         ) : null}
       </div>
 
-      <div className="flex flex-wrap items-center gap-4">
+      <div>
         <button
           type="submit"
           disabled={status.state === 'sending'}
           aria-disabled={status.state === 'sending'}
-          className="inline-flex min-h-12 items-center gap-2 rounded-md bg-brand px-6 text-button text-on-brand transition-colors hover:bg-brand-hover disabled:opacity-70"
+          className="inline-flex min-h-12 items-center rounded-md bg-brand px-[26px] text-button text-on-brand transition-colors hover:bg-brand-hover disabled:opacity-70"
         >
           {status.state === 'sending' ? labels.sending : labels.submit}
-          <Glyph name="arrow-right" size={18} />
         </button>
       </div>
 
@@ -322,9 +315,9 @@ function Field({
   children: React.ReactNode
 }) {
   return (
-    <div className="flex flex-col gap-2">
-      <label htmlFor={id} className="text-label font-semibold">
-        {label} <span className="font-normal text-fg-muted">({required})</span>
+    <div className="grid gap-1.5">
+      <label htmlFor={id} className="text-body-s font-medium">
+        {label} <RequiredMark label={required} />
       </label>
       {children}
       {error ? (
@@ -333,5 +326,15 @@ function Field({
         </p>
       ) : null}
     </div>
+  )
+}
+
+/** Astérisque des champs obligatoires (maquette), explicité pour les lecteurs d’écran. */
+function RequiredMark({ label }: { label: string }) {
+  return (
+    <>
+      <span aria-hidden="true">*</span>
+      <span className="visually-hidden">({label})</span>
+    </>
   )
 }

@@ -50,12 +50,32 @@ for (const project of projectSeeds) {
     slug: project.slug,
     description: project.description,
     icon: project.icon,
+    ...('shortName' in project ? { shortName: project.shortName } : {}),
     order: project.order,
     active: true,
   }
-  if (existing.docs[0]) {
-    projectIds.set(project.slug, existing.docs[0].id)
-    log(`projet existant conservé : ${project.slug}`)
+  const current = existing.docs[0]
+  if (current) {
+    projectIds.set(project.slug, current.id)
+    // Mise à niveau douce (refonte) : seules les valeurs encore égales au seed initial changent.
+    const legacyIcon = 'legacyIcon' in project ? project.legacyIcon : null
+    const shortName = 'shortName' in project ? project.shortName : null
+    const patch = {
+      ...(legacyIcon && current.icon === legacyIcon ? { icon: project.icon } : {}),
+      ...(shortName && !current.shortName ? { shortName } : {}),
+    }
+    if (Object.keys(patch).length) {
+      await payload.update({
+        collection: 'projects',
+        id: current.id,
+        data: patch,
+        overrideAccess: true,
+        context: { skipTranslation: true },
+      })
+      log(`projet mis à niveau : ${project.slug}`)
+    } else {
+      log(`projet existant conservé : ${project.slug}`)
+    }
   } else {
     const created = await payload.create({
       collection: 'projects',

@@ -1,10 +1,10 @@
-import { PartnerLogo } from '@/components/home/Partners'
+import { formatDate, isoDate, listSeparator } from '@/lib/format'
 import { getDictionary, type Locale } from '@/lib/i18n'
 import type { Partner, Post } from '@/payload-types'
 
 /**
- * Attribution : éditeur, auteur, contributeurs, partenaires associés, crédits.
- * Chaque ligne n’apparaît que si l’information existe.
+ * Informations de publication (maquette) : éditeur, auteur, contributeurs, partenaires associés,
+ * crédits, dates. Chaque ligne n’apparaît que si l’information existe.
  */
 export function Attribution({
   post,
@@ -20,6 +20,11 @@ export function Attribution({
     (p): p is Partner => typeof p === 'object' && p !== null && p.active !== false,
   )
   const contributors = post.contributors ?? []
+  const published = formatDate(post.publishedAt, locale)
+  const updated = formatDate(post.updatedAt, locale)
+  // « mis à jour le {date} » : la date reste un élément <time>, quelle que soit sa place dans la phrase.
+  const [before = '', after = ''] = t.article.updatedOn.split('{date}')
+
   const rows = [
     publisher ? { label: t.article.publisher, value: publisher } : null,
     post.author ? { label: t.article.author, value: post.author } : null,
@@ -27,7 +32,7 @@ export function Attribution({
       ? {
           label: t.article.contributors,
           value: (
-            <ul className="flex flex-col gap-1">
+            <ul>
               {contributors.map((c, i) => (
                 <li key={c.id ?? i}>
                   {c.name}
@@ -38,40 +43,70 @@ export function Attribution({
           ),
         }
       : null,
+    partners.length
+      ? {
+          label: t.article.partners,
+          value: partners.map((partner, i) => (
+            <span key={partner.id}>
+              {i > 0 ? listSeparator(locale) : null}
+              {partner.url ? (
+                <a
+                  href={partner.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-brand-strong underline underline-offset-[3px]"
+                >
+                  {partner.name}
+                  <span className="visually-hidden"> {t.common.externalLink}</span>
+                </a>
+              ) : (
+                partner.name
+              )}
+            </span>
+          )),
+        }
+      : null,
     post.credits
       ? { label: t.article.credits, value: <p className="whitespace-pre-line">{post.credits}</p> }
       : null,
+    published
+      ? {
+          label: t.article.publication,
+          value: (
+            <>
+              {t.article.published} <time dateTime={isoDate(post.publishedAt)}>{published}</time>
+              {updated && updated !== published ? (
+                <>
+                  {' · '}
+                  {before}
+                  <time dateTime={isoDate(post.updatedAt)}>{updated}</time>
+                  {after}
+                </>
+              ) : null}
+            </>
+          ),
+        }
+      : null,
   ].filter((row) => row !== null)
 
-  if (!rows.length && !partners.length) return null
+  if (!rows.length) return null
 
   return (
-    <section aria-labelledby="attribution-title" className="mt-14 border-t border-border pt-8">
-      <h2 id="attribution-title" className="font-heading text-h3 text-deep">
+    <section aria-labelledby="attribution-title" className="mt-[2.4em] border-t-2 border-fg pt-6">
+      <h2 id="attribution-title" className="visually-hidden">
         {t.article.attribution}
       </h2>
-      {rows.length ? (
-        <dl className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-[auto_1fr]">
-          {rows.map((row) => (
-            <div key={row.label} className="contents">
-              <dt className="text-label font-semibold text-fg-muted">{row.label}</dt>
-              <dd className="text-body-s">{row.value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-      {partners.length ? (
-        <div className="mt-8">
-          <h3 className="text-label font-semibold text-fg-muted">{t.article.partners}</h3>
-          <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {partners.map((partner) => (
-              <li key={partner.id}>
-                <PartnerLogo partner={partner} externalLabel={t.common.externalLink} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+      <dl className="text-base">
+        {rows.map((row) => (
+          <div
+            key={row.label}
+            className="grid gap-x-5 gap-y-1 border-b border-border py-2.5 min-[561px]:grid-cols-[10em_minmax(0,1fr)]"
+          >
+            <dt className="text-fg-muted">{row.label}</dt>
+            <dd>{row.value}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   )
 }

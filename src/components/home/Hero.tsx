@@ -1,48 +1,46 @@
-import { AJMButtonLink } from '@/components/ui/Button'
-import { heroTitle, pickLocalized } from '@/content/institutional'
+import Link from 'next/link'
+
+import { Arcade } from '@/components/brand/Arcade'
+import { fallbackAttrs, heroLede, heroTitle, pickLocalized } from '@/content/institutional'
 import { getDictionary, type Locale } from '@/lib/i18n'
 import { homeAnchor, newsPath } from '@/lib/i18n/routes'
 
-import { ArcadeMotif } from './ArcadeMotif'
+/** Classes des deux boutons du bandeau bleu (maquette : `.btn` jaune et `.btn-line`). */
+export const onBrandButton = {
+  solid:
+    'inline-flex min-h-12 items-center rounded-md bg-accent px-[22px] font-semibold text-on-accent transition-colors hover:bg-accent-hover',
+  line: 'inline-flex min-h-12 items-center rounded-md px-[22px] font-semibold text-white shadow-[inset_0_0_0_1.5px_rgb(255_255_255/0.7)] transition-colors hover:bg-white/12',
+}
 
+/** Hero de la landing : suite du bandeau bleu de l’en-tête, titre, accroche, appels à l’action, arcade. */
 export function Hero({ locale }: { locale: Locale }) {
   const t = getDictionary(locale)
   const title = pickLocalized(heroTitle, locale)
+  const lede = pickLocalized(heroLede, locale)
   return (
-    <section
-      aria-labelledby="hero-title"
-      className="on-brand relative isolate overflow-hidden bg-brand text-on-brand"
-    >
-      <ArcadeMotif className="pointer-events-none absolute inset-y-0 end-0 -z-10 h-full w-full text-white opacity-90 md:w-3/5" />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-linear-to-r from-brand via-brand/95 to-brand/40 rtl:bg-linear-to-l"
-      />
-      <div className="page-container flex min-h-[min(80vh,40rem)] flex-col justify-center section-pad">
-        <p
-          className="mb-5 inline-flex w-fit items-center gap-3 text-label font-semibold tracking-[0.12em] text-on-brand-muted uppercase"
-          lang="fr"
-        >
-          <span aria-hidden="true" className="h-[3px] w-10 rounded-full bg-accent" />
-          {t.hero.eyebrow}
-        </p>
-        <h1
-          id="hero-title"
-          lang={title.lang !== locale ? title.lang : undefined}
-          dir={title.lang !== locale ? 'ltr' : undefined}
-          className="max-w-[18ch] text-display-xl"
-        >
+    <section aria-labelledby="hero-title" className="on-brand bg-brand text-on-brand">
+      <div className="page-container grid items-end gap-[clamp(24px,4vw,72px)] pt-[clamp(40px,6vw,84px)] pb-[clamp(28px,3vw,44px)] md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
+        <h1 id="hero-title" className="max-w-[17ch] text-hero" {...fallbackAttrs(title, locale)}>
           {title.text}
         </h1>
-        <div className="mt-10 flex flex-wrap gap-3">
-          <AJMButtonLink href={homeAnchor(locale, 'projects')} variant="accent" arrow>
-            {t.hero.ctaProjects}
-          </AJMButtonLink>
-          <AJMButtonLink href={newsPath(locale)} variant="on-brand">
-            {t.hero.ctaNews}
-          </AJMButtonLink>
+        <div>
+          <p
+            className="max-w-[46ch] text-body-l text-on-brand-muted"
+            {...fallbackAttrs(lede, locale)}
+          >
+            {lede.text}
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href={homeAnchor(locale, 'projects')} className={onBrandButton.solid}>
+              {t.hero.ctaProjects}
+            </Link>
+            <Link href={newsPath(locale)} className={onBrandButton.line}>
+              {t.hero.ctaNews}
+            </Link>
+          </div>
         </div>
       </div>
+      <Arcade />
     </section>
   )
 }

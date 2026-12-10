@@ -1,4 +1,4 @@
-import { AJMIcon } from '@/components/ui/Icon'
+import { AJMIcon, type IconName } from '@/components/ui/Icon'
 import { LtrLines } from '@/components/ui/LtrLines'
 import { getDictionary, type Locale } from '@/lib/i18n'
 import { homeSections } from '@/lib/i18n/routes'
@@ -6,13 +6,15 @@ import type { SiteSetting } from '@/payload-types'
 
 import { ContactForm } from './ContactForm'
 
+/** Contact (bandeau bleu) : coordonnées des Réglages du site + formulaire sur carte blanche. */
 export function Contact({ settings, locale }: { settings: SiteSetting; locale: Locale }) {
   const t = getDictionary(locale)
   const c = settings.contact ?? {}
-  const rows = [
+  const link = 'underline-offset-[3px] hover:underline'
+  const rows: Array<{ icon: IconName; label: string; value: React.ReactNode } | null> = [
     c.officeAddress
       ? {
-          icon: 'office-building-1' as const,
+          icon: 'location-pin-3',
           label: t.contact.office,
           value: (
             <address className="not-italic" lang="fr">
@@ -21,27 +23,15 @@ export function Contact({ settings, locale }: { settings: SiteSetting; locale: L
           ),
         }
       : null,
-    // Siège social : affiché uniquement après validation de l’adresse (TODO(AJM)).
-    c.headOfficeAddress && c.headOfficeConfirmed
-      ? {
-          icon: 'home-2' as const,
-          label: t.contact.headOffice,
-          value: (
-            <address className="not-italic" lang="fr">
-              <LtrLines text={c.headOfficeAddress} />
-            </address>
-          ),
-        }
-      : null,
     c.phone
       ? {
-          icon: 'phone' as const,
+          icon: 'phone',
           label: t.contact.phone,
           value: (
             <a
               href={`tel:${c.phone.replace(/[^\d+]/g, '')}`}
               dir="ltr"
-              className="font-medium text-brand underline-offset-4 hover:underline"
+              className={`whitespace-nowrap ${link}`}
             >
               {c.phone}
             </a>
@@ -50,47 +40,61 @@ export function Contact({ settings, locale }: { settings: SiteSetting; locale: L
       : null,
     c.email
       ? {
-          icon: 'mail-send-envelope' as const,
+          icon: 'mail-send-envelope',
           label: t.contact.email,
           value: (
-            <a
-              href={`mailto:${c.email}`}
-              dir="ltr"
-              className="font-medium break-all text-brand underline-offset-4 hover:underline"
-            >
+            <a href={`mailto:${c.email}`} dir="ltr" className={link}>
               {c.email}
             </a>
           ),
         }
       : null,
-  ].filter((row) => row !== null)
+    // Siège social : affiché uniquement après validation de l’adresse (TODO(AJM)).
+    c.headOfficeAddress && c.headOfficeConfirmed
+      ? {
+          icon: 'office-building-1',
+          label: t.contact.headOffice,
+          value: (
+            <address className="not-italic" lang="fr">
+              <LtrLines text={c.headOfficeAddress} />
+            </address>
+          ),
+        }
+      : null,
+  ]
+  const visible = rows.filter((row) => row !== null)
 
   return (
-    <section id={homeSections.contact} aria-labelledby="contact-title" className="section-pad">
-      <div className="page-container grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+    <section
+      id={homeSections.contact}
+      aria-labelledby="contact-title"
+      className="on-brand bg-brand section-pad text-on-brand"
+    >
+      <div className="page-container grid items-start gap-[clamp(32px,6vw,96px)] min-[861px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div>
-          <h2 id="contact-title" className="text-h2 text-deep">
+          <h2 id="contact-title" className="text-section">
             {t.contact.heading}
           </h2>
-          <span aria-hidden="true" className="mt-4 block h-1 w-16 rounded-full bg-accent" />
-          {rows.length ? (
-            <dl className="mt-8 flex flex-col gap-6">
-              {rows.map((row) => (
-                <div key={row.label} className="flex items-start gap-4">
-                  <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-md bg-bg-subtle">
-                    <AJMIcon name={row.icon} size={26} />
-                  </span>
-                  <div>
-                    <dt className="text-label font-semibold text-fg-muted">{row.label}</dt>
-                    <dd className="mt-1 text-body">{row.value}</dd>
-                  </div>
+          <p className="mt-4 max-w-[46ch] text-on-brand-muted">{t.contact.intro}</p>
+          {visible.length ? (
+            <dl className="icons-on-brand mt-7">
+              {visible.map((row) => (
+                <div
+                  key={row.label}
+                  className="grid grid-cols-[28px_minmax(0,1fr)] gap-x-3 gap-y-1 border-t border-white/28 py-3.5"
+                >
+                  <AJMIcon name={row.icon} size={28} className="row-span-2" />
+                  <dt className="col-start-2 text-label font-normal text-on-brand-muted">
+                    {row.label}
+                  </dt>
+                  <dd className="col-start-2 font-medium [overflow-wrap:anywhere]">{row.value}</dd>
                 </div>
               ))}
             </dl>
           ) : null}
         </div>
-        <div className="rounded-lg border border-border bg-surface p-6 shadow-card sm:p-8">
-          <h3 className="mb-6 text-h3 text-deep">{t.contact.formHeading}</h3>
+        <div className="on-surface rounded-lg bg-surface p-[clamp(20px,3vw,32px)] text-fg">
+          <h3 className="visually-hidden">{t.contact.formHeading}</h3>
           <ContactForm locale={locale} labels={t.contact} email={c.email ?? ''} />
         </div>
       </div>

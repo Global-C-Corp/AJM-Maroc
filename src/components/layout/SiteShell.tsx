@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { getPartners, getSiteSettings } from '@/lib/data/queries'
 import type { Locale } from '@/lib/i18n'
 
+import { ZelligeDefs } from '@/components/brand/ZelligeDefs'
+
 import { Footer } from './Footer'
 import { Header } from './Header'
 import type { Alternates } from './types'
@@ -23,6 +25,7 @@ export async function SiteShell({
   const sections = { partners: partners.length > 0 }
   return (
     <>
+      <ZelligeDefs />
       <Header
         locale={locale}
         alternates={alternates}
@@ -33,7 +36,7 @@ export async function SiteShell({
       <main id="contenu" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>
-      <Footer locale={locale} settings={settings} sections={sections} />
+      <Footer locale={locale} alternates={alternates} settings={settings} sections={sections} />
     </>
   )
 }

@@ -2,17 +2,25 @@ import Link from 'next/link'
 
 import { ConsentSettingsButton } from '@/components/consent/ConsentSettingsButton'
 import { LtrLines } from '@/components/ui/LtrLines'
-import { AJMIcon } from '@/components/ui/Icon'
-import { format, getDictionary, type Locale } from '@/lib/i18n'
-import { homeAnchor, newsPath } from '@/lib/i18n/routes'
-import { networkName } from '@/lib/social'
+import { format, getDictionary, localeMeta, locales, type Locale } from '@/lib/i18n'
+import { homeAnchor, homePath, newsPath } from '@/lib/i18n/routes'
 import type { SiteSetting } from '@/payload-types'
 
 import { Logo } from './Logo'
+import type { Alternates } from './types'
 
-type Props = { locale: Locale; settings: SiteSetting; sections: { partners: boolean } }
+type Props = {
+  locale: Locale
+  alternates: Alternates
+  settings: SiteSetting
+  sections: { partners: boolean }
+}
 
-export function Footer({ locale, settings, sections }: Props) {
+const heading = 'mb-2 font-body text-[0.9375rem] font-semibold tracking-normal'
+const link = 'inline-flex min-h-9 items-center underline-offset-4 hover:underline'
+
+/** Pied de page marine en quatre colonnes (maquettes) : marque, navigation, coordonnées, langues. */
+export function Footer({ locale, alternates, settings, sections }: Props) {
   const t = getDictionary(locale)
   const contact = settings.contact ?? {}
   const year = new Date().getFullYear()
@@ -25,102 +33,126 @@ export function Footer({ locale, settings, sections }: Props) {
     { href: homeAnchor(locale, 'contact'), label: t.nav.contact },
   ].filter((item) => sections.partners || !item.href.endsWith('#partenaires'))
 
+  const hasContact = Boolean(contact.officeAddress || contact.phone || contact.email)
+
   return (
-    <footer className="on-brand bg-deep text-on-brand">
-      <div className="page-container grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
-        <div className="flex flex-col gap-4">
-          <span className="[&_.text-deep]:text-on-brand">
-            <Logo logo={settings.organizationLogo} organizationName={settings.organizationName} />
-          </span>
-          {contact.officeAddress ? (
-            <address className="text-body-s text-on-brand-muted not-italic" lang="fr">
-              <LtrLines text={contact.officeAddress} />
-            </address>
-          ) : null}
-        </div>
+    <footer className="on-brand bg-deep text-white">
+      <div className="page-container pt-14 pb-8">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.8fr_1fr_0.8fr]">
+          <div>
+            <Link
+              href={homePath(locale)}
+              aria-label={t.common.homeLabel}
+              className="inline-flex rounded-md"
+            >
+              <Logo
+                logo={settings.organizationLogo}
+                organizationName={settings.organizationName}
+                showName={false}
+              />
+            </Link>
+            <p className="mt-3.5 max-w-[38ch] text-body-s text-blue-ribbon-200">
+              {t.footer.tagline}
+            </p>
+          </div>
 
-        <nav aria-label={t.footer.navHeading}>
-          <h2 className="mb-3 font-heading text-body-l font-semibold">{t.footer.navHeading}</h2>
-          <ul className="flex flex-col gap-2 text-body-s">
-            {nav.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="text-on-brand-muted underline-offset-4 hover:text-on-brand hover:underline"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div>
-          <h2 className="mb-3 font-heading text-body-l font-semibold">{t.footer.contactHeading}</h2>
-          <ul className="flex flex-col gap-2 text-body-s text-on-brand-muted">
-            {contact.phone ? (
-              <li className="flex items-center gap-2">
-                <AJMIcon name="phone" size={18} />
-                <a
-                  href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}
-                  dir="ltr"
-                  className="hover:text-on-brand hover:underline"
-                >
-                  {contact.phone}
-                </a>
-              </li>
-            ) : null}
-            {contact.email ? (
-              <li className="flex items-center gap-2">
-                <AJMIcon name="mail-send-envelope" size={18} />
-                <a
-                  href={`mailto:${contact.email}`}
-                  dir="ltr"
-                  className="break-all hover:text-on-brand hover:underline"
-                >
-                  {contact.email}
-                </a>
-              </li>
-            ) : null}
-          </ul>
-          {settings.socialProfiles?.length ? (
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {settings.socialProfiles.map((profile) => (
-                <li key={profile.id ?? profile.url}>
-                  <a
-                    href={profile.url}
-                    target="_blank"
-                    rel="noopener noreferrer me"
-                    className="inline-flex min-h-10 items-center rounded-md border border-white/25 px-3 text-label hover:bg-white/10"
-                  >
-                    {format(t.social.follow, { network: networkName(profile.network) })}
-                  </a>
+          <nav aria-labelledby="footer-nav">
+            <h2 id="footer-nav" className={heading}>
+              {t.footer.navHeading}
+            </h2>
+            <ul className="grid gap-0.5">
+              {nav.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className={link}>
+                    {item.label}
+                  </Link>
                 </li>
               ))}
             </ul>
-          ) : null}
-        </div>
-      </div>
+          </nav>
 
-      <div className="border-t border-white/15">
-        <div className="page-container flex flex-col gap-3 py-5 text-label text-on-brand-muted md:flex-row md:items-center md:justify-between">
-          <p lang="fr">{format(t.footer.rights, { year })}</p>
-          <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
-            {/* TODO(AJM): liens « Mentions légales » et « Politique de confidentialité » quand les textes seront fournis. */}
-            <li>
-              <ConsentSettingsButton label={t.footer.manageCookies} />
-            </li>
-            <li>
-              <a
-                href="https://www.streamlinehq.com/icons/flex"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline-offset-4 hover:text-on-brand hover:underline"
-              >
-                {t.footer.iconsCredit}
-              </a>
-            </li>
-          </ul>
+          {hasContact ? (
+            <div>
+              <h2 className={heading}>{t.footer.addressHeading}</h2>
+              <address className="mt-3.5 flex max-w-[38ch] flex-col gap-1 text-body-s text-blue-ribbon-200 not-italic">
+                {contact.officeAddress ? (
+                  <span lang="fr">
+                    <LtrLines text={contact.officeAddress} />
+                  </span>
+                ) : null}
+                {contact.phone ? (
+                  <a
+                    href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}
+                    dir="ltr"
+                    className="w-fit whitespace-nowrap underline-offset-4 hover:text-white hover:underline"
+                  >
+                    {contact.phone}
+                  </a>
+                ) : null}
+                {contact.email ? (
+                  <a
+                    href={`mailto:${contact.email}`}
+                    dir="ltr"
+                    className="w-fit break-all underline-offset-4 hover:text-white hover:underline"
+                  >
+                    {contact.email}
+                  </a>
+                ) : null}
+              </address>
+            </div>
+          ) : null}
+
+          <div>
+            <h2 className={heading}>{t.footer.languagesHeading}</h2>
+            <ul className="text-body-s">
+              {locales.map((code) => {
+                const meta = localeMeta[code]
+                const name = (
+                  <span lang={code} dir={meta.dir}>
+                    {meta.nativeName}
+                  </span>
+                )
+                const href = alternates[code]
+                return (
+                  <li key={code} className="py-1">
+                    {code === locale ? (
+                      <b aria-current="true" className="font-semibold text-white">
+                        {name}
+                        <span className="visually-hidden"> ({t.language.current})</span>
+                      </b>
+                    ) : href ? (
+                      <a
+                        href={href}
+                        hrefLang={meta.hreflang}
+                        className="text-blue-ribbon-200 underline-offset-4 hover:text-white hover:underline"
+                      >
+                        {name}
+                      </a>
+                    ) : (
+                      <span className="text-blue-ribbon-200">
+                        {name} : {t.language.statusUnavailable}
+                      </span>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        </div>
+
+        <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/18 pt-5 text-label text-blue-ribbon-200">
+          <span lang="fr">{format(t.footer.rights, { year })}</span>
+          {/* TODO(AJM): « Mentions légales » et « Politique de confidentialité » quand les textes seront fournis. */}
+          <ConsentSettingsButton label={t.footer.manageCookies} />
+          <a
+            href="https://www.streamlinehq.com/icons/flex"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline-offset-4 hover:text-white hover:underline sm:ms-auto"
+          >
+            {t.footer.iconsCredit}
+            <span className="visually-hidden"> {t.common.externalLink}</span>
+          </a>
         </div>
       </div>
     </footer>

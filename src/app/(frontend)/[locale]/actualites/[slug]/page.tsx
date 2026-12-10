@@ -3,11 +3,11 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
-import { ArticleBrief } from '@/components/article/ArticleBrief'
+import { ArticleBrief, ArticleLanguages } from '@/components/article/ArticleBrief'
 import { Attribution } from '@/components/article/Attribution'
 import { Gallery } from '@/components/article/Gallery'
 import { RelatedPosts } from '@/components/article/RelatedPosts'
-import { RichContent } from '@/components/article/RichContent'
+import { galleryLabels, RichContent } from '@/components/article/RichContent'
 import { Breadcrumb } from '@/components/layout/Breadcrumb'
 import { SiteShell } from '@/components/layout/SiteShell'
 import { JsonLd } from '@/components/seo/JsonLd'
@@ -16,8 +16,9 @@ import { MediaImage } from '@/components/ui/MediaImage'
 import { availableLocales } from '@/lib/data/availability'
 import { toGalleryImages } from '@/lib/data/gallery'
 import { toImage } from '@/lib/data/media'
-import { getPostBySlug, getRelatedPosts, getSiteSettings } from '@/lib/data/queries'
-import { formatDate, formatDateRange, isoDate } from '@/lib/format'
+import { getNewsStats, getPostBySlug, getRelatedPosts, getSiteSettings } from '@/lib/data/queries'
+import { formatDate, formatDateRange, isoDate, listSeparator } from '@/lib/format'
+import { cx } from '@/lib/cx'
 import { getDictionary, isLocale, localeMeta, type Locale } from '@/lib/i18n'
 import { homePath, newsPath, postPath } from '@/lib/i18n/routes'
 import { articleJsonLd, breadcrumbJsonLd, eventJsonLd } from '@/lib/seo/jsonld'
@@ -81,13 +82,15 @@ export default async function ArticlePage({ params }: { params: Params }) {
   ) as Partial<Record<Locale, string>>
   const relatedIds = (post.relatedPosts ?? []).map((r) => (typeof r === 'object' ? r.id : r))
 
-  const [settings, related] = await Promise.all([
+  const [settings, related, stats] = await Promise.all([
     getSiteSettings(locale),
     getRelatedPosts(locale, post.id, project?.id ?? null, relatedIds, 3),
+    getNewsStats(locale),
   ])
 
   const path = postPath(locale, post.slug)
   const featured = toImage(post.featuredMedia, 'large')
+  const hasFeatured = Boolean(featured && !featured.isVideo)
   const ogImage = ogImageFrom(post.openGraph?.ogImage, post.featuredMedia, settings.defaultOgImage)
   const eventDates = post.eventStart
     ? formatDateRange(post.eventStart, post.eventEnd, locale)
@@ -96,6 +99,8 @@ export default async function ArticlePage({ params }: { params: Params }) {
   const translation = locale === 'fr' ? null : post.translations?.[locale]
   const machineTranslated = Boolean(translation && !translation.manual)
   const publisher = post.publisher || settings.defaultPublisher || settings.organizationName
+  const otherLocales = available.filter((l) => l !== locale)
+  const projectCount = project ? (stats.byProject[project.id] ?? 0) : 0
 
   const galleryImages = toGalleryImages(post.gallery)
 
@@ -104,6 +109,16 @@ export default async function ArticlePage({ params }: { params: Params }) {
     { label: t.news.title, href: newsPath(locale) },
     { label: post.title },
   ]
+
+  const brief = (idSuffix: string) => (
+    <ArticleBrief
+      post={post}
+      project={project}
+      projectCount={projectCount}
+      locale={locale}
+      idSuffix={idSuffix}
+    />
+  )
 
   return (
     <SiteShell locale={locale} alternates={alternates} current="news">
@@ -127,94 +142,130 @@ export default async function ArticlePage({ params }: { params: Params }) {
       />
 
       <article>
-        <header className="bg-bg-muted">
-          <div className="page-container pt-8 pb-10 md:pb-12">
+        {/* Suite du bandeau bleu de l’en-tête. Avec une image principale, le bas du bandeau est
+            plus haut pour que l’image vienne le chevaucher (maquette). */}
+        <header className="on-brand bg-brand text-on-brand">
+          <div
+            className={cx(
+              'page-container pt-[clamp(24px,3vw,40px)]',
+              hasFeatured ? 'pb-[clamp(120px,14vw,190px)]' : 'pb-[clamp(44px,5vw,72px)]',
+            )}
+          >
             <Breadcrumb items={crumbs} label={t.news.breadcrumb} />
-            <div className="mt-8 max-w-4xl">
-              {project ? (
-                <Link
-                  href={newsPath(locale, { projet: project.slug })}
-                  className="inline-flex w-fit items-center rounded-full bg-bg-subtle px-3 py-1 text-label font-semibold text-brand-strong hover:bg-blue-ribbon-100"
-                >
-                  {project.name}
-                </Link>
-              ) : null}
-              <h1 className="mt-4 text-display-l text-deep">{post.title}</h1>
-              {eventDates || post.location || published ? (
-                <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-body-s text-fg-muted">
-                  {eventDates ? (
-                    <li className="flex items-center gap-2">
-                      <AJMIcon name="calendar-mark" size={20} label={t.article.dates} />
+            {project ? (
+              <Link
+                href={newsPath(locale, { projet: project.slug })}
+                className="mt-[clamp(28px,3.5vw,44px)] inline-flex min-h-8 items-center rounded-sm bg-accent px-3 text-label font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+              >
+                {project.name}
+              </Link>
+            ) : null}
+            <h1
+              className={cx(
+                'max-w-[20ch] text-article text-white',
+                project ? 'mt-5' : 'mt-[clamp(28px,3.5vw,44px)]',
+              )}
+            >
+              {post.title}
+            </h1>
+            {eventDates || post.location || published ? (
+              <dl className="icons-on-brand mt-7 flex flex-wrap gap-x-7 gap-y-2.5 text-base">
+                {eventDates ? (
+                  <div className="flex items-center gap-2">
+                    <dt>
+                      <AJMIcon name="blank-calendar" size={22} label={t.article.dates} />
+                    </dt>
+                    <dd>
                       <time dateTime={isoDate(post.eventStart)}>{eventDates}</time>
-                    </li>
-                  ) : null}
-                  {post.location ? (
-                    <li className="flex items-center gap-2">
-                      <AJMIcon name="location-pin-3" size={20} label={t.article.location} />
-                      {post.location}
-                    </li>
-                  ) : null}
-                  {published ? (
-                    <li className="flex items-center gap-2">
-                      <AJMIcon name="news-paper" size={20} label={t.article.published} />
+                    </dd>
+                  </div>
+                ) : null}
+                {post.location ? (
+                  <div className="flex items-center gap-2">
+                    <dt>
+                      <AJMIcon name="location-pin-3" size={22} label={t.article.location} />
+                    </dt>
+                    <dd>{post.location}</dd>
+                  </div>
+                ) : null}
+                {published ? (
+                  <div className="flex items-center gap-2">
+                    <dt className="flex items-center gap-2">
+                      <AJMIcon name="news-paper" size={22} />
+                      {t.article.published}
+                    </dt>
+                    <dd>
                       <time dateTime={isoDate(post.publishedAt)}>{published}</time>
-                    </li>
-                  ) : null}
-                </ul>
-              ) : null}
-              {machineTranslated ? (
-                <p className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-md border border-border bg-surface px-4 py-3 text-body-s">
-                  <AJMIcon name="dictionary-language-book" size={20} />
-                  <span>{t.article.machineTranslated}</span>
-                  <Link
-                    href={postPath('fr', post.slug)}
-                    hrefLang="fr"
-                    className="font-semibold text-brand-strong underline underline-offset-4"
-                  >
-                    {t.article.readOriginal}
-                    <span className="visually-hidden"> ({localeMeta.fr.nativeName})</span>
-                  </Link>
-                </p>
-              ) : null}
-            </div>
+                    </dd>
+                  </div>
+                ) : null}
+              </dl>
+            ) : null}
+            {otherLocales.length ? (
+              <p className="mt-5 text-body-s text-on-brand-muted">
+                {t.language.alsoAvailable}{' '}
+                {otherLocales.map((code, i) => (
+                  <span key={code}>
+                    {i > 0 ? listSeparator(locale) : null}
+                    <Link
+                      href={postPath(code, post.slug)}
+                      hrefLang={localeMeta[code].hreflang}
+                      lang={code}
+                      dir={localeMeta[code].dir}
+                      className="font-semibold text-white underline underline-offset-[3px]"
+                    >
+                      {localeMeta[code].nativeName}
+                    </Link>
+                  </span>
+                ))}
+              </p>
+            ) : null}
+            {machineTranslated ? (
+              <p className="icons-on-brand mt-5 flex max-w-3xl flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-white/12 px-4 py-3 text-body-s">
+                <AJMIcon name="dictionary-language-book" size={20} />
+                <span>{t.article.machineTranslated}</span>
+                <Link
+                  href={postPath('fr', post.slug)}
+                  hrefLang="fr"
+                  className="font-semibold text-white underline underline-offset-[3px]"
+                >
+                  {t.article.readOriginal}
+                  <span className="visually-hidden"> ({localeMeta.fr.nativeName})</span>
+                </Link>
+              </p>
+            ) : null}
           </div>
         </header>
 
-        {featured && !featured.isVideo ? (
-          <figure className="page-container mt-8 md:mt-10">
-            <div className="overflow-hidden rounded-lg bg-bg-subtle">
+        {hasFeatured && featured ? (
+          <figure className="page-container -mt-[clamp(96px,12vw,160px)]">
+            <div className="relative aspect-[21/9] overflow-hidden rounded-lg bg-bg-subtle shadow-[0_0_0_6px_var(--color-bg)] max-[640px]:aspect-[4/3]">
               <MediaImage
                 media={post.featuredMedia}
                 size="large"
-                sizes="(min-width: 1240px) 1240px, 100vw"
-                className="h-auto max-h-[38rem] w-full object-cover"
+                sizes="(min-width: 1360px) 1240px, 92vw"
+                fill
                 priority
               />
             </div>
             {featured.caption || featured.credit ? (
-              <figcaption className="mt-3 text-body-s text-fg-muted">
-                {featured.caption}
-                {featured.caption && featured.credit ? ' — ' : null}
-                {featured.credit}
+              <figcaption className="mt-3 flex flex-wrap justify-between gap-x-6 gap-y-1 text-label font-normal text-fg-muted">
+                {featured.caption ? <span>{featured.caption}</span> : null}
+                {featured.credit ? <span className="ms-auto">{featured.credit}</span> : null}
               </figcaption>
             ) : null}
           </figure>
         ) : null}
 
-        <div className="page-container grid gap-10 section-pad lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
-          {post.excerpt ? (
-            <p className="max-w-(--container-prose) text-body-l font-medium text-deep lg:col-start-1">
-              {post.excerpt}
-            </p>
-          ) : null}
-          <ArticleBrief
-            post={post}
-            project={project}
-            locale={locale}
-            available={available}
-            className="lg:col-start-2 lg:row-span-3 lg:row-start-1"
-          />
-          <div className="max-w-(--container-prose) min-w-0 lg:col-start-1">
+        <div className="page-container grid gap-x-[clamp(32px,5vw,80px)] pt-[clamp(36px,4vw,56px)] pb-[clamp(52px,6vw,88px)] min-[981px]:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="max-w-[68ch] min-w-0">
+            {post.excerpt ? (
+              <p className="mb-6 text-[clamp(1.1875rem,1.1rem+0.35vw,1.3125rem)] leading-[1.5] font-medium">
+                {post.excerpt}
+              </p>
+            ) : null}
+            {/* Sous 980 px, l’encadré « En bref » suit le chapeau (la colonne latérale est masquée). */}
+            <div className="mb-8 min-[981px]:hidden">{brief('flow')}</div>
             {post.richContent ? (
               <RichContent
                 data={post.richContent as unknown as SerializedEditorState}
@@ -222,24 +273,24 @@ export default async function ArticlePage({ params }: { params: Params }) {
               />
             ) : null}
             {galleryImages.length ? (
-              <section aria-labelledby="gallery-title" className="mt-12">
-                <h2 id="gallery-title" className="font-heading text-h2 text-deep">
+              <section aria-labelledby="gallery-title" className="mt-[1.8em]">
+                <h2
+                  id="gallery-title"
+                  className="mb-5 text-[clamp(1.75rem,1.4rem+1vw,2.125rem)] leading-[1.15]"
+                >
                   {t.article.gallery}
                 </h2>
-                <Gallery
-                  images={galleryImages}
-                  labels={{
-                    open: t.media.openImage,
-                    close: t.media.close,
-                    previous: t.media.previous,
-                    next: t.media.next,
-                    position: t.media.position,
-                  }}
-                />
+                <Gallery images={galleryImages} labels={galleryLabels(locale)} />
               </section>
             ) : null}
             <Attribution post={post} publisher={publisher} locale={locale} />
           </div>
+          <aside className="hidden min-[981px]:block">
+            <div className="sticky top-6 grid gap-4">
+              {brief('aside')}
+              <ArticleLanguages slug={post.slug} locale={locale} available={available} />
+            </div>
+          </aside>
         </div>
       </article>
 

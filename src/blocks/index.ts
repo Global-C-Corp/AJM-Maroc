@@ -88,4 +88,42 @@ export const EmbedBlock: Block = {
   ],
 }
 
-export const richContentBlocks = [GalleryBlock, VideoBlock, EmbedBlock]
+/** Programme horaire d’un événement (maquette « article ») : une ligne par créneau. */
+export const ProgrammeBlock: Block = {
+  slug: 'programme',
+  interfaceName: 'ProgrammeBlock',
+  labels: { singular: 'Programme', plural: 'Programmes' },
+  fields: [
+    {
+      name: 'items',
+      type: 'array',
+      label: 'Créneaux',
+      labels: { singular: 'Créneau', plural: 'Créneaux' },
+      required: true,
+      minRows: 1,
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'time',
+              type: 'text',
+              label: 'Horaire',
+              required: true,
+              admin: { width: '30%', placeholder: '15h30 – 16h00' },
+            },
+            {
+              name: 'text',
+              type: 'textarea',
+              label: 'Description',
+              required: true,
+              admin: { width: '70%' },
+            },
+          ],
+        },
+      ],
+    },
+  ],
+}
+
+export const richContentBlocks = [GalleryBlock, VideoBlock, EmbedBlock, ProgrammeBlock]

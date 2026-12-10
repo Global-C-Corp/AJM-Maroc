@@ -1,31 +1,51 @@
+import Link from 'next/link'
+
 import { NewsCard } from '@/components/news/NewsCard'
-import { AJMButtonLink } from '@/components/ui/Button'
 import type { PostCard } from '@/lib/data/queries'
-import { getDictionary, type Locale } from '@/lib/i18n'
+import { format, getDictionary, type Locale } from '@/lib/i18n'
 import { homeSections, newsPath } from '@/lib/i18n/routes'
 
-export function LatestPosts({ posts, locale }: { posts: PostCard[]; locale: Locale }) {
+/** « Dernières nouvelles et événements » : une grande carte et deux cartes secondaires. */
+export function LatestPosts({
+  posts,
+  total,
+  locale,
+}: {
+  posts: PostCard[]
+  total: number
+  locale: Locale
+}) {
   if (!posts.length) return null
   const t = getDictionary(locale)
+  const [first, ...rest] = posts
   return (
     <section
       id={homeSections.news}
       aria-labelledby="latest-title"
-      className="bg-bg-muted section-pad"
+      className="bg-bg-subtle section-pad"
     >
       <div className="page-container">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="latest-title" className="text-h2 text-deep">
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <h2 id="latest-title" className="text-section">
             {t.latestNews.heading}
           </h2>
-          <AJMButtonLink href={newsPath(locale)} variant="secondary" arrow>
-            {t.latestNews.seeAll}
-          </AJMButtonLink>
+          <Link
+            href={newsPath(locale)}
+            className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand-strong underline-offset-4 hover:underline"
+          >
+            {format(t.latestNews.seeAllCount, { n: total })}
+            <span aria-hidden="true" className="directional-icon inline-block">
+              →
+            </span>
+          </Link>
         </div>
-        <ul className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {posts.map((post) => (
+        <ul className="mt-9 grid gap-x-8 gap-y-7 min-[901px]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] min-[901px]:grid-rows-[auto_1fr]">
+          <li className="min-[901px]:row-span-2">
+            <NewsCard post={first} locale={locale} large priority />
+          </li>
+          {rest.map((post) => (
             <li key={post.id}>
-              <NewsCard post={post} locale={locale} />
+              <NewsCard post={post} locale={locale} layout="side" />
             </li>
           ))}
         </ul>

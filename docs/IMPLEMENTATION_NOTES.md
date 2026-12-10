@@ -10,21 +10,21 @@ Vitest 4 · Playwright 1.63 · icônes `@iconify-json/streamline-flex-color`.
 
 ## 2. État par périmètre
 
-| Périmètre                                                                                                              | État                                    |
-| ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| Collections Payload : Users, Posts, Projects, Media, Partners, PressMedia ; global SiteSettings                        | ✅                                      |
-| Seed idempotent : 11 projets (textes exacts 09_CONTENT), coordonnées                                                   | ✅                                      |
-| Landing (hero, association, projets, presse, dernières actus, partenaires, réseaux, contact)                           | ✅                                      |
-| Archive actualités (filtre projet sticky, pagination, états vides, 404 projet inconnu)                                 | ✅                                      |
-| Article (en-tête, « En bref » sticky, contenu riche, galerie + visionneuse, vidéos/embeds au clic, attribution, liées) | ✅                                      |
-| Routage FR / EN / AR / HE, `lang` + `dir`, RTL (propriétés logiques, règle ESLint)                                     | ✅                                      |
-| Traduction asynchrone FR → EN / AR / HE (statuts, anti-boucle, obsolescence)                                           | ✅ (fournisseur réel : TODO)            |
-| SEO : metadata, canonical, hreflang (locales disponibles), Open Graph, JSON-LD, sitemap, robots, llms.txt              | ✅                                      |
-| Sécurité : en-têtes, CSP, rate limiting, anti-spam, verrouillage de compte                                             | ✅                                      |
-| Consentement + GTM / GA4 (Consent Mode v2)                                                                             | ✅ (IDs : TODO)                         |
-| Formulaire de contact                                                                                                  | ✅ côté site — envoi : TODO fournisseur |
-| Content Graph interne (squelette)                                                                                      | ✅                                      |
-| Déploiement Vercel / Neon / Blob / Cloudflare                                                                          | ⏳ non réalisé (voir `DEPLOYMENT.md`)   |
+| Périmètre                                                                                                    | État                                    |
+| ------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| Collections Payload : Users, Posts, Projects, Media, Partners, PressMedia ; global SiteSettings              | ✅                                      |
+| Seed idempotent : 11 projets (textes exacts 09_CONTENT), coordonnées                                         | ✅                                      |
+| Landing (hero, association, projets, presse, dernières actus, partenaires, réseaux, contact)                 | ✅                                      |
+| Archive actualités (filtre projet sticky, « Afficher plus » cumulatif, états vides, 404 projet inconnu)      | ✅                                      |
+| Article (bandeau, « En bref » sticky, contenu riche, programme, galerie, embeds au clic, attribution, liées) | ✅                                      |
+| Routage FR / EN / AR / HE, `lang` + `dir`, RTL (propriétés logiques, règle ESLint)                           | ✅                                      |
+| Traduction asynchrone FR → EN / AR / HE (statuts, anti-boucle, obsolescence)                                 | ✅ (fournisseur réel : TODO)            |
+| SEO : metadata, canonical, hreflang (locales disponibles), Open Graph, JSON-LD, sitemap, robots, llms.txt    | ✅                                      |
+| Sécurité : en-têtes, CSP, rate limiting, anti-spam, verrouillage de compte                                   | ✅                                      |
+| Consentement + GTM / GA4 (Consent Mode v2)                                                                   | ✅ (IDs : TODO)                         |
+| Formulaire de contact                                                                                        | ✅ côté site — envoi : TODO fournisseur |
+| Content Graph interne (squelette)                                                                            | ✅                                      |
+| Déploiement Vercel / Neon / Blob / Cloudflare                                                                | ⏳ non réalisé (voir `DEPLOYMENT.md`)   |
 
 ## 3. Décisions techniques
 
@@ -39,10 +39,14 @@ Vitest 4 · Playwright 1.63 · icônes `@iconify-json/streamline-flex-color`.
   partners, press-media, site-settings, media).
 - L’archive lit `?projet=` / `?page=` : elle est rendue à chaque requête (`force-dynamic`), ses
   données restant en cache.
+- « Afficher plus d’actualités » (maquette) : lien vers `?page=N` qui affiche **cumulativement**
+  `10 + 9 × (N − 1)` publications (fonctionne sans JavaScript, `scroll={false}`). Toute URL filtrée
+  ou `page > 1` est `noindex, follow` avec canonical sur l’archive ; une page au-delà du total
+  renvoie 404.
 - `not-found` est un Client Component léger (locale via `useParams`) : Next.js joint `not-found` à
   chaque route du segment ; un composant serveur utilisant `headers()` rendait toutes les pages
-  dynamiques. Conséquence : la page 404 a un en-tête simplifié (logotype + liens), sans le menu
-  complet.
+  dynamiques. Conséquence : la page 404 a un en-tête simplifié (bandeau bleu + pictogramme AJM),
+  sans le menu complet.
 - Les URLs de médias renvoyées par Payload (absolues) sont ramenées en chemins relatifs pour
   `next/image` ; le point focal Payload est appliqué au recadrage.
 
@@ -95,17 +99,40 @@ Vitest 4 · Playwright 1.63 · icônes `@iconify-json/streamline-flex-color`.
 - Propriétés logiques partout ; ESLint bloque `ml-/mr-/pl-/pr-/left-/right-` dans les classes.
 - Polices : Zilla Slab (titres latins), IBM Plex Sans (corps), IBM Plex Sans Arabic / Hebrew
   (non préchargées) pour AR / HE.
-- Icônes Streamline Flex Color (31 icônes extraites, `scripts/generate-icons.ts`) ; le jeu gratuit
-  ne contient ni flèches ni chevrons : glyphes au trait dessinés localement. Crédit CC BY 4.0 dans
-  le pied de page.
+- Icônes Streamline Flex Color (39 icônes extraites, `scripts/generate-icons.ts`) ; le jeu gratuit
+  ne contient ni flèches ni chevrons : glyphes au trait dessinés localement. Les couleurs d’origine
+  sont remplacées par des variables CSS (`--ic-ink`, `--ic-fill`, `--ic-paper`) pour suivre la
+  palette AJM et les fonds bleus (`.icons-on-brand`) ; le script échoue si une couleur inattendue
+  apparaît. Crédit CC BY 4.0 « couleurs adaptées » dans le pied de page.
+- Refonte d’après les trois prototypes : en-tête et hero sur fond de marque, arcade et frise de
+  portes en zellige (motifs SVG partagés, `src/components/brand/ZelligeDefs.tsx`, rendus une seule
+  fois par page), cartes projet en fenêtre arquée, pied de page marine en quatre colonnes, menu
+  mobile et sélecteur de langue en listes déroulantes (Base UI Popover) avec statut de chaque
+  langue (« actuelle » / « disponible » / « pas encore »).
+- Article : bandeau bleu, image principale qui chevauche le bandeau, colonne « En bref » +
+  « Langues » collante (sous 980 px, « En bref » suit le chapeau), bloc Lexical **Programme**
+  (horaire + description ; seules les descriptions sont traduites), galerie 6 vignettes + « +N »,
+  publications liées avec la raison (« Même projet », « Sélection de la rédaction », « Récent »).
+- Bleu de marque fort (`brand-strong`) conservé à `#0f38be` (03_DESIGN_SYSTEM) là où le
+  prototype utilisait `#0a44eb`.
 - Sections optionnelles vides (presse, partenaires, réseaux sociaux) : non rendues, ni leurs ancres
   de navigation ; pas de double espacement entre deux sections de même fond.
 
 ## 4. Écarts et points d’attention
 
-- **Prototypes HTML** (`AJM landing page.html`, `AJM actualités.html`, `AJM article page.html`)
-  cités dans `CLAUDE.md` : **non fournis** dans le dossier reçu. L’interface suit les wireframes
-  (04) et le design system (03). À comparer dès réception.
+- **Prototypes HTML** reçus et appliqués (mise en page, composants, hiérarchie). Conformément à
+  04_UI_WIREFRAMES, ils ne servent pas de source de données : contenus placeholders remplacés par
+  Payload, dark mode et sélecteur LTR/RTL de démonstration supprimés.
+- **Textes repris des prototypes, à valider par AJM** (marqués `TODO(AJM)` dans
+  `src/content/institutional.ts` et les dictionnaires) : accroche du hero, titre de la section
+  association, cinq axes (titre + phrase), intros des sections projets / actualités / partenaires /
+  contact, accroche du pied de page. « à Rabat » n’a pas été repris (absent de 09_CONTENT).
+- Nouveaux champs : `Projects.shortName` (libellé court des filtres, ex. « MADEM ») et
+  `Partners.category` (regroupement institutions / universités / fondations / communauté / autres).
+  Migration `20261210_021216_…` ; le seed ne remplace une icône de projet que si elle vaut encore
+  l’ancienne valeur par défaut.
+- Réseaux sociaux : bandeau jaune « Suivre AJM » sur la landing (comme le prototype), plus dans le
+  pied de page ; non rendu tant qu’aucun profil n’est saisi.
 - Texte institutionnel repris **à l’identique**, coquille « péservation » comprise (à corriger
   uniquement sur instruction AJM).
 - Adresse du siège social : quartier reçu corrompu (« Youssou a »), conservé tel quel en base mais
@@ -113,7 +140,8 @@ Vitest 4 · Playwright 1.63 · icônes `@iconify-json/streamline-flex-color`.
 - Titre du hero et texte institutionnel : pas de traduction validée → affichés en français avec
   `lang="fr"` sur EN / AR / HE.
 - Libellés d’interface EN / AR / HE : à relire par des locuteurs natifs.
-- Logo : aucun fourni → logotype typographique « AJM » ; image de partage par défaut
+- Logo : aucun fourni → pictogramme d’arc du prototype + « AJM » (`BrandMark`, remplacé
+  automatiquement par le logo saisi dans les Réglages) ; image de partage par défaut
   `public/og-default.png` typographique (`scripts/generate-og-default.ts`). Pas de favicon.
 - Données de démonstration (`pnpm seed -- --demo`) : titres préfixés « [Démo] », refusées en
   production.
@@ -135,21 +163,22 @@ Vitest 4 · Playwright 1.63 · icônes `@iconify-json/streamline-flex-color`.
 - [ ] Segment d’URL des actualités en AR / HE
 - [ ] Domaine canonique : `www` ou apex
 - [ ] Nom de quartier du siège social
-- [ ] Validation des libellés courts des axes de l’association et de la liste des types d’action
+- [ ] Validation des textes repris des prototypes (hero, association, axes, intros de sections)
+- [ ] Validation de la liste des types d’action et des catégories de partenaires
 - [ ] Glossaire de traduction (institutions, toponymes, termes judéo-marocains)
 - [ ] Politique pour les traductions corrigées à la main (voir §3)
 
 ## 6. Validation effectuée (local)
 
-| Contrôle                                                                                                                                                                                           | Résultat                                                                      |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `pnpm lint`                                                                                                                                                                                        | ✅ 0 erreur                                                                   |
-| `pnpm typecheck`                                                                                                                                                                                   | ✅                                                                            |
-| `pnpm test` (unitaires : routes, Lexical, contact, embeds, disponibilité, consentement, SEO)                                                                                                       | ✅ 31 / 31                                                                    |
-| `pnpm test:int` (flux de traduction complet sur PostgreSQL)                                                                                                                                        | ✅ 6 / 6                                                                      |
-| `pnpm build`                                                                                                                                                                                       | ✅                                                                            |
-| `pnpm test:e2e` (lang/dir ×4, lien d’évitement, sélecteur de langue clavier, menu mobile + Échap, filtre `aria-current` + `noindex`, galerie clavier LTR / RTL, mode sombre ignoré, 404 localisée) | ✅ 21 passés, 5 non applicables (clavier sur mobile, menu mobile sur desktop) |
-| Routes et codes HTTP (200 / 308 / 404) FR, EN, AR, HE                                                                                                                                              | ✅                                                                            |
-| Metadata article (canonical, hreflang, OG avec repli, JSON-LD NewsArticle + BreadcrumbList + Event)                                                                                                | ✅                                                                            |
-| Captures desktop / mobile FR et AR, sans débordement horizontal ni erreur console                                                                                                                  | ✅                                                                            |
-| Formulaire : origine 403, trop rapide 400, honeypot, validation 400, sans fournisseur 503, limite 429, taille 413                                                                                  | ✅                                                                            |
+| Contrôle                                                                                                                                                                                                                                | Résultat                                                                      |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `pnpm lint`                                                                                                                                                                                                                             | ✅ 0 erreur                                                                   |
+| `pnpm typecheck`                                                                                                                                                                                                                        | ✅                                                                            |
+| `pnpm test` (unitaires : routes, Lexical dont bloc Programme, contact, embeds, disponibilité, consentement, SEO)                                                                                                                        | ✅ 36 / 36                                                                    |
+| `pnpm test:int` (flux de traduction complet sur PostgreSQL)                                                                                                                                                                             | ✅ 6 / 6                                                                      |
+| `pnpm build`                                                                                                                                                                                                                            | ✅                                                                            |
+| `pnpm test:e2e` (lang/dir ×4, lien d’évitement, sélecteur de langue clavier, menu mobile + Échap, filtre `aria-current` + `noindex`, « Afficher plus » + `noindex` + 404, galerie clavier LTR / RTL, mode sombre ignoré, 404 localisée) | ✅ 23 passés, 5 non applicables (clavier sur mobile, menu mobile sur desktop) |
+| Routes et codes HTTP (200 / 308 / 404) FR, EN, AR, HE                                                                                                                                                                                   | ✅                                                                            |
+| Metadata article (canonical, hreflang, OG avec repli, JSON-LD NewsArticle + BreadcrumbList + Event)                                                                                                                                     | ✅                                                                            |
+| Captures desktop / mobile FR, AR et HE comparées aux prototypes, sans débordement horizontal ni erreur console                                                                                                                          | ✅                                                                            |
+| Formulaire : origine 403, trop rapide 400, honeypot, validation 400, sans fournisseur 503, limite 429, taille 413                                                                                                                       | ✅                                                                            |

@@ -34,3 +34,8 @@ export function isoDate(value: string | null | undefined): string | undefined {
 }
 
 export { cx } from './cx'
+
+/** Séparateur d’énumération affiché entre des éléments liés (virgule arabe en AR). */
+export function listSeparator(locale: Locale): string {
+  return locale === 'ar' ? '، ' : ', '
+}

@@ -1,124 +1,152 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-import { AJMIcon, type IconName } from '@/components/ui/Icon'
-import { formatDate, formatDateRange, isoDate } from '@/lib/format'
-import { getDictionary, localeMeta, type Locale } from '@/lib/i18n'
+import { formatDateRange, isoDate } from '@/lib/format'
+import { format, getDictionary, localeMeta, locales, type Locale } from '@/lib/i18n'
 import { newsPath, postPath } from '@/lib/i18n/routes'
 import type { Post, Project } from '@/payload-types'
 
-type Props = {
-  post: Post
-  project: Project | null
-  locale: Locale
-  available: Locale[]
-  className?: string
-}
+const box = 'rounded-lg bg-bg-subtle p-[22px]'
+const boxTitle = 'mb-3 text-card'
 
 /**
- * Panneau « En bref » : faits structurés de la publication (aside sticky sur desktop,
- * dans le flux sur mobile). Une information absente n’affiche aucune ligne.
+ * Encadré « En bref » (maquette) : faits structurés de la publication. Sur grand écran dans la
+ * colonne latérale collante, sur mobile dans le flux après le chapeau. Une information absente
+ * n’affiche aucune ligne ; sans aucune information, l’encadré n’est pas rendu.
  */
-export function ArticleBrief({ post, project, locale, available, className }: Props) {
+export function ArticleBrief({
+  post,
+  project,
+  projectCount,
+  locale,
+  idSuffix,
+}: {
+  post: Post
+  project: Project | null
+  /** Nombre de publications du projet (lien « Projet AJM »). */
+  projectCount: number
+  locale: Locale
+  /** Suffixe d’identifiant (l’encadré est rendu deux fois : colonne et flux mobile). */
+  idSuffix: string
+}) {
   const t = getDictionary(locale)
   const eventDates = post.eventStart
     ? formatDateRange(post.eventStart, post.eventEnd, locale)
     : null
-  const published = formatDate(post.publishedAt, locale)
-  const updated = formatDate(post.updatedAt, locale)
 
-  const rows: Array<{ icon: IconName; label: string; value: ReactNode } | null> = [
-    project
-      ? {
-          icon: 'pictures-folder-memories',
-          label: t.article.project,
-          value: (
-            <Link
-              href={newsPath(locale, { projet: project.slug })}
-              className="font-medium text-brand-strong underline-offset-4 hover:underline"
-            >
-              {project.name}
-            </Link>
-          ),
-        }
-      : null,
-    post.actionType
-      ? { icon: 'information-circle', label: t.article.type, value: t.actionTypes[post.actionType] }
-      : null,
+  const rows: Array<{ label: string; value: ReactNode } | null> = [
+    post.actionType ? { label: t.article.type, value: t.actionTypes[post.actionType] } : null,
     eventDates
       ? {
-          icon: 'calendar-mark',
           label: t.article.dates,
           value: <time dateTime={isoDate(post.eventStart)}>{eventDates}</time>,
         }
       : null,
-    post.location
-      ? { icon: 'location-pin-3', label: t.article.location, value: post.location }
-      : null,
-    published
+    post.location ? { label: t.article.location, value: post.location } : null,
+    project
       ? {
-          icon: 'news-paper',
-          label: t.article.published,
-          value: <time dateTime={isoDate(post.publishedAt)}>{published}</time>,
-        }
-      : null,
-    updated && updated !== published
-      ? {
-          icon: 'check-square',
-          label: t.article.updated,
-          value: <time dateTime={isoDate(post.updatedAt)}>{updated}</time>,
-        }
-      : null,
-    available.length > 1
-      ? {
-          icon: 'dictionary-language-book',
-          label: t.article.languages,
+          label: t.article.project,
           value: (
-            <ul className="flex flex-wrap gap-x-3 gap-y-1">
-              {available.map((code) => (
-                <li key={code}>
-                  {code === locale ? (
-                    <span lang={code} aria-current="true" className="font-semibold">
-                      {localeMeta[code].nativeName}
-                    </span>
-                  ) : (
-                    <Link
-                      href={postPath(code, post.slug)}
-                      hrefLang={localeMeta[code].hreflang}
-                      lang={code}
-                      className="text-brand-strong underline-offset-4 hover:underline"
-                    >
-                      {localeMeta[code].nativeName}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <>
+              <Link
+                href={newsPath(locale, { projet: project.slug })}
+                className="font-semibold text-brand-strong underline underline-offset-[3px]"
+              >
+                {project.name}
+              </Link>
+              {projectCount > 0
+                ? `, ${
+                    projectCount === 1
+                      ? t.article.projectPostsOne
+                      : format(t.article.projectPosts, { n: projectCount })
+                  }`
+                : null}
+            </>
           ),
         }
       : null,
   ]
   const visible = rows.filter((row) => row !== null)
   if (!visible.length) return null
+  const titleId = `brief-title-${idSuffix}`
 
   return (
-    <aside aria-labelledby="brief-title" className={className}>
-      <div className="rounded-lg border border-border bg-bg-muted p-6 lg:sticky lg:top-24">
-        <h2 id="brief-title" className="font-heading text-h3 text-deep">
-          {t.article.inBrief}
-        </h2>
-        <dl className="mt-5 flex flex-col gap-4">
-          {visible.map((row) => (
-            <div key={row.label} className="flex items-start gap-3">
-              <AJMIcon name={row.icon} size={22} className="mt-0.5 shrink-0" />
-              <div className="min-w-0">
-                <dt className="text-label text-fg-muted">{row.label}</dt>
-                <dd className="text-body-s text-fg">{row.value}</dd>
-              </div>
-            </div>
-          ))}
-        </dl>
-      </div>
-    </aside>
+    <section aria-labelledby={titleId} className={box}>
+      <h2 id={titleId} className={boxTitle}>
+        {t.article.inBrief}
+      </h2>
+      <dl className="grid gap-3 text-body-s">
+        {visible.map((row) => (
+          <div key={row.label}>
+            <dt className="text-[0.8125rem] font-semibold text-fg-muted">{row.label}</dt>
+            <dd>{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+/** Encadré « Langues » : statut de chaque langue pour cette publication. */
+export function ArticleLanguages({
+  slug,
+  locale,
+  available,
+}: {
+  slug: string
+  locale: Locale
+  available: Locale[]
+}) {
+  const t = getDictionary(locale)
+  return (
+    <section aria-labelledby="languages-title" className={box}>
+      <h2 id="languages-title" className={boxTitle}>
+        {t.footer.languagesHeading}
+      </h2>
+      <ul className="grid gap-1.5 text-body-s">
+        {locales.map((code) => {
+          const meta = localeMeta[code]
+          const name = (
+            <span lang={code} dir={meta.dir}>
+              {meta.nativeName}
+            </span>
+          )
+          return (
+            <li key={code} className="flex items-center justify-between gap-3">
+              {code === locale ? (
+                <>
+                  <b aria-current="true" className="font-semibold">
+                    {name}
+                  </b>
+                  <span className="rounded-[6px] bg-accent px-[7px] py-px text-[0.8125rem] text-on-accent">
+                    {t.language.statusCurrent}
+                  </span>
+                </>
+              ) : available.includes(code) ? (
+                <>
+                  <Link
+                    href={postPath(code, slug)}
+                    hrefLang={meta.hreflang}
+                    className="font-semibold text-brand-strong underline underline-offset-[3px]"
+                  >
+                    {name}
+                  </Link>
+                  <span className="text-label font-normal text-fg-muted">
+                    {t.language.statusAvailable}
+                  </span>
+                </>
+              ) : (
+                <>
+                  {name}
+                  <span className="text-label font-normal text-fg-muted">
+                    {t.language.statusUnavailable}
+                  </span>
+                </>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </section>
   )
 }

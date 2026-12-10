@@ -90,4 +90,32 @@ describe('prepareLexical', () => {
     expect(lexicalToPlainText(doc())).toContain('Bonjour le monde & lien')
     expect(lexicalToPlainText(null)).toBe('')
   })
+
+  it('traduit les descriptions du programme, pas les horaires', () => {
+    const source = {
+      root: {
+        type: 'root',
+        children: [
+          {
+            type: 'block',
+            fields: {
+              blockType: 'programme',
+              items: [
+                { id: 'a', time: '15h30 – 16h00', text: 'Ouverture' },
+                { id: 'b', time: '16h00 – 17h00', text: 'Conférence' },
+              ],
+            },
+          },
+        ],
+      },
+    }
+    const { segments, build } = prepareLexical(source)
+    expect(segments).toEqual(['Ouverture', 'Conférence'])
+    const translated = build(segments.map((s) => `EN:${s}`))
+    const items = (translated.root.children![0].fields as { items: Array<Record<string, string>> })
+      .items
+    expect(items.map((i) => i.text)).toEqual(['EN:Ouverture', 'EN:Conférence'])
+    expect(items[0].time).toBe('15h30 – 16h00')
+    expect(source.root.children[0].fields.items[0].text).toBe('Ouverture')
+  })
 })

@@ -18,6 +18,10 @@ type Props = {
   sections: { partners: boolean }
 }
 
+/**
+ * En-tête dans le bandeau bleu de marque (maquettes) : il se prolonge dans le hero de chaque page.
+ * Non collant : seul le filtre des actualités reste visible au défilement.
+ */
 export function Header({ locale, alternates, settings, current, sections }: Props) {
   const t = getDictionary(locale)
   const items: NavItem[] = [
@@ -29,20 +33,20 @@ export function Header({ locale, alternates, settings, current, sections }: Prop
   ].filter((item) => item.key !== 'partners' || sections.partners)
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/85">
-      <div className="page-container flex min-h-[4.5rem] items-center justify-between gap-4">
+    <header className="on-brand bg-brand text-on-brand">
+      <div className="relative z-10 page-container flex items-center justify-between gap-4 pt-[18px]">
         <Link href={homePath(locale)} className="rounded-md" aria-label={t.common.homeLabel}>
           <Logo logo={settings.organizationLogo} organizationName={settings.organizationName} />
         </Link>
 
         <nav aria-label={t.nav.label} className="hidden lg:block">
-          <ul className="flex items-center gap-1">
+          <ul className="flex items-center gap-0.5">
             {items.map((item) => (
               <li key={item.key}>
                 <Link
                   href={item.href}
                   aria-current={item.current ? 'page' : undefined}
-                  className="relative inline-flex min-h-11 items-center rounded-md px-3 text-label font-semibold text-fg transition-colors hover:bg-bg-subtle hover:text-brand-strong aria-[current=page]:text-brand-strong aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-3 aria-[current=page]:after:-bottom-[0.9rem] aria-[current=page]:after:h-[3px] aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-brand"
+                  className="inline-flex min-h-11 items-center rounded-md px-3 text-[0.9375rem] font-medium transition-colors hover:bg-white/14 aria-[current=page]:shadow-[inset_0_-2px_0_var(--color-accent)]"
                 >
                   {item.label}
                 </Link>
@@ -51,16 +55,11 @@ export function Header({ locale, alternates, settings, current, sections }: Prop
           </ul>
         </nav>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2">
           <LanguageSelector locale={locale} alternates={alternates} labels={t.language} />
           <MobileMenu
             items={items}
-            labels={{
-              open: t.nav.openMenu,
-              close: t.nav.closeMenu,
-              menu: t.nav.menu,
-              navLabel: t.nav.label,
-            }}
+            labels={{ open: t.nav.openMenu, menu: t.nav.menu, navLabel: t.nav.label }}
           />
         </div>
       </div>

@@ -21,6 +21,8 @@ export type LexicalState = { root: LexicalNode }
 const TEXT_BLOCKS = new Set(['paragraph', 'heading', 'quote', 'listitem'])
 /** Champs texte de blocs personnalisés à traduire (légendes, titres). */
 const BLOCK_TEXT_FIELDS = ['caption', 'title'] as const
+/** Champs texte des lignes d’un tableau de bloc (ex. `items[].text` du programme). */
+const BLOCK_ROW_TEXT_FIELDS = ['text'] as const
 
 type Slot =
   | { kind: 'inline'; nodes: LexicalNode[] }
@@ -58,6 +60,17 @@ function walk(node: LexicalNode, slots: Slot[]) {
       const value = node.fields[key]
       if (typeof value === 'string' && value.trim())
         slots.push({ kind: 'field', owner: node.fields, key })
+    }
+    for (const value of Object.values(node.fields)) {
+      if (!Array.isArray(value)) continue
+      for (const row of value) {
+        if (!row || typeof row !== 'object') continue
+        const owner = row as Record<string, unknown>
+        for (const key of BLOCK_ROW_TEXT_FIELDS) {
+          const text = owner[key]
+          if (typeof text === 'string' && text.trim()) slots.push({ kind: 'field', owner, key })
+        }
+      }
     }
     return
   }

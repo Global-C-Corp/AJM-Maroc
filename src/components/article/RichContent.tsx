@@ -8,7 +8,7 @@ import { toImage } from '@/lib/data/media'
 import { embedProviders, resolveEmbed, videoProviders } from '@/lib/embeds'
 import { getDictionary, type Locale } from '@/lib/i18n'
 import { postPath } from '@/lib/i18n/routes'
-import type { EmbedBlock, GalleryBlock, Post, VideoBlock } from '@/payload-types'
+import type { EmbedBlock, GalleryBlock, Post, ProgrammeBlock, VideoBlock } from '@/payload-types'
 
 import { ExternalEmbed } from './ExternalEmbed'
 import { Gallery } from './Gallery'
@@ -17,14 +17,29 @@ type Props = { data: SerializedEditorState; locale: Locale }
 
 const SAFE_HREF = /^(https?:|mailto:|tel:|\/|#)/i
 
+/** Libellés de la galerie et de sa visionneuse. */
+export function galleryLabels(locale: Locale) {
+  const t = getDictionary(locale)
+  return {
+    open: t.media.openImage,
+    close: t.media.close,
+    previous: t.media.previous,
+    next: t.media.next,
+    position: t.media.position,
+    hint: t.article.galleryHint,
+    more: t.article.galleryMore,
+  }
+}
+
 /**
  * Rendu serveur du contenu riche (Lexical) : paragraphes, H2/H3, listes, citations, liens,
- * images, galeries, vidéos et contenus intégrés (chargés après clic).
+ * images, galeries, programmes, vidéos et contenus intégrés (chargés après clic).
  */
 export function RichContent({ data, locale }: Props) {
   const t = getDictionary(locale)
   const embedLabels = {
     load: t.media.loadExternal,
+    play: t.media.play,
     notice: t.media.externalNotice,
     open: t.media.openExternal,
     external: t.media.externalContent,
@@ -78,36 +93,34 @@ export function RichContent({ data, locale }: Props) {
         if (!image) return null
         if (image.isVideo) {
           return (
-            <figure className="my-10">
+            <figure>
               <video
                 controls
                 preload="metadata"
-                className="w-full rounded-md bg-deep"
+                className="w-full rounded-lg bg-deep"
                 aria-label={image.alt || t.media.video}
               >
                 <source src={image.src} type={image.mimeType ?? undefined} />
               </video>
-              {image.caption ? (
-                <figcaption className="mt-3 text-body-s text-fg-muted">{image.caption}</figcaption>
-              ) : null}
+              {image.caption ? <figcaption>{image.caption}</figcaption> : null}
             </figure>
           )
         }
         return (
-          <figure className="my-10">
+          <figure>
             <Image
               src={image.src}
               alt={image.alt}
               width={image.width}
               height={image.height}
               sizes="(min-width: 1024px) 720px, 100vw"
-              className="h-auto w-full rounded-md"
+              className="h-auto w-full rounded-lg"
             />
             {image.caption || image.credit ? (
-              <figcaption className="mt-3 text-body-s text-fg-muted">
+              <figcaption>
                 {image.caption}
                 {image.caption && image.credit ? ' — ' : null}
-                {image.credit ? <span className="text-fg-muted">{image.credit}</span> : null}
+                {image.credit}
               </figcaption>
             ) : null}
           </figure>
@@ -118,33 +131,41 @@ export function RichContent({ data, locale }: Props) {
           <Gallery
             images={toGalleryImages(node.fields.images)}
             caption={node.fields.caption}
-            labels={{
-              open: t.media.openImage,
-              close: t.media.close,
-              previous: t.media.previous,
-              next: t.media.next,
-              position: t.media.position,
-            }}
+            labels={galleryLabels(locale)}
           />
         ),
+        programme: ({ node }: { node: { fields: ProgrammeBlock } }) => {
+          const items = node.fields.items ?? []
+          if (!items.length) return null
+          return (
+            <ol className="prog">
+              {items.map((item, i) => (
+                <li key={item.id ?? i}>
+                  <span className="prog-time" dir="ltr">
+                    {item.time}
+                  </span>
+                  <span className="whitespace-pre-line">{item.text}</span>
+                </li>
+              ))}
+            </ol>
+          )
+        },
         video: ({ node }: { node: { fields: VideoBlock } }) => {
           const f = node.fields
           if (f.source === 'file') {
             const video = toImage(f.file)
             if (!video?.isVideo) return null
             return (
-              <figure className="my-10">
+              <figure>
                 <video
                   controls
                   preload="metadata"
-                  className="w-full rounded-md bg-deep"
+                  className="w-full rounded-lg bg-deep"
                   aria-label={f.title}
                 >
                   <source src={video.src} type={video.mimeType ?? undefined} />
                 </video>
-                {f.caption ? (
-                  <figcaption className="mt-3 text-body-s text-fg-muted">{f.caption}</figcaption>
-                ) : null}
+                {f.caption ? <figcaption>{f.caption}</figcaption> : null}
               </figure>
             )
           }

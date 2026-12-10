@@ -18,7 +18,7 @@ export default function NotFound() {
             <p className="font-heading text-display-l text-brand" aria-hidden="true">
               404
             </p>
-            <h1 className="text-h1 text-deep">{t.title}</h1>
+            <h1 className="text-section text-fg">{t.title}</h1>
             <p className="text-body-l text-fg-muted">{t.text}</p>
             <div className="mt-2 flex flex-wrap justify-center gap-3">
               <Link href={homePath(locale)} className={buttonClasses('primary')}>

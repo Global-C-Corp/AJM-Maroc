@@ -7,7 +7,7 @@ export function ConsentSettingsButton({ label }: { label: string }) {
     <button
       type="button"
       onClick={() => window.dispatchEvent(new Event(OPEN_CONSENT_EVENT))}
-      className="underline-offset-4 hover:text-on-brand hover:underline"
+      className="inline-flex min-h-9 items-center underline-offset-4 hover:text-white hover:underline"
     >
       {label}
     </button>

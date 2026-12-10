@@ -45,7 +45,7 @@ export function RailControls({
   }
 
   const button =
-    'inline-flex size-12 items-center justify-center rounded-full border border-border bg-surface text-brand shadow-card transition-colors hover:bg-bg-subtle disabled:opacity-40'
+    'grid size-12 place-items-center rounded-full border-[1.5px] border-border bg-surface text-fg transition-colors hover:border-brand-strong hover:text-brand-strong disabled:cursor-default disabled:opacity-40 disabled:hover:border-border disabled:hover:text-fg'
   return (
     <div className="hidden gap-2 md:flex">
       <button

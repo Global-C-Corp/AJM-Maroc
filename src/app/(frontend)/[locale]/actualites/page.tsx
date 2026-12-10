@@ -1,19 +1,23 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
+import Link from 'next/link'
+
+import { Frieze } from '@/components/brand/Frieze'
 import { Breadcrumb } from '@/components/layout/Breadcrumb'
 import { SiteShell } from '@/components/layout/SiteShell'
 import type { Alternates } from '@/components/layout/types'
 import { EmptyState } from '@/components/news/EmptyState'
 import { NewsCard } from '@/components/news/NewsCard'
-import { Pagination } from '@/components/news/Pagination'
 import { ProjectFilter } from '@/components/news/ProjectFilter'
 import { JsonLd } from '@/components/seo/JsonLd'
 import {
   countPosts,
+  getNewsStats,
   getPostList,
   getProjects,
   getSiteSettings,
+  newsShownCount,
   type ProjectSummary,
 } from '@/lib/data/queries'
 import { cx } from '@/lib/cx'
@@ -23,8 +27,8 @@ import { breadcrumbJsonLd } from '@/lib/seo/jsonld'
 import { buildMetadata, ogImageFrom, type LocalizedPaths } from '@/lib/seo/metadata'
 
 /**
- * Rendu à chaque requête : la page lit `?projet=` et `?page=`. Les données restent en cache
- * (unstable_cache + tags Payload), le rendu est donc peu coûteux.
+ * Rendu à chaque requête : la page lit `?projet=` et `?page=` (nombre de lots affichés par
+ * « Afficher plus d’actualités »). Les données restent en cache (unstable_cache + tags Payload).
  */
 export const dynamic = 'force-dynamic'
 
@@ -38,7 +42,7 @@ function single(value: string | string[] | undefined): string | null {
   return value ?? null
 }
 
-/** `?page` invalide (non entier, ≤ 0) → null (404). */
+/** `?page` = nombre de lots affichés. Invalide (non entier, ≤ 0) → null (404). */
 function parseQuery(sp: Record<string, string | string[] | undefined>): Query | null {
   const projet = single(sp.projet)?.trim() || null
   const rawPage = single(sp.page)
@@ -85,11 +89,9 @@ export async function generateMetadata({
   const parts = [project ? `${project.name} — ${base}` : base]
   if (query.page > 1) parts.push(format(t.news.pageTitle, { page: query.page }))
 
-  // Hreflang uniquement pour la page 1 non filtrée (les autres pages diffèrent selon la locale).
-  const paths: LocalizedPaths =
-    query.page > 1
-      ? { [locale]: newsPath(locale, { page: query.page }) }
-      : Object.fromEntries(available.map((l) => [l, newsPath(l)]))
+  // « Afficher plus » (`?page=N`) et filtres (`?projet=`) : états de liste non indexés, canonical
+  // vers l’archive. Toutes les publications restent découvrables (liens suivis, sitemap).
+  const paths: LocalizedPaths = Object.fromEntries(available.map((l) => [l, newsPath(l)]))
   if (!paths[locale]) paths[locale] = newsPath(locale)
 
   return buildMetadata({
@@ -99,8 +101,7 @@ export async function generateMetadata({
     paths,
     image: ogImageFrom(settings.defaultOgImage),
     siteName: settings.organizationName,
-    // Les URLs filtrées `?projet=` ne créent pas de page SEO indexée (canonical → archive).
-    noIndex: Boolean(query.projet),
+    noIndex: Boolean(query.projet) || query.page > 1,
   })
 }
 
@@ -121,13 +122,15 @@ export default async function NewsArchivePage({
   // Projet inconnu ou inactif → 404 (pas de page vide indexable).
   if (query.projet && !project) notFound()
 
-  const [list, available] = await Promise.all([
-    getPostList(locale, project?.id ?? null, query.page),
+  const [list, stats, available] = await Promise.all([
+    getPostList(locale, project?.id ?? null, newsShownCount(query.page)),
+    getNewsStats(locale),
     archiveLocales(),
   ])
-  if (query.page > 1 && query.page > list.totalPages) notFound()
+  // Lot au-delà de la fin de la liste → 404.
+  if (query.page > 1 && newsShownCount(query.page - 1) >= list.totalDocs) notFound()
 
-  // Sélecteur de langue : même filtre dans les autres langues, retour en page 1.
+  // Sélecteur de langue : même filtre dans les autres langues, liste initiale.
   const alternates: Alternates = Object.fromEntries(
     available.map((l) => [l, newsPath(l, { projet: project?.slug ?? null })]),
   )
@@ -138,14 +141,10 @@ export default async function NewsArchivePage({
     ...(project ? [{ label: project.name }] : []),
   ]
 
-  const resultLabel = project
-    ? format(list.totalDocs === 1 ? t.news.resultsForOne : t.news.resultsFor, {
-        n: list.totalDocs,
-        project: project.name,
-      })
-    : list.totalDocs === 1
-      ? t.news.totalOne
-      : format(t.news.total, { n: list.totalDocs })
+  const shown = list.docs.length
+  const hasMore = shown < list.totalDocs
+  const summary =
+    list.totalDocs === 1 ? t.news.listSummaryOne : format(t.news.listSummary, { n: list.totalDocs })
 
   return (
     <SiteShell locale={locale} alternates={alternates} current="news">
@@ -158,70 +157,98 @@ export default async function NewsArchivePage({
         />
       ) : null}
 
-      <section aria-labelledby="news-title" className="bg-bg-muted">
-        <div className="page-container pt-8 pb-10 md:pt-10 md:pb-14">
-          <Breadcrumb items={crumbs} label={t.news.breadcrumb} />
-          <div className="mt-6 flex flex-wrap items-end justify-between gap-6">
-            <div className="max-w-2xl">
-              <h1 id="news-title" className="text-display-l text-deep">
-                {t.news.title}
-              </h1>
-              <span aria-hidden="true" className="mt-4 block h-1 w-16 rounded-full bg-accent" />
-              <p className="mt-5 text-body-l text-fg-muted">{t.news.intro}</p>
-            </div>
-            <dl className="flex gap-8">
-              <div className="flex flex-col-reverse">
-                <dt className="text-label font-semibold text-fg-muted">
-                  {list.totalDocs === 1 ? t.news.statPostsOne : t.news.statPosts}
-                </dt>
-                <dd className="font-heading text-h2 text-brand-strong">{list.totalDocs}</dd>
-              </div>
-              <div className="flex flex-col-reverse">
-                <dt className="text-label font-semibold text-fg-muted">{t.news.statProjects}</dt>
-                <dd className="font-heading text-h2 text-brand-strong">{projects.length}</dd>
-              </div>
+      <section aria-labelledby="news-title" className="on-brand bg-brand text-on-brand">
+        <div className="page-container grid items-end gap-x-16 gap-y-4 pt-[clamp(28px,4vw,48px)] pb-7 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+          <Breadcrumb items={crumbs} label={t.news.breadcrumb} className="md:col-span-2" />
+          <h1 id="news-title" className="text-[clamp(2.5rem,1.6rem+3.4vw,3.875rem)] leading-[1.08]">
+            {t.news.title}
+          </h1>
+          <div>
+            <p className="max-w-[48ch] text-body-l text-on-brand-muted">{t.news.intro}</p>
+            <dl className="mt-3.5 flex flex-wrap gap-x-7 gap-y-3">
+              {[
+                {
+                  value: stats.total,
+                  label: stats.total === 1 ? t.news.statPostsOne : t.news.statPosts,
+                },
+                { value: projects.length, label: t.news.statProjects },
+                ...(stats.firstYear ? [{ value: stats.firstYear, label: t.news.statFirst }] : []),
+              ].map((stat) => (
+                <div key={stat.label} className="flex flex-col-reverse">
+                  <dt className="text-label font-normal text-on-brand-muted">{stat.label}</dt>
+                  <dd className="font-heading text-[2.125rem] leading-none font-bold text-white">
+                    {stat.value}
+                  </dd>
+                </div>
+              ))}
             </dl>
           </div>
         </div>
+        <Frieze />
       </section>
 
-      <ProjectFilter projects={projects} locale={locale} selected={project?.slug ?? null} />
+      <ProjectFilter
+        projects={projects}
+        stats={stats}
+        locale={locale}
+        selected={project?.slug ?? null}
+      />
 
-      <section aria-label={resultLabel} className="section-pad">
-        <div className="page-container">
-          <p role="status" className="mb-6 text-label font-semibold text-fg-muted">
-            {resultLabel}
-          </p>
-          {list.docs.length ? (
-            <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {list.docs.map((post, index) => (
-                <li key={post.id} className={cx(index === 0 && 'md:col-span-2 lg:col-span-3')}>
-                  <NewsCard
-                    post={post}
-                    locale={locale}
-                    featured={index === 0}
-                    headingLevel="h2"
-                    priority={index === 0}
-                  />
-                </li>
-              ))}
-            </ul>
-          ) : project ? (
-            <EmptyState
-              title={t.news.emptyTitle}
-              text={t.news.emptyText}
-              action={{ href: newsPath(locale), label: t.news.seeAll }}
-            />
-          ) : (
-            <EmptyState title={t.news.title} text={t.news.emptyAll} />
-          )}
-          <Pagination
-            locale={locale}
-            page={list.page}
-            totalPages={list.totalPages}
-            projet={project?.slug ?? null}
-          />
+      <section
+        id="liste"
+        aria-labelledby="list-title"
+        className="page-container pt-7 pb-[clamp(52px,6vw,88px)]"
+      >
+        <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+          <h2 id="list-title" className="text-[clamp(1.5rem,1.2rem+1vw,1.875rem)] leading-[1.1]">
+            {project ? project.name : t.news.listHeadingAll}
+          </h2>
+          {list.totalDocs ? (
+            <p className="max-w-[60ch] text-label font-normal text-fg-muted">{summary}</p>
+          ) : null}
         </div>
+
+        {list.docs.length ? (
+          <ul className="grid gap-x-7 gap-y-8 min-[561px]:grid-cols-2 min-[1001px]:grid-cols-3">
+            {list.docs.map((post, index) => (
+              <li key={post.id} className={cx(index === 0 && 'col-span-full')}>
+                <NewsCard
+                  post={post}
+                  locale={locale}
+                  layout={index === 0 ? 'feature' : 'stack'}
+                  headingLevel="h3"
+                  priority={index === 0}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : project ? (
+          <EmptyState
+            icon={project.icon}
+            title={t.news.emptyTitle}
+            text={t.news.emptyText}
+            action={{ href: newsPath(locale), label: t.news.seeAll }}
+          />
+        ) : (
+          <EmptyState title={t.news.title} text={t.news.emptyAll} />
+        )}
+
+        {list.docs.length ? (
+          <div className="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3">
+            {hasMore ? (
+              <Link
+                href={newsPath(locale, { projet: project?.slug ?? null, page: query.page + 1 })}
+                scroll={false}
+                className="inline-flex min-h-12 items-center rounded-md border-[1.5px] border-brand-strong px-6 text-button text-brand-strong transition-colors hover:bg-bg-subtle"
+              >
+                {t.news.loadMore}
+              </Link>
+            ) : null}
+            <p role="status" className="text-label font-normal text-fg-muted">
+              {format(t.news.shownOf, { shown, total: list.totalDocs })}
+            </p>
+          </div>
+        ) : null}
       </section>
     </SiteShell>
   )

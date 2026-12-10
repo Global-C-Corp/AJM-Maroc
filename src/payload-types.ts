@@ -376,6 +376,10 @@ export interface Project {
    * Partagé entre les langues. Généré depuis le titre français s’il est laissé vide. Ne pas modifier après publication (URL publique).
    */
   slug: string;
+  /**
+   * Optionnel. Sigle affiché dans le filtre des actualités (ex. « MADEM »).
+   */
+  shortName?: string | null;
   description: string;
   /**
    * TODO(AJM) : logos définitifs des projets.
@@ -383,6 +387,11 @@ export interface Project {
   logo?: (number | null) | Media;
   icon?:
     | (
+        | 'passport-globe'
+        | 'megaphone-1'
+        | 'tickets'
+        | 'screwdriver-wrench'
+        | 'calendar-mark'
         | 'airport-plane'
         | 'presentation'
         | 'music-note-circle'
@@ -446,6 +455,10 @@ export interface Project {
 export interface Partner {
   id: number;
   name: string;
+  /**
+   * Regroupement de la section « Partenaires » de la page d’accueil.
+   */
+  category?: ('institution' | 'university' | 'foundation' | 'community' | 'other') | null;
   logo?: (number | null) | Media;
   url?: string | null;
   order?: number | null;
@@ -781,6 +794,7 @@ export interface PostsSelect<T extends boolean = true> {
 export interface ProjectsSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
+  shortName?: T;
   description?: T;
   logo?: T;
   icon?: T;
@@ -825,6 +839,7 @@ export interface ProjectsSelect<T extends boolean = true> {
  */
 export interface PartnersSelect<T extends boolean = true> {
   name?: T;
+  category?: T;
   logo?: T;
   url?: T;
   order?: T;
@@ -1201,6 +1216,20 @@ export interface EmbedBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'embed';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ProgrammeBlock".
+ */
+export interface ProgrammeBlock {
+  items: {
+    time: string;
+    text: string;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'programme';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

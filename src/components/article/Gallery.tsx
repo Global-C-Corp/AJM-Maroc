@@ -17,16 +17,32 @@ export type GalleryImage = {
   credit?: string | null
 }
 
-type Labels = { open: string; close: string; previous: string; next: string; position: string }
+type Labels = {
+  open: string
+  close: string
+  previous: string
+  next: string
+  position: string
+  /** « {n} photos. Cliquez sur une photo pour l’agrandir. » */
+  hint: string
+  /** « Voir les {n} autres photos » */
+  more: string
+}
+
+/** Vignettes visibles avant « +N » (maquette : 6). */
+const VISIBLE = 6
 
 function fill(template: string, vars: Record<string, string | number>) {
   return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))
 }
 
+const roundButton =
+  'grid size-11 shrink-0 place-items-center rounded-full border-[1.5px] border-white/40 text-white transition-colors hover:bg-white/14'
+
 /**
- * Galerie + visionneuse accessible (Base UI Dialog : focus piégé, Échap, retour du focus).
- * Flèches clavier adaptées au sens de lecture (en RTL, ← = image suivante).
- * Sans JavaScript, les vignettes restent des liens vers l’image pleine taille.
+ * Galerie (maquette) : 6 vignettes, la dernière annonce « +N » ; visionneuse accessible
+ * (Base UI Dialog : focus piégé, Échap, retour du focus). Flèches clavier adaptées au sens de
+ * lecture (en RTL, ← = image suivante). Sans JavaScript, les vignettes restent des liens.
  */
 export function Gallery({
   images,
@@ -55,103 +71,126 @@ export function Gallery({
   }
 
   if (!total) return null
+  const visible = images.slice(0, VISIBLE)
+  const hidden = total - VISIBLE
 
   return (
-    <figure className="my-10">
+    <figure>
       <ul
         className={cx(
-          'grid gap-3',
-          total === 1 ? 'grid-cols-1' : total === 2 ? 'grid-cols-2' : 'grid-cols-2 md:grid-cols-3',
+          'grid gap-2.5',
+          total === 1
+            ? 'grid-cols-1'
+            : total === 2
+              ? 'grid-cols-2'
+              : 'grid-cols-2 min-[561px]:grid-cols-3',
         )}
       >
-        {images.map((image, i) => (
-          <li key={image.id}>
-            <a
-              href={image.full.src}
-              onClick={(event) => {
-                event.preventDefault()
-                setIndex(i)
-              }}
-              className="group relative block aspect-[4/3] overflow-hidden rounded-md bg-bg-subtle"
-              aria-label={fill(labels.open, { n: i + 1 }) + (image.alt ? ` — ${image.alt}` : '')}
-            >
-              <Image
-                src={image.thumb.src}
-                alt=""
-                fill
-                sizes="(min-width: 768px) 260px, 50vw"
-                className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-              />
-            </a>
-          </li>
-        ))}
+        {visible.map((image, i) => {
+          const more = i === VISIBLE - 1 && hidden > 0 ? hidden + 1 : 0
+          const name = more
+            ? fill(labels.more, { n: more })
+            : fill(labels.open, { n: i + 1 }) + (image.alt ? ` — ${image.alt}` : '')
+          return (
+            <li key={image.id}>
+              <a
+                href={image.full.src}
+                onClick={(event) => {
+                  event.preventDefault()
+                  setIndex(i)
+                }}
+                className="group relative block aspect-[4/3] cursor-zoom-in overflow-hidden rounded-md bg-blue-ribbon-900"
+                aria-label={name}
+              >
+                <Image
+                  src={image.thumb.src}
+                  alt=""
+                  fill
+                  sizes="(min-width: 561px) 240px, 50vw"
+                  className="object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+                />
+                {more ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 grid place-items-center bg-deep/72 font-heading text-[1.625rem] font-semibold text-white"
+                  >
+                    +{more}
+                  </span>
+                ) : null}
+              </a>
+            </li>
+          )
+        })}
       </ul>
-      {caption ? (
-        <figcaption className="mt-3 text-body-s text-fg-muted">{caption}</figcaption>
-      ) : null}
+      <figcaption className="mt-2.5 text-[0.875rem] leading-normal text-fg-muted">
+        {caption ? `${caption} ` : null}
+        {total > 1 ? fill(labels.hint, { n: total }) : null}
+      </figcaption>
 
       <Dialog.Root open={index !== null} onOpenChange={(open) => !open && setIndex(null)}>
         <Dialog.Portal>
-          <Dialog.Backdrop className="fixed inset-0 z-50 bg-deep/90 transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
+          <Dialog.Backdrop className="fixed inset-0 z-50 bg-[rgb(8_14_38/0.86)] transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
           <Dialog.Popup
             onKeyDown={onKeyDown}
-            className="fixed inset-0 z-50 flex flex-col text-white transition-opacity duration-200 outline-none data-[ending-style]:opacity-0 data-[starting-style]:opacity-0"
+            className="on-brand fixed inset-0 z-50 m-auto flex h-fit max-h-[92vh] w-[min(1100px,94vw)] flex-col overflow-hidden rounded-lg bg-deep text-white transition-opacity duration-200 outline-none data-[ending-style]:opacity-0 data-[starting-style]:opacity-0"
           >
-            <div className="flex items-center justify-between gap-4 px-4 py-3">
-              <Dialog.Title className="text-label font-semibold" aria-live="polite">
-                {index !== null ? fill(labels.position, { n: index + 1, total }) : null}
-              </Dialog.Title>
-              <Dialog.Close
-                aria-label={labels.close}
-                className="inline-flex size-11 items-center justify-center rounded-md hover:bg-white/10 focus-visible:outline-accent"
-              >
-                <Glyph name="close" size={24} />
-              </Dialog.Close>
-            </div>
             {current ? (
-              <div className="flex min-h-0 flex-1 items-center gap-2 px-2 pb-4 md:px-4">
-                {total > 1 ? (
-                  <button
-                    type="button"
-                    onClick={() => go(-1)}
-                    aria-label={labels.previous}
-                    className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 focus-visible:outline-accent"
-                  >
-                    <Glyph name="chevron-left" size={24} />
-                  </button>
-                ) : null}
-                <figure className="flex h-full min-w-0 flex-1 flex-col items-center justify-center gap-3">
-                  <div className="relative min-h-0 w-full flex-1">
-                    <Image
-                      key={current.id}
-                      src={current.full.src}
-                      alt={current.alt}
-                      fill
-                      sizes="100vw"
-                      className="object-contain"
-                    />
+              <>
+                <div className="relative aspect-[3/2] max-h-[72vh] w-full">
+                  <Image
+                    key={current.id}
+                    src={current.full.src}
+                    alt={current.alt}
+                    fill
+                    sizes="(min-width: 1100px) 1100px, 94vw"
+                    className="object-contain"
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-3 px-4 py-3">
+                  <div className="min-w-0 text-body-s">
+                    {current.caption || current.credit ? (
+                      <p>
+                        {current.caption}
+                        {current.caption && current.credit ? ' — ' : null}
+                        {current.credit ? (
+                          <span className="text-blue-ribbon-200">{current.credit}</span>
+                        ) : null}
+                      </p>
+                    ) : null}
+                    <Dialog.Title
+                      className="text-[0.8125rem] font-normal text-blue-ribbon-200"
+                      aria-live="polite"
+                    >
+                      {index !== null ? fill(labels.position, { n: index + 1, total }) : null}
+                    </Dialog.Title>
                   </div>
-                  {current.caption || current.credit ? (
-                    <figcaption className="max-w-3xl text-center text-body-s text-white/85">
-                      {current.caption}
-                      {current.caption && current.credit ? ' — ' : null}
-                      {current.credit ? (
-                        <span className="text-white/65">{current.credit}</span>
-                      ) : null}
-                    </figcaption>
-                  ) : null}
-                </figure>
-                {total > 1 ? (
-                  <button
-                    type="button"
-                    onClick={() => go(1)}
-                    aria-label={labels.next}
-                    className="inline-flex size-12 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20 focus-visible:outline-accent"
-                  >
-                    <Glyph name="chevron-right" size={24} />
-                  </button>
-                ) : null}
-              </div>
+                  <div className="flex gap-2">
+                    {total > 1 ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => go(-1)}
+                          className={roundButton}
+                          aria-label={labels.previous}
+                        >
+                          <Glyph name="arrow-left" size={18} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => go(1)}
+                          className={roundButton}
+                          aria-label={labels.next}
+                        >
+                          <Glyph name="arrow-right" size={18} />
+                        </button>
+                      </>
+                    ) : null}
+                    <Dialog.Close className={roundButton} aria-label={labels.close}>
+                      <Glyph name="close" size={18} />
+                    </Dialog.Close>
+                  </div>
+                </div>
+              </>
             ) : null}
           </Dialog.Popup>
         </Dialog.Portal>

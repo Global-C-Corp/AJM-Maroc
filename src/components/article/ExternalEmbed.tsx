@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 
-import { AJMIcon } from '@/components/ui/Icon'
 import { Glyph } from '@/components/ui/Glyph'
 import { cx } from '@/lib/cx'
 
@@ -13,7 +12,14 @@ type Props = {
   title: string
   aspectRatio?: '16/9' | '4/3' | '1/1' | 'audio' | null
   caption?: string | null
-  labels: { load: string; notice: string; open: string; external: string; newTab: string }
+  labels: {
+    load: string
+    play: string
+    notice: string
+    open: string
+    external: string
+    newTab: string
+  }
 }
 
 function fill(template: string, provider: string) {
@@ -42,9 +48,10 @@ export function ExternalEmbed({
 }: Props) {
   const [loaded, setLoaded] = useState(false)
   const ratio = ratios[aspectRatio ?? '16/9'] ?? ratios['16/9']
+  const audio = aspectRatio === 'audio'
   return (
-    <figure className="my-10">
-      <div className={cx('relative w-full overflow-hidden rounded-md bg-deep', ratio)}>
+    <figure>
+      <div className={cx('relative w-full overflow-hidden rounded-lg bg-deep', ratio)}>
         {loaded ? (
           <iframe
             src={embedUrl}
@@ -56,35 +63,46 @@ export function ExternalEmbed({
             loading="lazy"
           />
         ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center text-white">
-            {aspectRatio !== 'audio' ? <AJMIcon name="camera-video" size={40} /> : null}
-            <p className="font-heading text-h3">{title}</p>
-            <p className="max-w-md text-body-s text-white/80">{fill(labels.notice, provider)}</p>
-            <div className="flex flex-wrap justify-center gap-2">
-              <button
-                type="button"
-                onClick={() => setLoaded(true)}
-                className="inline-flex min-h-11 items-center gap-2 rounded-md bg-accent px-4 text-button text-on-accent hover:bg-accent-hover focus-visible:outline-accent"
-              >
-                <Glyph name="play" size={18} />
-                {labels.load}
-                <span className="visually-hidden"> — {title}</span>
-              </button>
-              <a
-                href={originalUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 rounded-md border border-white/50 px-4 text-button text-white hover:bg-white/10 focus-visible:outline-accent"
-              >
-                {fill(labels.open, provider)}
-                <Glyph name="external" size={16} />
-                <span className="visually-hidden">{labels.newTab}</span>
-              </a>
+          <div
+            className={cx(
+              'on-brand absolute inset-0 flex items-center justify-center gap-4 p-5 text-center text-white',
+              audio ? 'flex-row' : 'flex-col',
+            )}
+          >
+            <button
+              type="button"
+              onClick={() => setLoaded(true)}
+              aria-label={`${audio ? labels.load : labels.play} — ${title}`}
+              className={cx(
+                'grid shrink-0 place-items-center rounded-full bg-accent text-deep shadow-[0_0_0_10px_rgb(255_213_40/0.25)] transition-transform hover:scale-105',
+                audio ? 'size-14' : 'size-[76px]',
+              )}
+            >
+              <Glyph
+                name="play"
+                size={audio ? 22 : 28}
+                className="translate-x-[2px] fill-current"
+              />
+            </button>
+            <div className="flex max-w-md flex-col items-center gap-1.5">
+              {!audio ? <p className="font-heading text-card">{title}</p> : null}
+              <p className="text-label font-normal text-white/80">
+                {fill(labels.notice, provider)}{' '}
+                <a
+                  href={originalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-white underline underline-offset-[3px]"
+                >
+                  {fill(labels.open, provider)}
+                  <span className="visually-hidden"> {labels.newTab}</span>
+                </a>
+              </p>
             </div>
           </div>
         )}
       </div>
-      <figcaption className={cx('mt-3 text-body-s text-fg-muted', !caption && 'visually-hidden')}>
+      <figcaption className={cx(!caption && 'visually-hidden')}>
         {caption || fill(labels.external, provider)}
       </figcaption>
     </figure>
