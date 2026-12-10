@@ -1,20 +1,53 @@
-import type { CollectionConfig } from 'payload'
+import { APIError, type CollectionConfig } from 'payload'
 
 import { anyone, authenticated } from '@/access'
 import { translationFields } from '@/fields/translationStatus'
 import { cacheTags, revalidateCollection, revalidateCollectionDelete } from '@/hooks/revalidate'
 import { translationAfterChange, translationBeforeChange } from '@/hooks/translation'
 
-/** Types acceptés. SVG exclu volontairement (risque XSS) — fournir les logos en PNG/WebP. */
+/**
+ * Types acceptés.
+ * Les SVG sont autorisés pour les logos, mais contrôlés avant enregistrement pour bloquer
+ * les constructions exécutables les plus dangereuses.
+ */
 export const ALLOWED_MIME_TYPES = [
   'image/jpeg',
   'image/png',
   'image/webp',
   'image/avif',
   'image/gif',
+  'image/svg+xml',
   'video/mp4',
   'video/webm',
 ]
+
+const unsafeSvgPatterns = [
+  /<script(?:\s|>)/i,
+  /<foreignObject(?:\s|>)/i,
+  /\son[a-z][a-z0-9:_-]*\s*=/i,
+  /\bjavascript\s*:/i,
+  /<!DOCTYPE/i,
+  /<!ENTITY/i,
+]
+
+function assertSafeSvg(file: unknown) {
+  if (!file || typeof file !== 'object') return
+  const upload = file as {
+    data?: Uint8Array
+    mimeType?: string
+    mimetype?: string
+  }
+  const mimeType = upload.mimeType ?? upload.mimetype
+  if (mimeType !== 'image/svg+xml' || !upload.data) return
+
+  const source = Buffer.from(upload.data).toString('utf8')
+  if (!/<svg(?:\s|>)/i.test(source) || unsafeSvgPatterns.some((pattern) => pattern.test(source))) {
+    throw new APIError(
+      'SVG refusé : le fichier contient du contenu actif ou une structure SVG non sûre.',
+      400,
+    )
+  }
+}
 
 const mediaTags = [
   cacheTags.media,
@@ -54,6 +87,8 @@ export const Media: CollectionConfig = {
   hooks: {
     beforeValidate: [
       ({ data, req }) => {
+        assertSafeSvg(req.file)
+
         // Nom de fichier : caractères sûrs uniquement.
         if (req.file?.name) {
           req.file.name = req.file.name
