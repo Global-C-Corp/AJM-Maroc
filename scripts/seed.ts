@@ -53,6 +53,8 @@ for (const project of projectSeeds) {
     ...('shortName' in project ? { shortName: project.shortName } : {}),
     order: project.order,
     active: true,
+    schemaType: 'Project' as const,
+    indexOverride: 'auto' as const,
   }
   const current = existing.docs[0]
   if (current) {
@@ -108,6 +110,7 @@ if (users.totalDocs === 0 && process.env.SEED_ADMIN_EMAIL && process.env.SEED_AD
       email: process.env.SEED_ADMIN_EMAIL,
       password: process.env.SEED_ADMIN_PASSWORD,
       name: 'Admin',
+      role: 'admin',
     },
     overrideAccess: true,
   })

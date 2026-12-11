@@ -2,7 +2,12 @@ import { after } from 'next/server'
 import type { CollectionAfterChangeHook, CollectionBeforeChangeHook } from 'payload'
 
 import { isTargetLocale, sourceLocale, targetLocales } from '@/lib/i18n/config'
-import { getPath, isTranslatableCollection, translatableFields } from '@/lib/translation/fields'
+import {
+  getPath,
+  isTranslatableCollection,
+  translatableFields,
+  translatableValue,
+} from '@/lib/translation/fields'
 import { sourceHash } from '@/lib/translation/hash'
 import { isTranslationConfigured } from '@/lib/translation/provider'
 
@@ -16,6 +21,7 @@ type TranslationsGroup = Record<
     translatedAt?: string | null
     manual?: boolean | null
     error?: string | null
+    reviewedAt?: string | null
   }
 >
 
@@ -48,7 +54,7 @@ export const translationBeforeChange: CollectionBeforeChangeHook = ({
   if (locale === sourceLocale) {
     const current: Record<string, unknown> = {}
     for (const field of translatableFields[slug]) {
-      const value = merged(data, originalDoc, field.path)
+      const value = translatableValue(field, merged(data, originalDoc, field.path))
       const keys = field.path.split('.')
       let cursor = current
       keys.slice(0, -1).forEach((k) => (cursor = (cursor[k] ??= {}) as Record<string, unknown>))
@@ -61,9 +67,10 @@ export const translationBeforeChange: CollectionBeforeChangeHook = ({
       return data
     }
     const configured = isTranslationConfigured()
+    const incoming = (data.translations as TranslationsGroup | undefined) ?? {}
     const next: TranslationsGroup = {}
     for (const target of targetLocales) {
-      const prev = previous[target] ?? {}
+      const prev = { ...(previous[target] ?? {}), ...(incoming[target] ?? {}) }
       next[target] = {
         ...prev,
         status: prev.translatedAt ? 'outdated' : configured ? 'translating' : 'error',
@@ -73,6 +80,7 @@ export const translationBeforeChange: CollectionBeforeChangeHook = ({
       }
     }
     data.translationSourceHash = hash
+    data.translationSourceUpdatedAt = new Date().toISOString()
     data.translations = next
     data.requestTranslation = false
     if (configured) context.queueTranslation = { hash }
@@ -83,13 +91,16 @@ export const translationBeforeChange: CollectionBeforeChangeHook = ({
     const editedByHuman = translatableFields[slug].some(
       (f) =>
         getPath(data, f.path) !== undefined &&
-        JSON.stringify(getPath(data, f.path) ?? null) !==
-          JSON.stringify(getPath(originalDoc, f.path) ?? null),
+        JSON.stringify(translatableValue(f, getPath(data, f.path))) !==
+          JSON.stringify(translatableValue(f, getPath(originalDoc, f.path))),
     )
     if (editedByHuman) {
+      const incoming = (data.translations as TranslationsGroup | undefined) ?? {}
       data.translations = {
         ...previous,
         [locale]: {
+          ...(previous[locale] ?? {}),
+          ...(incoming[locale] ?? {}),
           status: 'up-to-date',
           translatedAt: new Date().toISOString(),
           manual: true,

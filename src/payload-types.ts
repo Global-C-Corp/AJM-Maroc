@@ -150,7 +150,7 @@ export interface Post {
   id: number;
   title: string;
   /**
-   * Résumé autonome (2–3 phrases). Utilisé dans les cartes et le SEO.
+   * Résumé autonome, cible 140–160 caractères. Utilisé dans les cartes et le SEO.
    */
   excerpt?: string | null;
   featuredMedia?: (number | null) | Media;
@@ -174,9 +174,9 @@ export interface Post {
    */
   gallery?: (number | Media)[] | null;
   /**
-   * Recommandé : relie la publication à l’un des 11 projets.
+   * Obligatoire : la publication remonte vers la page de son projet (fil d’Ariane, données structurées).
    */
-  project?: (number | null) | Project;
+  project: number | Project;
   actionType?:
     ('event' | 'conference' | 'study-trip' | 'exhibition' | 'show' | 'publication' | 'announcement' | 'other') | null;
   /**
@@ -185,12 +185,23 @@ export interface Post {
   location?: string | null;
   eventStart?: string | null;
   eventEnd?: string | null;
+  /**
+   * Coché + dates + lieu : la page porte aussi les données structurées « Event ».
+   */
+  isEvent?: boolean | null;
+  eventCity?: string | null;
+  eventCountry?: string | null;
+  eventPublicAccess?: boolean | null;
   relatedPosts?: (number | Post)[] | null;
   /**
    * Vide = éditeur par défaut (Réglages du site).
    */
   publisher?: string | null;
   author?: string | null;
+  /**
+   * Optionnel. Prioritaire sur le texte : nom et fonction publics de l’auteur (données structurées Person).
+   */
+  authorUser?: (number | null) | User;
   contributors?:
     | {
         name: string;
@@ -232,6 +243,7 @@ export interface Post {
   status: 'draft' | 'published';
   publishedAt?: string | null;
   translationSourceHash?: string | null;
+  translationSourceUpdatedAt?: string | null;
   /**
    * Français = source. La traduction EN / AR / HE est lancée automatiquement en arrière-plan quand le contenu français change.
    */
@@ -245,6 +257,11 @@ export interface Post {
       translatedAt?: string | null;
       manual?: boolean | null;
       error?: string | null;
+      /**
+       * Relecture humaine AJM. Vide = langue non publiée (ni sitemap ni hreflang). Effacé à chaque nouvelle traduction automatique.
+       */
+      reviewedAt?: string | null;
+      reviewedBy?: (number | null) | User;
     };
     ar?: {
       /**
@@ -254,6 +271,11 @@ export interface Post {
       translatedAt?: string | null;
       manual?: boolean | null;
       error?: string | null;
+      /**
+       * Relecture humaine AJM. Vide = langue non publiée (ni sitemap ni hreflang). Effacé à chaque nouvelle traduction automatique.
+       */
+      reviewedAt?: string | null;
+      reviewedBy?: (number | null) | User;
     };
     he?: {
       /**
@@ -263,6 +285,11 @@ export interface Post {
       translatedAt?: string | null;
       manual?: boolean | null;
       error?: string | null;
+      /**
+       * Relecture humaine AJM. Vide = langue non publiée (ni sitemap ni hreflang). Effacé à chaque nouvelle traduction automatique.
+       */
+      reviewedAt?: string | null;
+      reviewedBy?: (number | null) | User;
     };
   };
   updatedAt: string;
@@ -284,6 +311,7 @@ export interface Media {
    */
   credit?: string | null;
   translationSourceHash?: string | null;
+  translationSourceUpdatedAt?: string | null;
   /**
    * Français = source. La traduction EN / AR / HE est lancée automatiquement en arrière-plan quand le contenu français change.
    */
@@ -364,7 +392,7 @@ export interface Media {
   };
 }
 /**
- * Les 11 projets officiels. Servent de taxonomie et de filtre des actualités.
+ * Les 11 projets officiels : une page pivot par projet (/projets/<slug>/). L’indexation suit la grille de complétude (barre latérale).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "projects".
@@ -373,13 +401,21 @@ export interface Project {
   id: number;
   name: string;
   /**
-   * Partagé entre les langues. Généré depuis le titre français s’il est laissé vide. Ne pas modifier après publication (URL publique).
+   * Phrase autonome de 40 à 70 mots : nomme « l’Association Les Amis du Judaïsme Marocain (AJM) », dit ce qu’est le projet, qui le porte, ce qu’il fait. Faits vérifiables uniquement, aucun texte promotionnel.
    */
-  slug: string;
+  definition?: string | null;
+  schemaType: 'Project' | 'EventSeries' | 'Course';
+  /**
+   * Optionnel. Vide = déduit de la famille (« Programme », « Série d’événements », « Cours », « Publications »).
+   */
+  familyLabel?: string | null;
   /**
    * Optionnel. Sigle affiché dans le filtre des actualités (ex. « MADEM »).
    */
   shortName?: string | null;
+  /**
+   * Texte institutionnel des cartes projet (09_CONTENT).
+   */
   description: string;
   /**
    * TODO(AJM) : logos définitifs des projets.
@@ -407,9 +443,171 @@ export interface Project {
         | 'film'
       )
     | null;
+  /**
+   * Chaque information doit pouvoir être sourcée. Vide = non affiché.
+   */
+  facts?: {
+    since?: string | null;
+    places?:
+      | {
+          name: string;
+          city?: string | null;
+          country?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Ex. « 3 jours, ouverts au public ».
+     */
+    frequency?: string | null;
+    audience?: string | null;
+    /**
+     * Ex. « Conférences, visites guidées, projections… ».
+     */
+    programme?: string | null;
+    /**
+     * Vide = « À annoncer ».
+     */
+    nextDate?: {
+      start?: string | null;
+      end?: string | null;
+      city?: string | null;
+      announcementUrl?: string | null;
+    };
+  };
+  courseDetails?: {
+    level?: string | null;
+    schedule?: string | null;
+    place?: string | null;
+    mode?: ('onsite' | 'online' | 'mixed') | null;
+    enrollmentUrl?: string | null;
+  };
+  hasPublications?: boolean | null;
+  publications?:
+    | {
+        title: string;
+        isbn?: string | null;
+        datePublished?: string | null;
+        url?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Sections introduites par des intertitres H2 (au moins un). Prose normale, aucun découpage artificiel.
+   */
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Chaque étape renvoie à son article ou à une source.
+   */
+  milestones?:
+    | {
+        date: string;
+        endDate?: string | null;
+        place?: string | null;
+        title: string;
+        summary?: string | null;
+        post?: (number | null) | Post;
+        sourceUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Un chiffre sans source complète (URL, nom, date) est refusé.
+   */
+  keyFigures?:
+    | {
+        value: string;
+        label: string;
+        sourceName: string;
+        sourceUrl: string;
+        sourceDate: string;
+        verifiedAt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  sources?:
+    | {
+        title: string;
+        publisher?: string | null;
+        sourceType: 'ajm' | 'press' | 'institutional' | 'academic' | 'partner';
+        url: string;
+        publishedAt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Rôle et période sourcés (article, communiqué…).
+   */
+  partners?:
+    | {
+        partner: number | Partner;
+        role?: string | null;
+        /**
+         * Ex. « 2022, 2023 ».
+         */
+        period?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  relatedProjects?: (number | Project)[] | null;
+  responsible?: (number | null) | User;
+  /**
+   * Écrits pour le clic, sur le même fait que la définition. Vides = titre et description déduits.
+   */
+  seo?: {
+    metaTitle?: string | null;
+    metaDescription?: string | null;
+    ogImage?: (number | null) | Media;
+  };
+  editorialChecks?: {
+    originalValueConfirmed?: boolean | null;
+    confirmedBy?: (number | null) | User;
+    confirmedAt?: string | null;
+  };
+  /**
+   * Par langue. Sans relecture, la langue n’est ni indexée, ni au sitemap, ni en hreflang. Une nouvelle traduction automatique efface la relecture.
+   */
+  review?: {
+    /**
+     * Relecture humaine AJM. Vide = langue non publiée (ni sitemap ni hreflang). Effacé à chaque nouvelle traduction automatique.
+     */
+    reviewedAt?: string | null;
+    reviewedBy?: (number | null) | User;
+  };
+  indexOverride: 'auto' | 'force-noindex' | 'force-index';
+  overrideReason?: string | null;
+  /**
+   * Partagé entre les langues. Généré depuis le titre français s’il est laissé vide. Ne pas modifier après publication (URL publique).
+   */
+  slug: string;
   order?: number | null;
   active?: boolean | null;
+  indexStatus?: ('index' | 'noindex') | null;
+  indexMissing?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   translationSourceHash?: string | null;
+  translationSourceUpdatedAt?: string | null;
   /**
    * Français = source. La traduction EN / AR / HE est lancée automatiquement en arrière-plan quand le contenu français change.
    */
@@ -461,25 +659,10 @@ export interface Partner {
   category?: ('institution' | 'university' | 'foundation' | 'community' | 'other') | null;
   logo?: (number | null) | Media;
   url?: string | null;
-  order?: number | null;
-  active?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Médias qui parlent d’AJM (bandeau « AJM dans la presse »).
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "press-media".
- */
-export interface PressMedia {
-  id: number;
-  name: string;
-  logo?: (number | null) | Media;
-  url?: string | null;
-  articleTitle?: string | null;
-  publicationDate?: string | null;
-  mediaType?: ('print' | 'online' | 'tv' | 'radio' | 'podcast' | 'other') | null;
+  /**
+   * Le rôle et la période se saisissent sur la fiche du projet.
+   */
+  projects?: (number | Project)[] | null;
   order?: number | null;
   active?: boolean | null;
   updatedAt: string;
@@ -492,6 +675,15 @@ export interface PressMedia {
 export interface User {
   id: number;
   name?: string | null;
+  /**
+   * Administrateur : forçage de l’indexation et gestion des rôles.
+   */
+  role: 'admin' | 'editor';
+  /**
+   * Affichée pour un auteur nommé ou un responsable de page.
+   */
+  jobTitle?: string | null;
+  bio?: string | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -511,6 +703,27 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * Médias qui parlent d’AJM (bandeau « AJM dans la presse »).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "press-media".
+ */
+export interface PressMedia {
+  id: number;
+  name: string;
+  logo?: (number | null) | Media;
+  url?: string | null;
+  articleTitle?: string | null;
+  publicationDate?: string | null;
+  mediaType?: ('print' | 'online' | 'tv' | 'radio' | 'podcast' | 'other') | null;
+  language?: ('fr' | 'en' | 'ar' | 'he') | null;
+  projects?: (number | Project)[] | null;
+  order?: number | null;
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -725,9 +938,14 @@ export interface PostsSelect<T extends boolean = true> {
   location?: T;
   eventStart?: T;
   eventEnd?: T;
+  isEvent?: T;
+  eventCity?: T;
+  eventCountry?: T;
+  eventPublicAccess?: T;
   relatedPosts?: T;
   publisher?: T;
   author?: T;
+  authorUser?: T;
   contributors?:
     | T
     | {
@@ -755,6 +973,7 @@ export interface PostsSelect<T extends boolean = true> {
   status?: T;
   publishedAt?: T;
   translationSourceHash?: T;
+  translationSourceUpdatedAt?: T;
   requestTranslation?: T;
   translations?:
     | T
@@ -766,6 +985,8 @@ export interface PostsSelect<T extends boolean = true> {
               translatedAt?: T;
               manual?: T;
               error?: T;
+              reviewedAt?: T;
+              reviewedBy?: T;
             };
         ar?:
           | T
@@ -774,6 +995,8 @@ export interface PostsSelect<T extends boolean = true> {
               translatedAt?: T;
               manual?: T;
               error?: T;
+              reviewedAt?: T;
+              reviewedBy?: T;
             };
         he?:
           | T
@@ -782,6 +1005,8 @@ export interface PostsSelect<T extends boolean = true> {
               translatedAt?: T;
               manual?: T;
               error?: T;
+              reviewedAt?: T;
+              reviewedBy?: T;
             };
       };
   updatedAt?: T;
@@ -793,14 +1018,129 @@ export interface PostsSelect<T extends boolean = true> {
  */
 export interface ProjectsSelect<T extends boolean = true> {
   name?: T;
-  slug?: T;
+  definition?: T;
+  schemaType?: T;
+  familyLabel?: T;
   shortName?: T;
   description?: T;
   logo?: T;
   icon?: T;
+  facts?:
+    | T
+    | {
+        since?: T;
+        places?:
+          | T
+          | {
+              name?: T;
+              city?: T;
+              country?: T;
+              id?: T;
+            };
+        frequency?: T;
+        audience?: T;
+        programme?: T;
+        nextDate?:
+          | T
+          | {
+              start?: T;
+              end?: T;
+              city?: T;
+              announcementUrl?: T;
+            };
+      };
+  courseDetails?:
+    | T
+    | {
+        level?: T;
+        schedule?: T;
+        place?: T;
+        mode?: T;
+        enrollmentUrl?: T;
+      };
+  hasPublications?: T;
+  publications?:
+    | T
+    | {
+        title?: T;
+        isbn?: T;
+        datePublished?: T;
+        url?: T;
+        id?: T;
+      };
+  body?: T;
+  milestones?:
+    | T
+    | {
+        date?: T;
+        endDate?: T;
+        place?: T;
+        title?: T;
+        summary?: T;
+        post?: T;
+        sourceUrl?: T;
+        id?: T;
+      };
+  keyFigures?:
+    | T
+    | {
+        value?: T;
+        label?: T;
+        sourceName?: T;
+        sourceUrl?: T;
+        sourceDate?: T;
+        verifiedAt?: T;
+        id?: T;
+      };
+  sources?:
+    | T
+    | {
+        title?: T;
+        publisher?: T;
+        sourceType?: T;
+        url?: T;
+        publishedAt?: T;
+        id?: T;
+      };
+  partners?:
+    | T
+    | {
+        partner?: T;
+        role?: T;
+        period?: T;
+        id?: T;
+      };
+  relatedProjects?: T;
+  responsible?: T;
+  seo?:
+    | T
+    | {
+        metaTitle?: T;
+        metaDescription?: T;
+        ogImage?: T;
+      };
+  editorialChecks?:
+    | T
+    | {
+        originalValueConfirmed?: T;
+        confirmedBy?: T;
+        confirmedAt?: T;
+      };
+  review?:
+    | T
+    | {
+        reviewedAt?: T;
+        reviewedBy?: T;
+      };
+  indexOverride?: T;
+  overrideReason?: T;
+  slug?: T;
   order?: T;
   active?: T;
+  indexStatus?: T;
+  indexMissing?: T;
   translationSourceHash?: T;
+  translationSourceUpdatedAt?: T;
   requestTranslation?: T;
   translations?:
     | T
@@ -842,6 +1182,7 @@ export interface PartnersSelect<T extends boolean = true> {
   category?: T;
   logo?: T;
   url?: T;
+  projects?: T;
   order?: T;
   active?: T;
   updatedAt?: T;
@@ -858,6 +1199,8 @@ export interface PressMediaSelect<T extends boolean = true> {
   articleTitle?: T;
   publicationDate?: T;
   mediaType?: T;
+  language?: T;
+  projects?: T;
   order?: T;
   active?: T;
   updatedAt?: T;
@@ -872,6 +1215,7 @@ export interface MediaSelect<T extends boolean = true> {
   caption?: T;
   credit?: T;
   translationSourceHash?: T;
+  translationSourceUpdatedAt?: T;
   requestTranslation?: T;
   translations?:
     | T
@@ -963,6 +1307,9 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  role?: T;
+  jobTitle?: T;
+  bio?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;

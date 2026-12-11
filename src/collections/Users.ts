@@ -1,6 +1,6 @@
 import { APIError, type CollectionConfig } from 'payload'
 
-import { authenticated } from '@/access'
+import { adminField, authenticated } from '@/access'
 import { consumeRateLimit, getClientIp, rateLimitRules, retryAfterSeconds } from '@/lib/rate-limit'
 
 export const Users: CollectionConfig = {
@@ -9,7 +9,7 @@ export const Users: CollectionConfig = {
   admin: {
     useAsTitle: 'email',
     group: 'Administration',
-    defaultColumns: ['name', 'email', 'updatedAt'],
+    defaultColumns: ['name', 'email', 'role', 'updatedAt'],
   },
   auth: {
     // Verrouillage par compte après tentatives échouées (couche Payload).
@@ -48,5 +48,37 @@ export const Users: CollectionConfig = {
       },
     ],
   },
-  fields: [{ name: 'name', type: 'text', label: 'Nom' }],
+  fields: [
+    { name: 'name', type: 'text', label: 'Nom' },
+    {
+      name: 'role',
+      type: 'select',
+      label: 'Rôle',
+      required: true,
+      defaultValue: 'editor',
+      options: [
+        { label: 'Administrateur', value: 'admin' },
+        { label: 'Rédacteur', value: 'editor' },
+      ],
+      access: { create: adminField, update: adminField },
+      admin: {
+        position: 'sidebar',
+        description: 'Administrateur : forçage de l’indexation et gestion des rôles.',
+      },
+    },
+    {
+      name: 'jobTitle',
+      type: 'text',
+      label: 'Fonction (publique)',
+      localized: true,
+      admin: { description: 'Affichée pour un auteur nommé ou un responsable de page.' },
+    },
+    {
+      name: 'bio',
+      type: 'textarea',
+      label: 'Biographie courte (publique)',
+      localized: true,
+      maxLength: 300,
+    },
+  ],
 }

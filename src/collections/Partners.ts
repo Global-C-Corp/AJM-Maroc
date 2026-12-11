@@ -22,8 +22,10 @@ export const Partners: CollectionConfig = {
     delete: authenticated,
   },
   hooks: {
-    afterChange: [revalidateCollection([cacheTags.partners, cacheTags.posts])],
-    afterDelete: [revalidateCollectionDelete([cacheTags.partners, cacheTags.posts])],
+    afterChange: [revalidateCollection([cacheTags.partners, cacheTags.posts, cacheTags.projects])],
+    afterDelete: [
+      revalidateCollectionDelete([cacheTags.partners, cacheTags.posts, cacheTags.projects]),
+    ],
   },
   fields: [
     { name: 'name', type: 'text', label: 'Nom', required: true },
@@ -36,6 +38,14 @@ export const Partners: CollectionConfig = {
     },
     { name: 'logo', type: 'upload', relationTo: 'media', label: 'Logo' },
     { name: 'url', type: 'text', label: 'Site web', validate: httpsUrlValidator },
+    {
+      name: 'projects',
+      type: 'relationship',
+      relationTo: 'projects',
+      hasMany: true,
+      label: 'Projets associés',
+      admin: { description: 'Le rôle et la période se saisissent sur la fiche du projet.' },
+    },
     {
       type: 'row',
       fields: [

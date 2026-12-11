@@ -1,6 +1,7 @@
 import * as migration_20261209_035203_initial from './20261209_035203_initial'
 import * as migration_20261210_021216_redesign_project_short_name_partner_category from './20261210_021216_redesign_project_short_name_partner_category'
 import * as migration_20261210_145000_add_media_blob_objectkey from './20261210_145000_add_media_blob_objectkey'
+import * as migration_20261211_192247_seo_project_pages from './20261211_192247_seo_project_pages'
 
 export const migrations = [
   {
@@ -17,5 +18,10 @@ export const migrations = [
     up: migration_20261210_145000_add_media_blob_objectkey.up,
     down: migration_20261210_145000_add_media_blob_objectkey.down,
     name: '20261210_145000_add_media_blob_objectkey',
+  },
+  {
+    up: migration_20261211_192247_seo_project_pages.up,
+    down: migration_20261211_192247_seo_project_pages.down,
+    name: '20261211_192247_seo_project_pages',
   },
 ]

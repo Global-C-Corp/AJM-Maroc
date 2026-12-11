@@ -14,12 +14,22 @@ export type TranslationStatus = (typeof translationStatusOptions)[number]['value
 /**
  * Statut de traduction par locale cible (le français est toujours la « source »).
  * Champs non localisés : un seul document par contenu, pas de duplication par langue.
+ *
+ * `review: true` ajoute la relecture humaine par locale (D-06) : une traduction n’est publiée,
+ * au sitemap et en hreflang qu’une fois relue ; toute écriture du job de traduction l’efface.
  */
-export function translationFields(): Field[] {
+export function translationFields({ review = false }: { review?: boolean } = {}): Field[] {
   return [
     {
       name: 'translationSourceHash',
       type: 'text',
+      admin: { hidden: true },
+    },
+    {
+      // Dernière modification du texte source FR (hash modifié) : une relecture antérieure
+      // signale une traduction obsolète.
+      name: 'translationSourceUpdatedAt',
+      type: 'date',
       admin: { hidden: true },
     },
     {
@@ -63,8 +73,43 @@ export function translationFields(): Field[] {
             label: 'Erreur',
             admin: { readOnly: true, condition: (_data, sibling) => sibling?.status === 'error' },
           },
+          ...(review ? reviewFields() : []),
         ],
       })),
+    },
+  ]
+}
+
+/** Relecture humaine : date + relecteur. Le relecteur est renseigné automatiquement. */
+export function reviewFields(): Field[] {
+  return [
+    {
+      name: 'reviewedAt',
+      type: 'date',
+      label: 'Relu le',
+      admin: {
+        description:
+          'Relecture humaine AJM. Vide = langue non publiée (ni sitemap ni hreflang). Effacé à chaque nouvelle traduction automatique.',
+        date: { pickerAppearance: 'dayAndTime' },
+      },
+    },
+    {
+      name: 'reviewedBy',
+      type: 'relationship',
+      relationTo: 'users',
+      label: 'Relu par',
+      admin: { readOnly: true },
+      hooks: {
+        beforeChange: [
+          ({ value, siblingData, previousSiblingDoc, req }) => {
+            const reviewedAt = siblingData?.reviewedAt
+            if (reviewedAt === undefined) return value
+            if (!reviewedAt) return null
+            if (reviewedAt !== previousSiblingDoc?.reviewedAt && req.user) return req.user.id
+            return value
+          },
+        ],
+      },
     },
   ]
 }

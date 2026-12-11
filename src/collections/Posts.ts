@@ -4,8 +4,10 @@ import { authenticated, publishedOrAuthenticated } from '@/access'
 import { richContentEditor } from '@/fields/richContent'
 import { slugField } from '@/fields/slug'
 import { translationFields } from '@/fields/translationStatus'
+import { postProjectIndexAfterChange, postProjectIndexAfterDelete } from '@/hooks/projectIndex'
 import { cacheTags, revalidateCollection, revalidateCollectionDelete } from '@/hooks/revalidate'
 import { translationAfterChange, translationBeforeChange } from '@/hooks/translation'
+import { EXCERPT_CHARS } from '@/lib/projects/options'
 
 /** Types d’action. TODO(AJM): valider la liste. */
 export const actionTypeOptions = [
@@ -47,8 +49,15 @@ export const Posts: CollectionConfig = {
       },
       translationBeforeChange,
     ],
-    afterChange: [translationAfterChange, revalidateCollection([cacheTags.posts])],
-    afterDelete: [revalidateCollectionDelete([cacheTags.posts])],
+    afterChange: [
+      translationAfterChange,
+      postProjectIndexAfterChange,
+      revalidateCollection([cacheTags.posts, cacheTags.projects]),
+    ],
+    afterDelete: [
+      postProjectIndexAfterDelete,
+      revalidateCollectionDelete([cacheTags.posts, cacheTags.projects]),
+    ],
   },
   fields: [
     {
@@ -65,7 +74,19 @@ export const Posts: CollectionConfig = {
               localized: true,
               maxLength: 400,
               admin: {
-                description: 'Résumé autonome (2–3 phrases). Utilisé dans les cartes et le SEO.',
+                description: `Résumé autonome, cible ${EXCERPT_CHARS.min}–${EXCERPT_CHARS.max} caractères. Utilisé dans les cartes et le SEO.`,
+                components: {
+                  afterInput: [
+                    {
+                      path: '/components/admin/LengthHint#LengthHint',
+                      clientProps: {
+                        unit: 'chars',
+                        min: EXCERPT_CHARS.min,
+                        max: EXCERPT_CHARS.max,
+                      },
+                    },
+                  ],
+                },
               },
             },
             {
@@ -100,7 +121,11 @@ export const Posts: CollectionConfig = {
               relationTo: 'projects',
               label: 'Projet',
               index: true,
-              admin: { description: 'Recommandé : relie la publication à l’un des 11 projets.' },
+              required: true,
+              admin: {
+                description:
+                  'Obligatoire : la publication remonte vers la page de son projet (fil d’Ariane, données structurées).',
+              },
             },
             {
               type: 'row',
@@ -150,6 +175,43 @@ export const Posts: CollectionConfig = {
               ],
             },
             {
+              name: 'isEvent',
+              type: 'checkbox',
+              label: 'Événement ouvert au public (lieu physique et dates)',
+              defaultValue: false,
+              admin: {
+                description:
+                  'Coché + dates + lieu : la page porte aussi les données structurées « Event ».',
+              },
+            },
+            {
+              type: 'row',
+              admin: { condition: (data) => Boolean(data?.isEvent) },
+              fields: [
+                {
+                  name: 'eventCity',
+                  type: 'text',
+                  label: 'Ville',
+                  admin: { width: '40%' },
+                },
+                {
+                  name: 'eventCountry',
+                  type: 'text',
+                  label: 'Pays (code ISO)',
+                  defaultValue: 'MA',
+                  maxLength: 2,
+                  admin: { width: '20%' },
+                },
+                {
+                  name: 'eventPublicAccess',
+                  type: 'checkbox',
+                  label: 'Accès public',
+                  defaultValue: true,
+                  admin: { width: '40%' },
+                },
+              ],
+            },
+            {
               name: 'relatedPosts',
               type: 'relationship',
               relationTo: 'posts',
@@ -168,7 +230,17 @@ export const Posts: CollectionConfig = {
               label: 'Éditeur',
               admin: { description: 'Vide = éditeur par défaut (Réglages du site).' },
             },
-            { name: 'author', type: 'text', label: 'Auteur' },
+            { name: 'author', type: 'text', label: 'Auteur (texte)' },
+            {
+              name: 'authorUser',
+              type: 'relationship',
+              relationTo: 'users',
+              label: 'Auteur (compte nommé)',
+              admin: {
+                description:
+                  'Optionnel. Prioritaire sur le texte : nom et fonction publics de l’auteur (données structurées Person).',
+              },
+            },
             {
               name: 'contributors',
               type: 'array',
@@ -274,6 +346,6 @@ export const Posts: CollectionConfig = {
       index: true,
       admin: { position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } },
     },
-    ...translationFields(),
+    ...translationFields({ review: true }),
   ],
 }

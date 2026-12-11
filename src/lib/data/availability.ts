@@ -16,6 +16,18 @@ export function availabilityWhere(locale: Locale): Where {
   }
 }
 
+/**
+ * Règle D-06 : une publication n’est publique dans une locale cible qu’après relecture humaine
+ * (`translations.<locale>.reviewedAt`). Le français (source) est public dès la publication.
+ */
+export function publicPostWhere(locale: Locale): Where {
+  const published: Where = { status: { equals: 'published' } }
+  if (locale === 'fr') return published
+  return {
+    and: [published, { [`translations.${locale}.reviewedAt`]: { exists: true } }],
+  }
+}
+
 /** Locales dans lesquelles une publication est réellement disponible. */
 export function availableLocales(post: Pick<Post, 'translations' | 'status'>): Locale[] {
   if (post.status !== 'published') return []
