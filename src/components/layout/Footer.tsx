@@ -2,7 +2,7 @@ import Link from 'next/link'
 
 import { ConsentSettingsButton } from '@/components/consent/ConsentSettingsButton'
 import { LtrLines } from '@/components/ui/LtrLines'
-import { format, getDictionary, localeMeta, locales, type Locale } from '@/lib/i18n'
+import { format, getDictionary, localeMeta, type Locale } from '@/lib/i18n'
 import { homeAnchor, homePath, newsPath } from '@/lib/i18n/routes'
 import type { SiteSetting } from '@/payload-types'
 
@@ -12,6 +12,8 @@ import type { Alternates } from './types'
 type Props = {
   locale: Locale
   alternates: Alternates
+  /** Langues publiques (D5). */
+  shownLocales: Locale[]
   settings: SiteSetting
   sections: { partners: boolean }
 }
@@ -20,7 +22,7 @@ const heading = 'mb-2 font-body text-[0.9375rem] font-semibold tracking-normal'
 const link = 'inline-flex min-h-9 items-center underline-offset-4 hover:underline'
 
 /** Pied de page marine en quatre colonnes (maquettes) : marque, navigation, coordonnées, langues. */
-export function Footer({ locale, alternates, settings, sections }: Props) {
+export function Footer({ locale, alternates, shownLocales, settings, sections }: Props) {
   const t = getDictionary(locale)
   const contact = settings.contact ?? {}
   const year = new Date().getFullYear()
@@ -105,7 +107,7 @@ export function Footer({ locale, alternates, settings, sections }: Props) {
           <div>
             <h2 className={heading}>{t.footer.languagesHeading}</h2>
             <ul className="text-body-s">
-              {locales.map((code) => {
+              {shownLocales.map((code) => {
                 const meta = localeMeta[code]
                 const name = (
                   <span lang={code} dir={meta.dir}>

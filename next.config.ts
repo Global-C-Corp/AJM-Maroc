@@ -44,6 +44,9 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Barre finale (D3) gérée par `src/proxy.ts` sur le site public seulement : `trailingSlash`
+  // redirigerait aussi `/api/*` et `/admin/*` (Payload).
+  skipTrailingSlashRedirect: true,
   images: {
     formats: ['image/avif', 'image/webp'],
     localPatterns: [{ pathname: '/api/media/file/**' }],

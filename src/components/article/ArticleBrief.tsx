@@ -2,7 +2,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import { formatDateRange, isoDate } from '@/lib/format'
-import { format, getDictionary, localeMeta, locales, type Locale } from '@/lib/i18n'
+import { format, getDictionary, localeMeta, type Locale } from '@/lib/i18n'
 import { newsPath, postPath } from '@/lib/i18n/routes'
 import type { Post, Project } from '@/payload-types'
 
@@ -92,10 +92,13 @@ export function ArticleLanguages({
   slug,
   locale,
   available,
+  shownLocales,
 }: {
   slug: string
   locale: Locale
   available: Locale[]
+  /** Langues publiques (D5). */
+  shownLocales: Locale[]
 }) {
   const t = getDictionary(locale)
   return (
@@ -104,7 +107,7 @@ export function ArticleLanguages({
         {t.footer.languagesHeading}
       </h2>
       <ul className="grid gap-1.5 text-body-s">
-        {locales.map((code) => {
+        {shownLocales.map((code) => {
           const meta = localeMeta[code]
           const name = (
             <span lang={code} dir={meta.dir}>

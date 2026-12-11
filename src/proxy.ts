@@ -1,42 +1,104 @@
 import { type NextRequest, NextResponse } from 'next/server'
 
-import { defaultLocale, isLocale } from '@/lib/i18n/config'
-import { toInternalPath } from '@/lib/i18n/routes'
+import { defaultLocale, isLocale, type Locale } from '@/lib/i18n/config'
+import { isPublicLocale } from '@/lib/i18n/public'
+import {
+  NEWS_FILTER_INTERNAL_SEGMENT,
+  NEWS_INTERNAL_SEGMENT,
+  NEWS_PAGE_SEGMENT,
+  newsPagePath,
+  newsPath,
+  newsSegment,
+  toInternalPath,
+} from '@/lib/i18n/routes'
+
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const PAGE = /^[1-9]\d{0,3}$/
+
+/** Dernier segment avec extension (`/llms.txt`) : fichier, jamais de barre finale. */
+const isFile = (pathname: string) => /\.[a-z0-9]+$/i.test(pathname.split('/').pop() ?? '')
 
 /**
- * Routage des locales.
- *   /…           → FR (réécriture interne vers /fr/…)
- *   /fr/…        → redirection 308 vers /… (une seule URL canonique)
- *   /en/news/…   → réécriture interne vers /en/actualites/…
- *   /en/actualites/… → 404 (forme publique : /en/news/…)
+ * Cibles construites avec `URL` (pas `request.nextUrl.clone()`) : `NextURL` normalise la barre
+ * finale selon sa propre configuration et produirait une boucle de redirection.
+ */
+function redirect(request: NextRequest, pathname: string, status: 301 | 308, search = '') {
+  return NextResponse.redirect(new URL(`${pathname}${search}`, request.url), status)
+}
+
+function rewrite(request: NextRequest, pathname: string, keepSearch = true) {
+  const search = keepSearch ? new URL(request.url).search : ''
+  return NextResponse.rewrite(new URL(`${pathname}${search}`, request.url))
+}
+
+/** 404 localisée si la langue est publique, sinon en français (la langue n’existe pas). */
+const notFound = (request: NextRequest, locale: Locale = defaultLocale) =>
+  rewrite(request, `/${locale}/__introuvable`, false)
+
+/**
+ * Routage public.
+ *   /fr/…                    → 308 vers /… (une seule URL canonique)
+ *   /chemin                  → 308 vers /chemin/ (barre finale, D3) ; fichiers exclus
+ *   /…/                      → FR, réécriture interne vers /fr/…
+ *   /en/news/…, /en/projects/… → dossiers internes `actualites`, `projets`
+ *   langue non publique      → 404 (D5)
+ *   archive ?page=N          → 301 vers /…/page/N/ ; /…/page/1/ → 301 vers l’archive (D11)
+ *   archive ?projet=<slug>   → réécriture vers la route interne `filtre/<slug>` (D12, noindex)
  * L’admin Payload, l’API et les fichiers statiques sont exclus (matcher).
  */
 export function proxy(request: NextRequest) {
-  const { pathname, search } = request.nextUrl
-  const segments = pathname.split('/')
-  const first = segments[1] ?? ''
+  // `request.url` brut : `nextUrl` peut retirer la barre finale de `pathname`.
+  const { pathname, search, searchParams } = new URL(request.url)
+  const segments = pathname.split('/').filter(Boolean)
+  const first = segments[0] ?? ''
 
   if (first === defaultLocale) {
-    const rest = pathname.slice(defaultLocale.length + 1) || '/'
-    const url = request.nextUrl.clone()
-    url.pathname = rest
-    return NextResponse.redirect(url, 308)
+    const rest = segments.slice(1)
+    const target = rest.length ? `/${rest.join('/')}${isFile(pathname) ? '' : '/'}` : '/'
+    return redirect(request, target, 308, search)
   }
 
-  // Slash final : une seule forme d’URL (sans slash).
-  if (pathname.length > 1 && pathname.endsWith('/')) {
-    const url = request.nextUrl.clone()
-    url.pathname = pathname.replace(/\/+$/, '')
-    return NextResponse.redirect(url, 308)
+  if (pathname !== '/' && !pathname.endsWith('/') && !isFile(pathname)) {
+    return redirect(request, `${pathname}/`, 308, search)
   }
 
-  const locale = isLocale(first) ? first : defaultLocale
-  const publicRest = isLocale(first) ? pathname.slice(first.length + 1) : pathname
-  const internal = toInternalPath(locale, publicRest)
-  const url = request.nextUrl.clone()
-  url.pathname = internal === null ? `/${locale}/__introuvable` : `/${locale}${internal}`
-  url.search = search
-  return NextResponse.rewrite(url)
+  const locale: Locale = isLocale(first) ? first : defaultLocale
+  if (!isPublicLocale(locale)) return notFound(request)
+
+  const publicSegments = isLocale(first) ? segments.slice(1) : segments
+  const isArchive = publicSegments.length === 1 && publicSegments[0] === newsSegment[locale]
+
+  if (isArchive) {
+    const page = searchParams.get('page')
+    const projet = searchParams.get('projet')
+    if (page !== null && projet === null) {
+      return PAGE.test(page)
+        ? redirect(request, newsPagePath(locale, Number(page)), 301)
+        : redirect(request, newsPath(locale), 301)
+    }
+    if (projet !== null) {
+      if (!SLUG.test(projet)) return notFound(request, locale)
+      return rewrite(
+        request,
+        `/${locale}/${NEWS_INTERNAL_SEGMENT}/${NEWS_FILTER_INTERNAL_SEGMENT}/${projet}`,
+        false,
+      )
+    }
+  }
+
+  // `/actualites/page/1/` n’existe pas : l’archive est la page 1.
+  if (
+    publicSegments.length === 3 &&
+    publicSegments[0] === newsSegment[locale] &&
+    publicSegments[1] === NEWS_PAGE_SEGMENT &&
+    publicSegments[2] === '1'
+  ) {
+    return redirect(request, newsPath(locale), 301)
+  }
+
+  const internal = toInternalPath(locale, `/${publicSegments.join('/')}`)
+  if (internal === null) return notFound(request, locale)
+  return rewrite(request, `/${locale}${internal}`)
 }
 
 export const config = {

@@ -37,7 +37,7 @@ test('lien d’évitement : premier élément focusable, mène au contenu', asyn
 
 test('sélecteur de langue au clavier', async ({ page, isMobile }) => {
   test.skip(isMobile, 'clavier physique')
-  await page.goto('/actualites')
+  await page.goto('/actualites/')
   const trigger = page.getByRole('button', { name: /Choisir la langue/ })
   await trigger.focus()
   await page.keyboard.press('Enter')
@@ -59,39 +59,54 @@ test('menu mobile : ouverture, Échap, retour du focus', async ({ page, isMobile
 })
 
 test('archive : filtre projet (aria-current, noindex) et 404 projet inconnu', async ({ page }) => {
-  await page.goto('/actualites?projet=jewish-days')
+  await page.goto('/actualites/?projet=jewish-days')
   const filter = page.getByRole('navigation', { name: 'Filtrer par projet' })
   await expect(filter.getByRole('link', { name: /^Jewish Days/ })).toHaveAttribute(
     'aria-current',
     'page',
   )
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/actualites$/)
-  const response = await page.goto('/actualites?projet=inconnu')
+  await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0)
+  const response = await page.goto('/actualites/?projet=inconnu')
   expect(response?.status()).toBe(404)
+  const internal = await page.goto('/actualites/filtre/jewish-days/')
+  expect(internal?.status()).toBe(404)
 })
 
-test('archive : « Afficher plus » cumule les publications, sans indexation', async ({ page }) => {
-  await page.goto('/actualites')
-  const more = page.getByRole('link', { name: 'Afficher plus d’actualités' })
-  test.skip((await more.count()) === 0, 'pas assez de publications dans les données')
-  const before = await page.locator('#liste li').count()
-  await more.click()
-  await page.waitForURL(/[?&]page=2/)
-  await expect.poll(() => page.locator('#liste li').count()).toBeGreaterThan(before)
-  // Les robots chargent l’URL directement : on vérifie l’en-tête d’un chargement complet.
-  await page.goto('/actualites?page=2')
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/actualites$/)
-  const tooFar = await page.goto('/actualites?page=99')
+test('archive : pagination explorable (vraies routes, index, canonical propre)', async ({
+  page,
+}) => {
+  await page.goto('/actualites/')
+  const pagination = page.getByRole('navigation', { name: 'Pagination' })
+  test.skip((await pagination.count()) === 0, 'pas assez de publications dans les données')
+  await pagination.getByRole('link', { name: 'Page suivante' }).click()
+  await page.waitForURL(/\/actualites\/page\/2\/$/)
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /index, follow/)
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    /\/actualites\/page\/2\/$/,
+  )
+  await expect(pagination.locator('[aria-current="page"]')).toContainText('2')
+  // Anciennes URL et bornes.
+  await page.goto('/actualites/?page=2')
+  expect(new URL(page.url()).pathname).toBe('/actualites/page/2/')
+  await page.goto('/actualites/page/1/')
+  expect(new URL(page.url()).pathname).toBe('/actualites/')
+  const tooFar = await page.goto('/actualites/page/99/')
   expect(tooFar?.status()).toBe(404)
+})
+
+test('barre finale : redirection 308 vers l’URL avec barre', async ({ page }) => {
+  const response = await page.goto('/actualites')
+  expect(new URL(page.url()).pathname).toBe('/actualites/')
+  expect(response?.status()).toBe(200)
 })
 
 test('article : galerie accessible (clavier, flèches, Échap)', async ({ page, isMobile }) => {
   test.skip(isMobile, 'clavier physique')
   await page.goto('/actualites')
   await page.locator('#liste a[href*="/actualites/"]').first().click()
-  await page.waitForURL(/\/actualites\/[a-z0-9-]+$/)
+  await page.waitForURL(/\/actualites\/[a-z0-9-]+\/$/)
   await expect(page.locator('h1')).toBeVisible()
   const thumb = page.getByRole('link', { name: /Agrandir l’image 1/ }).first()
   test.skip((await thumb.count()) === 0, 'aucune galerie dans les données')
@@ -110,7 +125,7 @@ test('RTL : la galerie inverse les flèches', async ({ page, isMobile }) => {
   test.skip(isMobile, 'clavier physique')
   await page.goto('/ar/actualites')
   await page.locator('#liste a[href*="/actualites/"]').first().click()
-  await page.waitForURL(/\/actualites\/[a-z0-9-]+$/)
+  await page.waitForURL(/\/actualites\/[a-z0-9-]+\/$/)
   await expect(page.locator('h1')).toBeVisible()
   const thumb = page.locator('a[href*="/api/media/file/"]').first()
   test.skip((await thumb.count()) === 0, 'aucune galerie dans les données')

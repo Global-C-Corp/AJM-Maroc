@@ -12,6 +12,8 @@ import type { Alternates, NavItem } from './types'
 type Props = {
   locale: Locale
   alternates: Alternates
+  /** Langues publiques (D5). */
+  shownLocales: Locale[]
   settings: SiteSetting
   current?: 'news'
   /** Sections optionnelles de la landing réellement affichées (pas d’ancre vers une section absente). */
@@ -22,7 +24,7 @@ type Props = {
  * En-tête dans le bandeau bleu de marque (maquettes) : il se prolonge dans le hero de chaque page.
  * Non collant : seul le filtre des actualités reste visible au défilement.
  */
-export function Header({ locale, alternates, settings, current, sections }: Props) {
+export function Header({ locale, alternates, shownLocales, settings, current, sections }: Props) {
   const t = getDictionary(locale)
   const items: NavItem[] = [
     { key: 'association', href: homeAnchor(locale, 'association'), label: t.nav.association },
@@ -56,7 +58,12 @@ export function Header({ locale, alternates, settings, current, sections }: Prop
         </nav>
 
         <div className="flex items-center gap-2">
-          <LanguageSelector locale={locale} alternates={alternates} labels={t.language} />
+          <LanguageSelector
+            locale={locale}
+            alternates={alternates}
+            shownLocales={shownLocales}
+            labels={t.language}
+          />
           <MobileMenu
             items={items}
             labels={{ open: t.nav.openMenu, menu: t.nav.menu, navLabel: t.nav.label }}

@@ -11,17 +11,36 @@ import { availabilityWhere } from './availability'
 import { getPayloadClient } from './payload'
 
 /**
- * Archive (maquette « Afficher plus ») : 1 carte mise en avant + 9 cartes (3 × 3), puis 9 de plus
- * par clic. `?page=N` affiche les N premiers lots.
+ * Archive paginée (D11) : la page 1 montre 1 carte mise en avant + 9 cartes (3 × 3), les pages
+ * suivantes 9 cartes. Chaque page est une vraie route (`/actualites/page/<n>/`).
  */
-export const NEWS_FIRST_BATCH = 10
-export const NEWS_NEXT_BATCH = 9
+/**
+ * Version des clés de cache : à incrémenter quand la forme des données ou une migration de
+ * données (ex. renommage de slugs en SQL, sans hook ni `revalidateTag`) rend les entrées
+ * existantes invalides — le cache de données peut survivre à un déploiement.
+ */
+const CACHE_VERSION = 'd06-1'
 
-export function newsShownCount(batches: number): number {
-  return NEWS_FIRST_BATCH + NEWS_NEXT_BATCH * (Math.max(1, batches) - 1)
+export const NEWS_FIRST_PAGE = 10
+export const NEWS_PAGE_SIZE = 9
+
+/** Nombre de publications affichées jusqu’à la page `page` incluse. */
+export function newsShownCount(page: number): number {
+  return NEWS_FIRST_PAGE + NEWS_PAGE_SIZE * (Math.max(1, page) - 1)
 }
 
-export { availabilityWhere, availableLocales } from './availability'
+/** Nombre de pages de l’archive pour `total` publications (au moins 1). */
+export function newsPageCount(total: number): number {
+  if (total <= NEWS_FIRST_PAGE) return 1
+  return 1 + Math.ceil((total - NEWS_FIRST_PAGE) / NEWS_PAGE_SIZE)
+}
+
+export {
+  availabilityWhere,
+  availableLocales,
+  indexableLocales,
+  isOutdatedTranslation,
+} from './availability'
 
 // --- Réglages -----------------------------------------------------------------
 
@@ -30,7 +49,7 @@ export const getSiteSettings = unstable_cache(
     const payload = await getPayloadClient()
     return payload.findGlobal({ slug: 'site-settings', locale, fallbackLocale: 'fr', depth: 1 })
   },
-  ['site-settings'],
+  ['site-settings', CACHE_VERSION],
   { tags: [cacheTags.siteSettings, cacheTags.media] },
 )
 
@@ -67,7 +86,7 @@ export const getProjects = unstable_cache(
       logo: typeof p.logo === 'object' ? (p.logo ?? null) : null,
     }))
   },
-  ['projects'],
+  ['projects', CACHE_VERSION],
   { tags: [cacheTags.projects, cacheTags.media] },
 )
 
@@ -88,7 +107,7 @@ export const getPartners = unstable_cache(
     })
     return docs
   },
-  ['partners'],
+  ['partners', CACHE_VERSION],
   { tags: [cacheTags.partners, cacheTags.media] },
 )
 
@@ -107,7 +126,7 @@ export const getPressMedia = unstable_cache(
     })
     return docs
   },
-  ['press-media'],
+  ['press-media', CACHE_VERSION],
   { tags: [cacheTags.pressMedia, cacheTags.media] },
 )
 
@@ -173,7 +192,7 @@ export const getLatestPosts = unstable_cache(
     })
     return (docs as Post[]).map(toCard)
   },
-  ['latest-posts'],
+  ['latest-posts', CACHE_VERSION],
   { tags: [cacheTags.posts, cacheTags.projects, cacheTags.media] },
 )
 
@@ -203,7 +222,7 @@ export const getPostList = unstable_cache(
     })
     return { docs: (result.docs as Post[]).map(toCard), totalDocs: result.totalDocs }
   },
-  ['post-list'],
+  ['post-list', CACHE_VERSION],
   { tags: [cacheTags.posts, cacheTags.projects, cacheTags.media] },
 )
 
@@ -240,7 +259,7 @@ export const getNewsStats = unstable_cache(
     }
     return { total: docs.length, byProject, firstYear }
   },
-  ['news-stats'],
+  ['news-stats', CACHE_VERSION],
   { tags: [cacheTags.posts, cacheTags.projects] },
 )
 
@@ -255,7 +274,7 @@ export const countPosts = unstable_cache(
     })
     return totalDocs
   },
-  ['post-count'],
+  ['post-count', CACHE_VERSION],
   { tags: [cacheTags.posts] },
 )
 
@@ -273,7 +292,7 @@ export const getPostBySlug = unstable_cache(
     })
     return docs[0] ?? null
   },
-  ['post-by-slug'],
+  ['post-by-slug', CACHE_VERSION],
   { tags: [cacheTags.posts, cacheTags.projects, cacheTags.partners, cacheTags.media] },
 )
 
@@ -295,15 +314,24 @@ export const getIndexablePosts = unstable_cache(
     })
     return (docs as Post[]).map(toCard)
   },
-  ['indexable-posts'],
+  ['indexable-posts', CACHE_VERSION],
   { tags: [cacheTags.posts, cacheTags.projects] },
 )
 
+export type PostRef = Pick<
+  Post,
+  | 'slug'
+  | 'updatedAt'
+  | 'translations'
+  | 'status'
+  | 'seo'
+  | 'publishedAt'
+  | 'translationSourceUpdatedAt'
+>
+
 /** Toutes les publications publiées (sitemap). */
 export const getAllPostRefs = unstable_cache(
-  async (): Promise<
-    Array<Pick<Post, 'slug' | 'updatedAt' | 'translations' | 'status' | 'seo' | 'publishedAt'>>
-  > => {
+  async (): Promise<Array<PostRef>> => {
     const payload = await getPayloadClient()
     const { docs } = await payload.find({
       collection: 'posts',
@@ -318,15 +346,14 @@ export const getAllPostRefs = unstable_cache(
         status: true,
         seo: true,
         publishedAt: true,
+        translationSourceUpdatedAt: true,
       },
       overrideAccess: false,
       pagination: false,
     })
-    return docs as Array<
-      Pick<Post, 'slug' | 'updatedAt' | 'translations' | 'status' | 'seo' | 'publishedAt'>
-    >
+    return docs as PostRef[]
   },
-  ['all-post-refs'],
+  ['all-post-refs', CACHE_VERSION],
   { tags: [cacheTags.posts] },
 )
 
@@ -373,6 +400,6 @@ export const getRelatedPosts = unstable_cache(
     await fetch(null, limit - picked.size, 'recent')
     return [...picked.values()].slice(0, limit)
   },
-  ['related-posts'],
+  ['related-posts', CACHE_VERSION],
   { tags: [cacheTags.posts, cacheTags.projects, cacheTags.media] },
 )

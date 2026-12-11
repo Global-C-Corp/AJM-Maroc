@@ -3,13 +3,15 @@
 import { Popover } from '@base-ui/react/popover'
 
 import { Glyph } from '@/components/ui/Glyph'
-import { localeMeta, locales, type Locale } from '@/lib/i18n/config'
+import { localeMeta, type Locale } from '@/lib/i18n/config'
 
 import type { Alternates } from './types'
 
 type Props = {
   locale: Locale
   alternates: Alternates
+  /** Langues publiques (D5), dans l’ordre d’affichage. */
+  shownLocales: Locale[]
   labels: {
     label: string
     choose: string
@@ -33,7 +35,7 @@ export const dropdownPanel =
  * disponible, pas encore). Seules les traductions réellement disponibles sont des liens ;
  * aucune redirection silencieuse vers une autre langue.
  */
-export function LanguageSelector({ locale, alternates, labels }: Props) {
+export function LanguageSelector({ locale, alternates, shownLocales, labels }: Props) {
   return (
     <Popover.Root>
       <Popover.Trigger
@@ -50,7 +52,7 @@ export function LanguageSelector({ locale, alternates, labels }: Props) {
           <Popover.Popup className={dropdownPanel}>
             <Popover.Title className="visually-hidden">{labels.label}</Popover.Title>
             <ul className="grid">
-              {locales.map((code) => {
+              {shownLocales.map((code) => {
                 const meta = localeMeta[code]
                 const href = alternates[code]
                 const name = (

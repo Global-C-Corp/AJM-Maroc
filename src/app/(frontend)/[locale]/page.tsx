@@ -20,18 +20,22 @@ import {
   getProjects,
   getSiteSettings,
 } from '@/lib/data/queries'
-import { isLocale, locales, type Locale } from '@/lib/i18n'
+import { isLocale, type Locale } from '@/lib/i18n'
+import { publicLocales } from '@/lib/i18n/public'
 import { homePath } from '@/lib/i18n/routes'
 import { organizationJsonLd } from '@/lib/seo/jsonld'
 import { buildMetadata, ogImageFrom } from '@/lib/seo/metadata'
 
 type Params = Promise<{ locale: string }>
 
-/** La landing existe dans toutes les locales (interface traduite, texte institutionnel en repli FR). */
-const homeAlternates = Object.fromEntries(locales.map((l) => [l, homePath(l)])) as Record<
-  Locale,
-  string
->
+/**
+ * La landing existe dans chaque langue publique (D5) : interface traduite, texte institutionnel en
+ * repli FR.
+ */
+const homeAlternates = () =>
+  Object.fromEntries(publicLocales().map((l) => [l, homePath(l)])) as Partial<
+    Record<Locale, string>
+  >
 
 /** Description par défaut : première phrase du texte institutionnel (aucun texte inventé). */
 function defaultDescription(locale: Locale): string {
@@ -50,7 +54,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     locale,
     title,
     description: settings.homeMetaDescription || defaultDescription(locale),
-    paths: homeAlternates,
+    paths: homeAlternates(),
     image: ogImageFrom(settings.homeOgImage, settings.defaultOgImage),
     siteName: settings.organizationName,
   })
@@ -70,7 +74,7 @@ export default async function HomePage({ params }: { params: Params }) {
   ])
 
   return (
-    <SiteShell locale={locale} alternates={homeAlternates}>
+    <SiteShell locale={locale} alternates={homeAlternates()}>
       <JsonLd data={organizationJsonLd(settings)} />
       <Hero locale={locale} />
       <Association locale={locale} />

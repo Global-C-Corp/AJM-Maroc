@@ -1,8 +1,10 @@
 import type { MetadataRoute } from 'next'
 
-import { availableLocales, countPosts, getAllPostRefs } from '@/lib/data/queries'
+import { archiveLocales } from '@/lib/data/archive'
+import { getAllPostRefs, indexableLocales } from '@/lib/data/queries'
 import { absoluteUrl } from '@/lib/data/media'
-import { localeMeta, locales, type Locale } from '@/lib/i18n/config'
+import { localeMeta, type Locale } from '@/lib/i18n/config'
+import { publicLocales } from '@/lib/i18n/public'
 import { homePath, newsPath, postPath } from '@/lib/i18n/routes'
 
 /** Généré à la demande (données en cache, invalidées par les hooks Payload). Aucune URL `?projet=`. */
@@ -20,15 +22,12 @@ function languages(paths: Partial<Record<Locale, string>>) {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [posts, counts] = await Promise.all([
-    getAllPostRefs(),
-    Promise.all(locales.map(async (l) => [l, l === 'fr' ? 1 : await countPosts(l)] as const)),
-  ])
-  const archiveLocales = counts.filter(([, n]) => n > 0).map(([l]) => l)
+  const [posts, archives_] = await Promise.all([getAllPostRefs(), archiveLocales()])
+  const locales = publicLocales()
   const latest = posts[0]?.updatedAt ? new Date(posts[0].updatedAt) : undefined
 
   const homes = Object.fromEntries(locales.map((l) => [l, homePath(l)]))
-  const archives = Object.fromEntries(archiveLocales.map((l) => [l, newsPath(l)]))
+  const archives = Object.fromEntries(archives_.map((l) => [l, newsPath(l)]))
 
   const entries: MetadataRoute.Sitemap = [
     ...locales.map((l) => ({
@@ -38,7 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: l === 'fr' ? 1 : 0.8,
       alternates: { languages: languages(homes) },
     })),
-    ...archiveLocales.map((l) => ({
+    ...archives_.map((l) => ({
       url: absoluteUrl(newsPath(l)),
       lastModified: latest,
       changeFrequency: 'daily' as const,
@@ -47,11 +46,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ]
 
+  // Articles : langues indexables seulement (relues, à jour, sans « noIndex » — D4/D5).
   for (const post of posts) {
-    if (post.seo?.noIndex) continue
-    const available = availableLocales(post)
-    const paths = Object.fromEntries(available.map((l) => [l, postPath(l, post.slug)]))
-    for (const l of available) {
+    const indexable = indexableLocales(post)
+    const paths = Object.fromEntries(indexable.map((l) => [l, postPath(l, post.slug)]))
+    for (const l of indexable) {
       entries.push({
         url: absoluteUrl(postPath(l, post.slug)),
         lastModified: new Date(post.updatedAt),

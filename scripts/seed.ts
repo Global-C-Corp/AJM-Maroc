@@ -198,5 +198,40 @@ if (isTranslationConfigured()) {
   )
 }
 
+// --- Démonstration : relecture simulée des traductions -------------------
+// D4 : une traduction n’est publique qu’après relecture humaine. Pour exercer les parcours
+// multilingues en local / preview, les traductions générées des publications « [Démo] »
+// (jamais en production) sont marquées relues. Aucun contenu AJM n’est concerné.
+if (demo) {
+  const { docs: demoPosts } = await payload.find({
+    collection: 'posts',
+    where: { slug: { like: 'demo-' } },
+    limit: 100,
+    depth: 0,
+    overrideAccess: true,
+  })
+  const now = new Date().toISOString()
+  let marked = 0
+  for (const post of demoPosts) {
+    const translations = post.translations ?? {}
+    const patch: Record<string, { reviewedAt: string }> = {}
+    for (const l of ['en', 'ar', 'he'] as const) {
+      const t = translations[l]
+      if (t?.translatedAt && !t.reviewedAt) patch[l] = { reviewedAt: now }
+    }
+    if (!Object.keys(patch).length) continue
+    await payload.update({
+      collection: 'posts',
+      id: post.id,
+      locale: 'fr',
+      data: { translations: patch } as never,
+      overrideAccess: true,
+      context: { skipTranslation: true },
+    })
+    marked++
+  }
+  if (marked) log(`démonstration : traductions marquées relues sur ${marked} publications`)
+}
+
 log('terminé')
 process.exit(0)

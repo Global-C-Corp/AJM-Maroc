@@ -13,13 +13,14 @@ import { SiteShell } from '@/components/layout/SiteShell'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { AJMIcon } from '@/components/ui/Icon'
 import { MediaImage } from '@/components/ui/MediaImage'
-import { availableLocales } from '@/lib/data/availability'
+import { availableLocales, indexableLocales, isOutdatedTranslation } from '@/lib/data/availability'
 import { toGalleryImages } from '@/lib/data/gallery'
 import { toImage } from '@/lib/data/media'
 import { getNewsStats, getPostBySlug, getRelatedPosts, getSiteSettings } from '@/lib/data/queries'
 import { formatDate, formatDateRange, isoDate, listSeparator } from '@/lib/format'
 import { cx } from '@/lib/cx'
 import { getDictionary, isLocale, localeMeta, type Locale } from '@/lib/i18n'
+import { publicLocales } from '@/lib/i18n/public'
 import { homePath, newsPath, postPath } from '@/lib/i18n/routes'
 import { articleJsonLd, breadcrumbJsonLd, eventJsonLd } from '@/lib/seo/jsonld'
 import { buildMetadata, ogImageFrom } from '@/lib/seo/metadata'
@@ -48,19 +49,25 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!loaded) return {}
   const { post } = loaded
   const settings = await getSiteSettings(loaded.locale)
-  const available = availableLocales(post)
+  // Hreflang : langues indexables seulement (relues et à jour, D4/D5). Traduction relue avant la
+  // dernière modification du français : servie mais `noindex`.
+  const indexable = indexableLocales(post)
+  const noIndex = Boolean(post.seo?.noIndex) || isOutdatedTranslation(post, loaded.locale)
+  const paths = Object.fromEntries(
+    (noIndex ? [loaded.locale] : indexable).map((l) => [l, postPath(l, post.slug)]),
+  )
   const metaTitle = post.seo?.metaTitle || post.title
   const description = post.seo?.metaDescription || post.excerpt
   return buildMetadata({
     locale: loaded.locale,
     title: `${metaTitle} — ${settings.siteName}`,
     description,
-    paths: Object.fromEntries(available.map((l) => [l, postPath(l, post.slug)])),
+    paths,
     ogTitle: post.openGraph?.ogTitle || metaTitle,
     ogDescription: post.openGraph?.ogDescription || description,
     image: ogImageFrom(post.openGraph?.ogImage, post.featuredMedia, settings.defaultOgImage),
     type: 'article',
-    noIndex: Boolean(post.seo?.noIndex),
+    noIndex,
     publishedTime: post.publishedAt,
     modifiedTime: post.updatedAt,
     siteName: settings.organizationName,
@@ -288,7 +295,12 @@ export default async function ArticlePage({ params }: { params: Params }) {
           <aside className="hidden min-[981px]:block">
             <div className="sticky top-6 grid gap-4">
               {brief('aside')}
-              <ArticleLanguages slug={post.slug} locale={locale} available={available} />
+              <ArticleLanguages
+                slug={post.slug}
+                locale={locale}
+                available={available}
+                shownLocales={publicLocales()}
+              />
             </div>
           </aside>
         </div>

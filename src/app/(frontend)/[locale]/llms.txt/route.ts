@@ -2,7 +2,8 @@ import { institutionalText, pickLocalized } from '@/content/institutional'
 import { absoluteUrl } from '@/lib/data/media'
 import { getIndexablePosts, getProjects, getSiteSettings } from '@/lib/data/queries'
 import { formatDate } from '@/lib/format'
-import { getDictionary, isLocale, localeMeta, locales } from '@/lib/i18n'
+import { getDictionary, isLocale, localeMeta } from '@/lib/i18n'
+import { publicLocales } from '@/lib/i18n/public'
 import { homeAnchor, homePath, newsPath, postPath } from '@/lib/i18n/routes'
 
 /**
@@ -57,7 +58,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ loc
   }
   out.push('')
   out.push('## Languages')
-  for (const code of locales) {
+  for (const code of publicLocales()) {
     out.push(
       `- [${localeMeta[code].nativeName}](${absoluteUrl(homePath(code))}) — ${absoluteUrl(code === 'fr' ? '/llms.txt' : `/${code}/llms.txt`)}`,
     )
