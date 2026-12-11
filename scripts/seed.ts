@@ -13,9 +13,11 @@ import sharp from 'sharp'
 import { getPayload } from 'payload'
 
 import config from '@payload-config'
-import { contactSeed, projectSeeds } from '@/content/institutional'
+import { contactSeed } from '@/content/institutional'
 import { TRANSLATION_QUEUE } from '@/hooks/translation'
 import { isTranslationConfigured } from '@/lib/translation/provider'
+
+import { upsertProjects } from './lib/upsert-projects'
 
 const deployMode = process.argv.includes('--deploy')
 const seedOnDeploy = process.env.SEED_ON_DEPLOY?.trim()
@@ -36,59 +38,7 @@ const payload = await getPayload({ config })
 const log = (msg: string) => payload.logger.info(`[seed] ${msg}`)
 
 // --- Projets ---------------------------------------------------------------
-const projectIds = new Map<string, number | string>()
-for (const project of projectSeeds) {
-  const existing = await payload.find({
-    collection: 'projects',
-    where: { slug: { equals: project.slug } },
-    limit: 1,
-    depth: 0,
-    overrideAccess: true,
-  })
-  const data = {
-    name: project.name,
-    slug: project.slug,
-    description: project.description,
-    icon: project.icon,
-    ...('shortName' in project ? { shortName: project.shortName } : {}),
-    order: project.order,
-    active: true,
-    schemaType: 'Project' as const,
-    indexOverride: 'auto' as const,
-  }
-  const current = existing.docs[0]
-  if (current) {
-    projectIds.set(project.slug, current.id)
-    // Mise à niveau douce (refonte) : seules les valeurs encore égales au seed initial changent.
-    const legacyIcon = 'legacyIcon' in project ? project.legacyIcon : null
-    const shortName = 'shortName' in project ? project.shortName : null
-    const patch = {
-      ...(legacyIcon && current.icon === legacyIcon ? { icon: project.icon } : {}),
-      ...(shortName && !current.shortName ? { shortName } : {}),
-    }
-    if (Object.keys(patch).length) {
-      await payload.update({
-        collection: 'projects',
-        id: current.id,
-        data: patch,
-        overrideAccess: true,
-        context: { skipTranslation: true },
-      })
-      log(`projet mis à niveau : ${project.slug}`)
-    } else {
-      log(`projet existant conservé : ${project.slug}`)
-    }
-  } else {
-    const created = await payload.create({
-      collection: 'projects',
-      data,
-      locale: 'fr',
-      overrideAccess: true,
-    })
-    projectIds.set(project.slug, created.id)
-    log(`projet créé : ${project.slug}`)
-  }
-}
+const projectIds = await upsertProjects(payload, log)
 
 // --- Réglages du site ------------------------------------------------------
 const settings = await payload.findGlobal({ slug: 'site-settings', depth: 0, overrideAccess: true })
@@ -184,6 +134,8 @@ if (demo) {
           status: 'published',
           publishedAt: new Date(Date.UTC(2026, 10, 30 - i)).toISOString(),
           project: projectIds.get(projectSlug) as number,
+          isEvent: i % 3 === 0,
+          eventCity: i % 3 === 0 ? (i % 2 === 0 ? 'Rabat' : 'Casablanca') : undefined,
           actionType: i % 3 === 0 ? 'event' : i % 3 === 1 ? 'conference' : 'announcement',
           location: i % 2 === 0 ? 'Rabat' : 'Casablanca',
           eventStart: i % 3 === 0 ? start.toISOString() : undefined,

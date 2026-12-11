@@ -20,6 +20,7 @@
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed.ts",
     "seed:deploy": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed.ts -- --deploy",
+    "seed:projects": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed-projects.ts",
     "test": "pnpm test:unit",
     "test:unit": "vitest run",
     "test:e2e": "playwright test --trace off",
