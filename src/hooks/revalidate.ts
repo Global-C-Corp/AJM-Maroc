@@ -16,6 +16,8 @@ export const cacheTags = {
   pressMedia: 'press-media',
   siteSettings: 'site-settings',
   media: 'media',
+  /** Profils publics d’auteur (nom, fonction) lus par les articles. */
+  users: 'users',
 } as const
 
 export type CacheTag = (typeof cacheTags)[keyof typeof cacheTags]

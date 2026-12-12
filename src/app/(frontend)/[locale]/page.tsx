@@ -12,6 +12,7 @@ import { Social } from '@/components/home/Social'
 import { SiteShell } from '@/components/layout/SiteShell'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { heroTitle, institutionalText, pickLocalized } from '@/content/institutional'
+import { absoluteUrl } from '@/lib/data/media'
 import {
   getLatestPosts,
   getNewsStats,
@@ -23,7 +24,7 @@ import {
 import { isLocale, type Locale } from '@/lib/i18n'
 import { publicLocales } from '@/lib/i18n/public'
 import { homePath } from '@/lib/i18n/routes'
-import { organizationJsonLd } from '@/lib/seo/jsonld'
+import { graph, organization, website } from '@/lib/seo/jsonld'
 import { buildMetadata, ogImageFrom } from '@/lib/seo/metadata'
 
 type Params = Promise<{ locale: string }>
@@ -75,7 +76,12 @@ export default async function HomePage({ params }: { params: Params }) {
 
   return (
     <SiteShell locale={locale} alternates={homeAlternates()}>
-      <JsonLd data={organizationJsonLd(settings)} />
+      <JsonLd
+        data={graph(
+          organization(settings),
+          website({ name: settings.siteName, url: absoluteUrl('/'), locales: publicLocales() }),
+        )}
+      />
       <Hero locale={locale} />
       <Association locale={locale} />
       <ProjectRail projects={projects} stats={stats} locale={locale} />

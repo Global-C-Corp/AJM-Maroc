@@ -1,6 +1,7 @@
 import { APIError, type CollectionConfig } from 'payload'
 
 import { adminField, authenticated } from '@/access'
+import { cacheTags, revalidateCollection, revalidateCollectionDelete } from '@/hooks/revalidate'
 import { consumeRateLimit, getClientIp, rateLimitRules, retryAfterSeconds } from '@/lib/rate-limit'
 
 export const Users: CollectionConfig = {
@@ -47,6 +48,9 @@ export const Users: CollectionConfig = {
         }
       },
     ],
+    // Nom et fonction d’un auteur nommé apparaissent sur les articles (D6).
+    afterChange: [revalidateCollection([cacheTags.users])],
+    afterDelete: [revalidateCollectionDelete([cacheTags.users])],
   },
   fields: [
     { name: 'name', type: 'text', label: 'Nom' },

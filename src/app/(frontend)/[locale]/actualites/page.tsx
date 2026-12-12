@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation'
 import { NewsArchive } from '@/components/news/NewsArchive'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { archiveLocales } from '@/lib/data/archive'
+import { absoluteUrl } from '@/lib/data/media'
 import {
   getNewsStats,
   getPostList,
@@ -14,7 +15,7 @@ import {
 } from '@/lib/data/queries'
 import { getDictionary, isLocale } from '@/lib/i18n'
 import { homePath, newsPath } from '@/lib/i18n/routes'
-import { breadcrumbJsonLd } from '@/lib/seo/jsonld'
+import { breadcrumb, graph, webPage } from '@/lib/seo/jsonld'
 import { buildMetadata, ogImageFrom, type LocalizedPaths } from '@/lib/seo/metadata'
 
 /**
@@ -50,6 +51,7 @@ export default async function NewsArchivePage({ params }: { params: Params }) {
     getNewsStats(locale),
     archiveLocales(),
   ])
+  const pageUrl = absoluteUrl(newsPath(locale))
 
   return (
     <NewsArchive
@@ -64,10 +66,23 @@ export default async function NewsArchivePage({ params }: { params: Params }) {
       pagination={{ page: 1, pageCount: newsPageCount(list.totalDocs) }}
       jsonLd={
         <JsonLd
-          data={breadcrumbJsonLd([
-            { name: t.nav.home, path: homePath(locale) },
-            { name: t.news.title, path: newsPath(locale) },
-          ])}
+          data={graph(
+            webPage({
+              type: 'CollectionPage',
+              url: pageUrl,
+              name: t.news.title,
+              description: t.news.intro,
+              locale,
+              breadcrumbId: `${pageUrl}#breadcrumb`,
+            }),
+            breadcrumb(
+              [
+                { name: t.nav.home, path: homePath(locale) },
+                { name: t.news.title, path: newsPath(locale) },
+              ],
+              `${pageUrl}#breadcrumb`,
+            ),
+          )}
         />
       }
     />

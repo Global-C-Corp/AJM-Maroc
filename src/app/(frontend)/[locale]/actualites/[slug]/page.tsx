@@ -15,14 +15,20 @@ import { AJMIcon } from '@/components/ui/Icon'
 import { MediaImage } from '@/components/ui/MediaImage'
 import { availableLocales, indexableLocales, isOutdatedTranslation } from '@/lib/data/availability'
 import { toGalleryImages } from '@/lib/data/gallery'
-import { toImage } from '@/lib/data/media'
-import { getNewsStats, getPostBySlug, getRelatedPosts, getSiteSettings } from '@/lib/data/queries'
+import { absoluteUrl, toImage } from '@/lib/data/media'
+import {
+  getAuthorProfile,
+  getNewsStats,
+  getPostBySlug,
+  getRelatedPosts,
+  getSiteSettings,
+} from '@/lib/data/queries'
 import { formatDate, formatDateRange, isoDate, listSeparator } from '@/lib/format'
 import { cx } from '@/lib/cx'
 import { getDictionary, isLocale, localeMeta, type Locale } from '@/lib/i18n'
 import { publicLocales } from '@/lib/i18n/public'
 import { homePath, newsPath, postPath } from '@/lib/i18n/routes'
-import { articleJsonLd, breadcrumbJsonLd, eventJsonLd } from '@/lib/seo/jsonld'
+import { article, articleEvent, breadcrumb, graph, webPage } from '@/lib/seo/jsonld'
 import { buildMetadata, ogImageFrom } from '@/lib/seo/metadata'
 import type { Project } from '@/payload-types'
 
@@ -89,13 +95,18 @@ export default async function ArticlePage({ params }: { params: Params }) {
   ) as Partial<Record<Locale, string>>
   const relatedIds = (post.relatedPosts ?? []).map((r) => (typeof r === 'object' ? r.id : r))
 
-  const [settings, related, stats] = await Promise.all([
+  const authorUserId = typeof post.authorUser === 'object' ? post.authorUser?.id : post.authorUser
+  const [settings, related, stats, authorProfile] = await Promise.all([
     getSiteSettings(locale),
     getRelatedPosts(locale, post.id, project?.id ?? null, relatedIds, 3),
     getNewsStats(locale),
+    typeof authorUserId === 'number' ? getAuthorProfile(authorUserId) : Promise.resolve(null),
   ])
+  // Auteur nommé (D6) : le compte lié est prioritaire sur le texte libre.
+  const author = authorProfile ?? (post.author?.trim() ? { name: post.author.trim() } : null)
 
   const path = postPath(locale, post.slug)
+  const pageUrl = absoluteUrl(path)
   const featured = toImage(post.featuredMedia, 'large')
   const hasFeatured = Boolean(featured && !featured.isVideo)
   const ogImage = ogImageFrom(post.openGraph?.ogImage, post.featuredMedia, settings.defaultOgImage)
@@ -130,22 +141,34 @@ export default async function ArticlePage({ params }: { params: Params }) {
   return (
     <SiteShell locale={locale} alternates={alternates} current="news">
       <JsonLd
-        data={[
-          articleJsonLd({
+        data={graph(
+          webPage({
+            url: pageUrl,
+            name: post.title,
+            description: post.seo?.metaDescription || post.excerpt,
+            locale,
+            mainEntityId: `${pageUrl}#article`,
+            breadcrumbId: `${pageUrl}#breadcrumb`,
+            dateModified: post.updatedAt,
+          }),
+          article({
             post,
             locale,
-            path,
-            settings,
+            url: pageUrl,
             image: ogImage.url,
             description: post.seo?.metaDescription || post.excerpt,
+            author,
           }),
-          breadcrumbJsonLd([
-            { name: t.nav.home, path: homePath(locale) },
-            { name: t.news.title, path: newsPath(locale) },
-            { name: post.title, path },
-          ]),
-          ...[eventJsonLd({ post, path, image: ogImage.url })].filter((x) => x !== null),
-        ]}
+          breadcrumb(
+            [
+              { name: t.nav.home, path: homePath(locale) },
+              { name: t.news.title, path: newsPath(locale) },
+              { name: post.title, path },
+            ],
+            `${pageUrl}#breadcrumb`,
+          ),
+          articleEvent({ post, url: pageUrl, image: ogImage.url }),
+        )}
       />
 
       <article>
@@ -290,7 +313,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
                 <Gallery images={galleryImages} labels={galleryLabels(locale)} />
               </section>
             ) : null}
-            <Attribution post={post} publisher={publisher} locale={locale} />
+            <Attribution post={post} publisher={publisher} author={author} locale={locale} />
           </div>
           <aside className="hidden min-[981px]:block">
             <div className="sticky top-6 grid gap-4">

@@ -9,10 +9,13 @@ import type { Partner, Post } from '@/payload-types'
 export function Attribution({
   post,
   publisher,
+  author,
   locale,
 }: {
   post: Post
   publisher: string | null
+  /** Auteur nommé (compte lié, sinon texte libre) — identique aux données structurées. */
+  author: { name: string; jobTitle?: string | null } | null
   locale: Locale
 }) {
   const t = getDictionary(locale)
@@ -27,7 +30,17 @@ export function Attribution({
 
   const rows = [
     publisher ? { label: t.article.publisher, value: publisher } : null,
-    post.author ? { label: t.article.author, value: post.author } : null,
+    author
+      ? {
+          label: t.article.author,
+          value: (
+            <>
+              {author.name}
+              {author.jobTitle ? <span className="text-fg-muted"> — {author.jobTitle}</span> : null}
+            </>
+          ),
+        }
+      : null,
     contributors.length
       ? {
           label: t.article.contributors,

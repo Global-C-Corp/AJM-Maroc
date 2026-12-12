@@ -123,4 +123,17 @@ describe.skipIf(!hasDb)('projets : traduction, relecture et indexation', () => {
     ])
     expect(missing.criteria.every((c) => !c.ok)).toBe(true)
   })
+
+  it('lecture « locale: all » : statut d’indexation par langue (sitemap)', async () => {
+    const { docs } = await payload.find({
+      collection: 'projects',
+      locale: 'all',
+      where: { id: { equals: id } },
+      depth: 0,
+      select: { slug: true, updatedAt: true, indexStatus: true },
+      overrideAccess: true,
+    })
+    expect(docs[0]?.slug).toBe('test-integration-projet')
+    expect(docs[0]?.indexStatus).toMatchObject({ fr: 'noindex', en: 'noindex' })
+  })
 })

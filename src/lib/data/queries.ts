@@ -5,15 +5,11 @@ import type { Where } from 'payload'
 
 import { cacheTags } from '@/hooks/revalidate'
 import type { Locale } from '@/lib/i18n/config'
-import type { Media, Partner, Post, PressMedia, Project, SiteSetting } from '@/payload-types'
+import type { Media, Partner, Post, PressMedia, Project, SiteSetting, User } from '@/payload-types'
 
-import { availabilityWhere } from './availability'
+import { availabilityWhere, isOutdatedTranslation } from './availability'
 import { getPayloadClient } from './payload'
 
-/**
- * Archive paginée (D11) : la page 1 montre 1 carte mise en avant + 9 cartes (3 × 3), les pages
- * suivantes 9 cartes. Chaque page est une vraie route (`/actualites/page/<n>/`).
- */
 /**
  * Version des clés de cache : à incrémenter quand la forme des données ou une migration de
  * données (ex. renommage de slugs en SQL, sans hook ni `revalidateTag`) rend les entrées
@@ -21,6 +17,10 @@ import { getPayloadClient } from './payload'
  */
 const CACHE_VERSION = 'd06-1'
 
+/**
+ * Archive paginée (D11) : la page 1 montre 1 carte mise en avant + 9 cartes (3 × 3), les pages
+ * suivantes 9 cartes. Chaque page est une vraie route (`/actualites/page/<n>/`).
+ */
 export const NEWS_FIRST_PAGE = 10
 export const NEWS_PAGE_SIZE = 9
 
@@ -308,11 +308,12 @@ export const getIndexablePosts = unstable_cache(
       sort: '-publishedAt',
       limit,
       depth: 1,
-      select: cardSelect,
+      select: { ...cardSelect, status: true, translations: true, translationSourceUpdatedAt: true },
       populate: { projects: { name: true, slug: true } },
       overrideAccess: false,
     })
-    return (docs as Post[]).map(toCard)
+    // Traduction relue avant la dernière modification du français : servie mais `noindex` (D4).
+    return (docs as Post[]).filter((post) => !isOutdatedTranslation(post, locale)).map(toCard)
   },
   ['indexable-posts', CACHE_VERSION],
   { tags: [cacheTags.posts, cacheTags.projects] },
@@ -402,4 +403,96 @@ export const getRelatedPosts = unstable_cache(
   },
   ['related-posts', CACHE_VERSION],
   { tags: [cacheTags.posts, cacheTags.projects, cacheTags.media] },
+)
+
+export type AuthorProfile = { name: string; jobTitle: User['jobTitle'] }
+
+/**
+ * Profil public d’un auteur nommé (D6) : nom et fonction seulement. Les comptes ne sont pas
+ * lisibles publiquement ; cette lecture serveur ne sélectionne que ces deux champs (jamais
+ * l’e-mail ni les données d’authentification).
+ */
+export const getAuthorProfile = unstable_cache(
+  async (id: number): Promise<AuthorProfile | null> => {
+    const payload = await getPayloadClient()
+    const user = await payload
+      .findByID({
+        collection: 'users',
+        id,
+        depth: 0,
+        select: { name: true, jobTitle: true },
+        overrideAccess: true,
+        disableErrors: true,
+      })
+      .catch(() => null)
+    if (!user?.name?.trim()) return null
+    return { name: user.name.trim(), jobTitle: user.jobTitle?.trim() || null }
+  },
+  ['author-profile', CACHE_VERSION],
+  { tags: [cacheTags.users] },
+)
+
+export type ProjectIndexRef = {
+  slug: string
+  updatedAt: string
+  /** Statut d’indexation par langue (`locale: 'all'`). */
+  indexStatus: Partial<Record<Locale, Project['indexStatus']>> | null
+}
+
+/** Projets publiés (D18 : `active`) et leur statut d’indexation par langue (sitemap). */
+export const getProjectIndexRefs = unstable_cache(
+  async (): Promise<ProjectIndexRef[]> => {
+    const payload = await getPayloadClient()
+    const { docs } = await payload.find({
+      collection: 'projects',
+      locale: 'all',
+      where: { active: { equals: true } },
+      sort: 'order',
+      limit: 200,
+      depth: 0,
+      select: { slug: true, updatedAt: true, indexStatus: true },
+      overrideAccess: false,
+    })
+    return docs.map((doc) => {
+      const status = doc.indexStatus as unknown
+      return {
+        slug: doc.slug,
+        updatedAt: doc.updatedAt,
+        indexStatus:
+          status && typeof status === 'object'
+            ? (status as ProjectIndexRef['indexStatus'])
+            : null,
+      }
+    })
+  },
+  ['project-index-refs', CACHE_VERSION],
+  { tags: [cacheTags.projects] },
+)
+
+export type IndexableProject = Pick<Project, 'id' | 'slug' | 'name' | 'definition' | 'familyLabel'>
+
+/** Projets indexables dans une langue (llms.txt) : publiés et `indexStatus = index`. */
+export const getIndexableProjects = unstable_cache(
+  async (locale: Locale): Promise<IndexableProject[]> => {
+    const payload = await getPayloadClient()
+    const { docs } = await payload.find({
+      collection: 'projects',
+      locale,
+      where: { and: [{ active: { equals: true } }, { indexStatus: { equals: 'index' } }] },
+      sort: 'order',
+      limit: 200,
+      depth: 0,
+      select: { slug: true, name: true, definition: true, familyLabel: true },
+      overrideAccess: false,
+    })
+    return docs.map((doc) => ({
+      id: doc.id,
+      slug: doc.slug,
+      name: doc.name,
+      definition: doc.definition,
+      familyLabel: doc.familyLabel,
+    }))
+  },
+  ['indexable-projects', CACHE_VERSION],
+  { tags: [cacheTags.projects] },
 )
