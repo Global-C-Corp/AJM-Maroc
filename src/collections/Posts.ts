@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { authenticated, publishedOrAuthenticated } from '@/access'
+import { documentsTab } from '@/fields/attachments'
 import { richContentEditor } from '@/fields/richContent'
 import { slugField } from '@/fields/slug'
 import { translationFields } from '@/fields/translationStatus'
@@ -52,11 +53,11 @@ export const Posts: CollectionConfig = {
     afterChange: [
       translationAfterChange,
       postProjectIndexAfterChange,
-      revalidateCollection([cacheTags.posts, cacheTags.projects]),
+      revalidateCollection([cacheTags.posts, cacheTags.projects, cacheTags.documents]),
     ],
     afterDelete: [
       postProjectIndexAfterDelete,
-      revalidateCollectionDelete([cacheTags.posts, cacheTags.projects]),
+      revalidateCollectionDelete([cacheTags.posts, cacheTags.projects, cacheTags.documents]),
     ],
   },
   fields: [
@@ -112,6 +113,7 @@ export const Posts: CollectionConfig = {
             },
           ],
         },
+        { label: 'Documents', fields: documentsTab() },
         {
           label: 'Classement',
           fields: [

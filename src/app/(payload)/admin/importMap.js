@@ -14,7 +14,13 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { HeadingFeatureClient as HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { AttachmentsGuide as AttachmentsGuide_8c120f047fc315d1b7c28ce3da7b4b95 } from '../../../components/admin/AttachmentsGuide'
+import { AttachmentRowLabel as AttachmentRowLabel_a2c2bde51f9be92a1d5108a6183598fb } from '../../../components/admin/AttachmentRowLabel'
 import { IndexChecklist as IndexChecklist_30cdfd8002bd661fb309058f14de06ea } from '../../../components/admin/IndexChecklist'
+import { PublicFilenameHint as PublicFilenameHint_72c0a5045edb33f3ffcada3ff896948e } from '../../../components/admin/PublicFilenameHint'
+import { PdfThumbnailField as PdfThumbnailField_5dfcc2891f85a3784a862cf7631b4e91 } from '../../../components/admin/PdfThumbnailField'
+import { DocumentUsage as DocumentUsage_197ff59a523d3cdee338b8b59dcb0bfb } from '../../../components/admin/DocumentUsage'
+import { DocumentUsageCell as DocumentUsageCell_197ff59a523d3cdee338b8b59dcb0bfb } from '../../../components/admin/DocumentUsage'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 
@@ -36,7 +42,13 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#HeadingFeatureClient": HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ParagraphFeatureClient": ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/admin/AttachmentsGuide#AttachmentsGuide": AttachmentsGuide_8c120f047fc315d1b7c28ce3da7b4b95,
+  "/components/admin/AttachmentRowLabel#AttachmentRowLabel": AttachmentRowLabel_a2c2bde51f9be92a1d5108a6183598fb,
   "/components/admin/IndexChecklist#IndexChecklist": IndexChecklist_30cdfd8002bd661fb309058f14de06ea,
+  "/components/admin/PublicFilenameHint#PublicFilenameHint": PublicFilenameHint_72c0a5045edb33f3ffcada3ff896948e,
+  "/components/admin/PdfThumbnailField#PdfThumbnailField": PdfThumbnailField_5dfcc2891f85a3784a862cf7631b4e91,
+  "/components/admin/DocumentUsage#DocumentUsage": DocumentUsage_197ff59a523d3cdee338b8b59dcb0bfb,
+  "/components/admin/DocumentUsage#DocumentUsageCell": DocumentUsageCell_197ff59a523d3cdee338b8b59dcb0bfb,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e
 }

@@ -1,6 +1,7 @@
 import type { CollectionConfig, Field } from 'payload'
 
 import { activeOrAuthenticated, authenticated, authenticatedField, isAdminUser } from '@/access'
+import { documentsTab } from '@/fields/attachments'
 import { richContentEditor } from '@/fields/richContent'
 import { slugField } from '@/fields/slug'
 import { reviewFields, translationFields } from '@/fields/translationStatus'
@@ -601,9 +602,11 @@ export const Projects: CollectionConfig = {
     afterChange: [
       translationAfterChange,
       projectIndexAfterChange,
-      revalidateCollection([cacheTags.projects, cacheTags.posts]),
+      revalidateCollection([cacheTags.projects, cacheTags.posts, cacheTags.documents]),
     ],
-    afterDelete: [revalidateCollectionDelete([cacheTags.projects, cacheTags.posts])],
+    afterDelete: [
+      revalidateCollectionDelete([cacheTags.projects, cacheTags.posts, cacheTags.documents]),
+    ],
   },
   fields: [
     {
@@ -627,6 +630,7 @@ export const Projects: CollectionConfig = {
             },
           ],
         },
+        { label: 'Documents', fields: documentsTab({ linkPost: true }) },
         { label: 'Preuves', fields: evidenceTab },
         { label: 'Relations', fields: relationsTab },
         { label: 'SEO', fields: seoTab },

@@ -174,6 +174,32 @@ export interface Post {
    */
   gallery?: (number | Media)[] | null;
   /**
+   * Le plus récent en premier. Glissez pour réordonner.
+   */
+  attachments?:
+    | {
+        file: number | Media;
+        /**
+         * Titre d’origine du document. Traduit par langue.
+         */
+        title: string;
+        documentType: 'brochure' | 'programme' | 'rapport' | 'invitation' | 'presse' | 'autre';
+        /**
+         * Mois et année du document.
+         */
+        date?: string | null;
+        /**
+         * Langue du fichier lui-même, pas de la page.
+         */
+        language: 'fr' | 'en' | 'ar' | 'he';
+        /**
+         * Une ligne : ce que contient le document (160 caractères max.).
+         */
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * Obligatoire : la publication remonte vers la page de son projet (fil d’Ariane, données structurées).
    */
   project: number | Project;
@@ -304,12 +330,45 @@ export interface Media {
   /**
    * Décrit l’image pour les personnes qui ne la voient pas. Obligatoire. Laisser court et factuel.
    */
-  alt: string;
+  alt?: string | null;
   caption?: string | null;
   /**
    * Photographe, fonds d’archives, ayant droit…
    */
   credit?: string | null;
+  /**
+   * Nom dans l’adresse publique. Format : ajm-[projet]-[sujet]-[année].pdf
+   */
+  publicFilename?: string | null;
+  /**
+   * Rempli automatiquement : chaque ancienne adresse redirige vers la nouvelle.
+   */
+  previousPublicFilenames?:
+    | {
+        name: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Laisser « Indexable » sauf invitation datée ou document sans valeur durable.
+   */
+  searchVisibility?: ('index' | 'noindex' | 'canonical-to-page') | null;
+  /**
+   * Uniquement si le PDF reprend cette page mot pour mot.
+   */
+  canonicalPage?:
+    | ({
+        relationTo: 'projects';
+        value: number | Project;
+      } | null)
+    | ({
+        relationTo: 'posts';
+        value: number | Post;
+      } | null);
+  /**
+   * Générée depuis la page 1 du PDF. Remplaçable par une autre image.
+   */
+  thumbnail?: (number | null) | Media;
   translationSourceHash?: string | null;
   translationSourceUpdatedAt?: string | null;
   /**
@@ -514,6 +573,36 @@ export interface Project {
     };
     [k: string]: unknown;
   } | null;
+  /**
+   * Le plus récent en premier. Glissez pour réordonner.
+   */
+  attachments?:
+    | {
+        file: number | Media;
+        /**
+         * Titre d’origine du document. Traduit par langue.
+         */
+        title: string;
+        documentType: 'brochure' | 'programme' | 'rapport' | 'invitation' | 'presse' | 'autre';
+        /**
+         * Mois et année du document.
+         */
+        date?: string | null;
+        /**
+         * Langue du fichier lui-même, pas de la page.
+         */
+        language: 'fr' | 'en' | 'ar' | 'he';
+        /**
+         * Facultatif. Affiche « Lié à » sous le document et le relie à l’article.
+         */
+        relatedPost?: (number | null) | Post;
+        /**
+         * Une ligne : ce que contient le document (160 caractères max.).
+         */
+        description?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Chaque étape renvoie à son article ou à une source.
    */
@@ -941,6 +1030,17 @@ export interface PostsSelect<T extends boolean = true> {
   featuredMedia?: T;
   richContent?: T;
   gallery?: T;
+  attachments?:
+    | T
+    | {
+        file?: T;
+        title?: T;
+        documentType?: T;
+        date?: T;
+        language?: T;
+        description?: T;
+        id?: T;
+      };
   project?: T;
   actionType?: T;
   location?: T;
@@ -1078,6 +1178,18 @@ export interface ProjectsSelect<T extends boolean = true> {
         id?: T;
       };
   body?: T;
+  attachments?:
+    | T
+    | {
+        file?: T;
+        title?: T;
+        documentType?: T;
+        date?: T;
+        language?: T;
+        relatedPost?: T;
+        description?: T;
+        id?: T;
+      };
   milestones?:
     | T
     | {
@@ -1224,6 +1336,16 @@ export interface MediaSelect<T extends boolean = true> {
   alt?: T;
   caption?: T;
   credit?: T;
+  publicFilename?: T;
+  previousPublicFilenames?:
+    | T
+    | {
+        name?: T;
+        id?: T;
+      };
+  searchVisibility?: T;
+  canonicalPage?: T;
+  thumbnail?: T;
   translationSourceHash?: T;
   translationSourceUpdatedAt?: T;
   requestTranslation?: T;

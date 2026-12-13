@@ -1,9 +1,18 @@
-import { APIError, type CollectionConfig } from 'payload'
+import { APIError, type CollectionConfig, type Field } from 'payload'
 
 import { anyone, authenticated } from '@/access'
 import { translationFields } from '@/fields/translationStatus'
+import {
+  mediaBeforeDelete,
+  pdfBeforeValidate,
+  pdfFilenameHistory,
+  pdfThumbnailCleanup,
+  pdfThumbnailReplaced,
+} from '@/hooks/mediaDocuments'
 import { cacheTags, revalidateCollection, revalidateCollectionDelete } from '@/hooks/revalidate'
 import { translationAfterChange, translationBeforeChange } from '@/hooks/translation'
+import { isValidPublicFilename } from '@/lib/documents/filename'
+import { isPdfMime, PDF_MIME_TYPE, searchVisibilityOptions } from '@/lib/documents/options'
 
 /**
  * Types acceptés.
@@ -19,7 +28,14 @@ export const ALLOWED_MIME_TYPES = [
   'image/svg+xml',
   'video/mp4',
   'video/webm',
+  PDF_MIME_TYPE,
 ]
+
+/** Types image acceptés comme vignette d’un PDF. */
+const IMAGE_MIME_TYPES = ALLOWED_MIME_TYPES.filter((type) => type.startsWith('image/'))
+
+const isPdfData = (data: Partial<{ mimeType?: string | null }> | undefined) =>
+  isPdfMime(data?.mimeType)
 
 const unsafeSvgPatterns = [
   /<script(?:\s|>)/i,
@@ -56,7 +72,108 @@ const mediaTags = [
   cacheTags.partners,
   cacheTags.pressMedia,
   cacheTags.siteSettings,
+  cacheTags.documents,
 ] as const
+
+/** Champs propres aux PDF (visibles seulement pour un PDF). */
+const pdfFields: Field[] = [
+  {
+    name: 'publicFilename',
+    type: 'text',
+    label: 'Nom public',
+    unique: true,
+    index: true,
+    maxLength: 80,
+    validate: (value: unknown, { data }: { data: Partial<{ mimeType?: string | null }> }) => {
+      if (!isPdfData(data)) return true
+      if (!value) return 'Obligatoire pour un PDF.'
+      return isValidPublicFilename(value)
+        ? true
+        : 'Format attendu : ajm-[projet]-[sujet]-[année].pdf (minuscules, chiffres et tirets, 80 caractères max.).'
+    },
+    admin: {
+      condition: isPdfData,
+      description: 'Nom dans l’adresse publique. Format : ajm-[projet]-[sujet]-[année].pdf',
+      components: {
+        afterInput: ['/components/admin/PublicFilenameHint#PublicFilenameHint'],
+      },
+    },
+  },
+  {
+    name: 'previousPublicFilenames',
+    type: 'array',
+    label: 'Anciens noms publics',
+    labels: { singular: 'Ancien nom', plural: 'Anciens noms' },
+    admin: {
+      condition: (data) =>
+        isPdfData(data) && Array.isArray(data?.previousPublicFilenames)
+          ? data.previousPublicFilenames.length > 0
+          : false,
+      readOnly: true,
+      description: 'Rempli automatiquement : chaque ancienne adresse redirige vers la nouvelle.',
+    },
+    fields: [{ name: 'name', type: 'text', label: 'Nom', required: true }],
+  },
+  {
+    name: 'searchVisibility',
+    type: 'select',
+    label: 'Moteurs de recherche',
+    defaultValue: 'index',
+    options: searchVisibilityOptions.map((o) => ({ ...o })),
+    admin: {
+      condition: isPdfData,
+      description: 'Laisser « Indexable » sauf invitation datée ou document sans valeur durable.',
+    },
+  },
+  {
+    name: 'canonicalPage',
+    type: 'relationship',
+    label: 'Page canonique',
+    relationTo: ['projects', 'posts'],
+    validate: (
+      value: unknown,
+      { data }: { data: Partial<{ mimeType?: string | null; searchVisibility?: string | null }> },
+    ) =>
+      isPdfData(data) && data?.searchVisibility === 'canonical-to-page' && !value
+        ? 'Choisissez la page que ce PDF reprend mot pour mot.'
+        : true,
+    admin: {
+      condition: (data) => isPdfData(data) && data?.searchVisibility === 'canonical-to-page',
+      description: 'Uniquement si le PDF reprend cette page mot pour mot.',
+    },
+  },
+  {
+    name: 'thumbnail',
+    type: 'upload',
+    label: 'Vignette (page 1)',
+    relationTo: 'media',
+    filterOptions: { mimeType: { in: IMAGE_MIME_TYPES } },
+    admin: {
+      condition: isPdfData,
+      description: 'Générée depuis la page 1 du PDF. Remplaçable par une autre image.',
+    },
+  },
+  {
+    name: 'thumbnailGenerator',
+    type: 'ui',
+    admin: {
+      condition: isPdfData,
+      components: { Field: '/components/admin/PdfThumbnailField#PdfThumbnailField' },
+    },
+  },
+  {
+    name: 'usage',
+    type: 'ui',
+    label: 'Utilisé dans',
+    admin: {
+      condition: isPdfData,
+      components: {
+        Field: '/components/admin/DocumentUsage#DocumentUsage',
+        Cell: '/components/admin/DocumentUsage#DocumentUsageCell',
+      },
+    },
+  },
+]
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -64,7 +181,7 @@ export const Media: CollectionConfig = {
   admin: {
     group: 'Médias',
     useAsTitle: 'alt',
-    defaultColumns: ['filename', 'alt', 'credit', 'updatedAt'],
+    defaultColumns: ['filename', 'alt', 'publicFilename', 'mimeType', 'filesize', 'usage'],
   },
   access: {
     read: anyone,
@@ -100,19 +217,26 @@ export const Media: CollectionConfig = {
         }
         return data
       },
+      pdfBeforeValidate,
     ],
-    beforeChange: [translationBeforeChange],
-    afterChange: [translationAfterChange, revalidateCollection(mediaTags)],
-    afterDelete: [revalidateCollectionDelete(mediaTags)],
+    beforeChange: [pdfFilenameHistory, translationBeforeChange],
+    afterChange: [translationAfterChange, pdfThumbnailReplaced, revalidateCollection(mediaTags)],
+    beforeDelete: [mediaBeforeDelete],
+    afterDelete: [pdfThumbnailCleanup, revalidateCollectionDelete(mediaTags)],
   },
   fields: [
     {
       name: 'alt',
       type: 'text',
       label: 'Texte alternatif',
-      required: true,
       localized: true,
+      // Obligatoire pour les images et vidéos ; sans objet pour un PDF (champ masqué).
+      validate: (value: unknown, { data }: { data: Partial<{ mimeType?: string | null }> }) => {
+        if (!data?.mimeType || isPdfData(data)) return true
+        return typeof value === 'string' && value.trim() ? true : 'Ce champ est obligatoire.'
+      },
       admin: {
+        condition: (data) => !isPdfData(data),
         description:
           'Décrit l’image pour les personnes qui ne la voient pas. Obligatoire. Laisser court et factuel.',
       },
@@ -124,6 +248,7 @@ export const Media: CollectionConfig = {
       label: 'Crédit / source',
       admin: { description: 'Photographe, fonds d’archives, ayant droit…' },
     },
+    ...pdfFields,
     ...translationFields(),
   ],
 }
