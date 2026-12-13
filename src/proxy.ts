@@ -11,6 +11,7 @@ import {
   newsSegment,
   toInternalPath,
 } from '@/lib/i18n/routes'
+import { goneHtml, matchLegacy } from '@/lib/seo/legacy-redirects'
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const PAGE = /^[1-9]\d{0,3}$/
@@ -44,11 +45,25 @@ const notFound = (request: NextRequest, locale: Locale = defaultLocale) =>
  *   langue non publique      → 404 (D5)
  *   archive ?page=N          → 301 vers /…/page/N/ ; /…/page/1/ → 301 vers l’archive (D11)
  *   archive ?projet=<slug>   → réécriture vers la route interne `filtre/<slug>` (D12, noindex)
+ *   anciennes URL WordPress  → 301 vers l’URL finale, ou 410 (D-06 §7) — avant tout le reste,
+ *                              pour qu’aucune redirection ne s’enchaîne (barre finale comprise)
  * L’admin Payload, l’API et les fichiers statiques sont exclus (matcher).
  */
 export function proxy(request: NextRequest) {
   // `request.url` brut : `nextUrl` peut retirer la barre finale de `pathname`.
   const { pathname, search, searchParams } = new URL(request.url)
+
+  const legacy = matchLegacy(pathname, searchParams)
+  if (legacy?.status === 301) {
+    return redirect(request, legacy.location, 301, legacy.keepSearch ? search : '')
+  }
+  if (legacy?.status === 410) {
+    return new NextResponse(goneHtml(legacy.lang), {
+      status: 410,
+      headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex' },
+    })
+  }
+
   const segments = pathname.split('/').filter(Boolean)
   const first = segments[0] ?? ''
 
