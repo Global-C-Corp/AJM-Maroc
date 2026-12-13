@@ -117,6 +117,13 @@ Vitest 4 · Playwright 1.63 · icônes `@iconify-json/streamline-flex-color`.
   prototype utilisait `#0a44eb`.
 - Sections optionnelles vides (presse, partenaires, réseaux sociaux) : non rendues, ni leurs ancres
   de navigation ; pas de double espacement entre deux sections de même fond.
+- **Contraste** : `--color-on-brand-muted` passe de `#d7e8ff` (valeur de 03_DESIGN_SYSTEM) à
+  `#edf5ff` (`blue-ribbon-50`, même palette). La valeur du spec donne 4,17:1 sur le bleu de marque
+  `#145dff`, sous le seuil WCAG AA de 4,5:1 exigé par 13_ACCEPTANCE_CRITERIA (« contrastes
+  vérifiés ») ; `#edf5ff` donne 4,7:1. Relevé par axe (D-06, Phase 6), sur toutes les pages.
+- Noms accessibles (WCAG 2.5.3, axe `label-content-name-mismatch`) : le lien du logo de l’en-tête
+  est nommé par son texte visible précédé de « Accueil » ; le bouton de langue commence par le
+  code visible (« FR — Choisir la langue… »).
 
 ## 4. Écarts et points d’attention
 

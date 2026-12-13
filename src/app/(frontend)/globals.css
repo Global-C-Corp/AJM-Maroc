@@ -56,7 +56,8 @@
   --color-brand-hover: #0a44eb;
   --color-brand-strong: #0f38be;
   --color-on-brand: #ffffff;
-  --color-on-brand-muted: #d7e8ff;
+  /* #d7e8ff (spec) : 4,17:1 sur la marque, sous WCAG AA ; blue-ribbon-50 : 4,7:1. */
+  --color-on-brand-muted: #edf5ff;
   --color-accent: #ffd528;
   --color-accent-hover: #ffdf5c;
   --color-accent-active: #f5c800;

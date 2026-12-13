@@ -40,7 +40,7 @@ export function LanguageSelector({ locale, alternates, shownLocales, labels }: P
     <Popover.Root>
       <Popover.Trigger
         className={onBrandTrigger}
-        aria-label={`${labels.choose} — ${labels.label} : ${localeMeta[locale].nativeName}`}
+        aria-label={`${locale.toUpperCase()} — ${labels.choose} (${labels.label} : ${localeMeta[locale].nativeName})`}
       >
         <span aria-hidden="true" className="uppercase">
           {locale}

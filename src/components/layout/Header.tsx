@@ -43,7 +43,9 @@ export function Header({ locale, alternates, shownLocales, settings, current, se
   return (
     <header className="on-brand bg-brand text-on-brand">
       <div className="relative z-10 page-container flex items-center justify-between gap-4 pt-[18px]">
-        <Link href={homePath(locale)} className="rounded-md" aria-label={t.common.homeLabel}>
+        {/* Nom accessible = texte visible du logo, précédé de « Accueil » (WCAG 2.5.3). */}
+        <Link href={homePath(locale)} className="rounded-md">
+          <span className="visually-hidden">{t.nav.home} — </span>
           <Logo logo={settings.organizationLogo} organizationName={settings.organizationName} />
         </Link>
 
