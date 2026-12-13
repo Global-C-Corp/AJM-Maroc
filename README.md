@@ -50,8 +50,3 @@ et `CONTACT_DELIVERY=log` journalise les demandes de contact sans envoi.
 | `pnpm build:deploy`                          | migrations + build (commande de build Vercel)                                   |
 | `pnpm migrate:create`                        | nouvelle migration après modification du schéma Payload                         |
 | `pnpm generate:types` / `generate:importmap` | types Payload / import map de l’admin                                           |
-
-## Crédits
-
-Icônes : [Streamline Flex](https://www.streamlinehq.com/icons/flex) (CC BY 4.0), crédit affiché
-dans le pied de page.
