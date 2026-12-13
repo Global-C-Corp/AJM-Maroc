@@ -150,3 +150,18 @@ describe('projectFamilyLabel', () => {
     expect(projectFamilyLabel({ familyLabel: null }, 'fr')).toBeNull()
   })
 })
+
+describe('dates d’étape selon la précision', () => {
+  it('jour (plage), mois, année ; jamais de jour inventé', async () => {
+    const { formatMilestoneDate, partialIsoDate } = await import('@/lib/format')
+    const d = (iso: string) => `${iso}T12:00:00.000Z`
+    expect(formatMilestoneDate(d('2023-06-01'), null, 'month', 'fr')).toBe('juin 2023')
+    expect(formatMilestoneDate(d('2021-01-01'), d('2022-01-01'), 'year', 'fr')).toBe('2021–2022')
+    expect(formatMilestoneDate(d('2023-05-08'), null, 'day', 'fr')).toBe('8 mai 2023')
+    expect(formatMilestoneDate(d('2023-05-08'), null, null, 'fr')).toBe('8 mai 2023')
+    expect(partialIsoDate(d('2023-06-01'), 'month')).toBe('2023-06')
+    expect(partialIsoDate(d('2021-01-01'), 'year')).toBe('2021')
+    expect(partialIsoDate(d('2023-05-08'), 'day')).toBe('2023-05-08')
+    expect(partialIsoDate(null, 'day')).toBeUndefined()
+  })
+})

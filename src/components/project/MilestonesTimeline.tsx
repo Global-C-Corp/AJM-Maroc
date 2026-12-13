@@ -1,5 +1,5 @@
 import { AJMIcon } from '@/components/ui/Icon'
-import { formatDateRange, isoDate } from '@/lib/format'
+import { formatDateRange, formatMilestoneDate, isoDate, partialIsoDate } from '@/lib/format'
 import { getDictionary, type Locale } from '@/lib/i18n'
 import {
   hasUpcomingMilestone,
@@ -58,7 +58,7 @@ export function MilestonesTimeline({
           style={{ ['--cols' as string]: String(Math.min(columns, 4)) }}
         >
           {milestones.map((m, index) => {
-            const when = formatDateRange(m.date, m.endDate, locale)
+            const when = formatMilestoneDate(m.date, m.endDate, m.datePrecision, locale)
             const post = linkedPostPath(m.post, locale)
             const source = post ? null : safeHref(m.sourceUrl)
             const external = isExternalUrl(source)
@@ -70,7 +70,7 @@ export function MilestonesTimeline({
                 <article className="grid content-start gap-2 rounded-lg border border-border bg-surface p-5">
                   {when ? (
                     <time
-                      dateTime={isoDate(m.date)}
+                      dateTime={partialIsoDate(m.date, m.datePrecision)}
                       className="font-semibold text-brand-strong tabular-nums"
                     >
                       {when}

@@ -13,7 +13,14 @@ des 5 critères est remplie (barre latérale « Indexation » de la fiche projet
    modification du texte français).
 
 Tant qu’un critère manque, la page est affichée mais `noindex`. Aucun texte n’est rédigé à la place
-d’AJM : tous les champs ci-dessous restent vides jusqu’à réception d’informations vérifiées.
+d’AJM : un champ reste vide tant qu’AJM n’a pas fourni d’information vérifiée.
+
+Les 10 autres projets sont saisis depuis le classeur AJM `docs/content/AJM_pages_projets_par_feuille.xlsx` (une
+feuille par projet ; contenu : `src/content/projectPages.ts`, appliqué par `pnpm seed:projects`).
+Règles de reprise : texte mot pour mot ; **non repris** car adressés à l’équipe et non aux
+lecteurs : lignes « TODO AJM », consignes (« La page doit… », « … avant indexation »), mentions « à
+confirmer » ; étapes sans date ; chiffres et sources dont la preuve est un document interne sans
+lien public (brochure, PDF, « source interne »). Le détail figure ci-dessous, projet par projet.
 
 ## Ordre de publication souhaité
 
@@ -68,77 +75,149 @@ Agadir ; « 3 jours, ouverts au public »), corps (5 sections), 3 étapes, 4 chi
 Articles rattachés : `jewish-days-of-tangier`, `la-3e-edition-des-jewish-days-of-tangier-2023`,
 `journees-juives-dagadir` ⚠.
 
-### 2. Le Maroc aujourd’hui et demain (MADEM) — `madem` (programme)
+### 2. Le Maroc aujourd’hui et demain (MADEM) — `madem` (programme, brouillon avancé)
 
-Questions communes, plus : nombre de voyages d’étude et de participants par édition (avec source),
-pays de résidence des participants, institutions visitées.
+Saisi : définition (59 mots), meta title et description, villes (2018 et 2019), public, format,
+corps (5 sections), 2 étapes (juin 2018, juin 2019), 1 partenaire, projets voisins.
 
-Articles rattachés : `juin-2016-le-maroc-aujourdhui-et-demain`,
-`juin-2018-le-maroc-aujourdhui-et-demain`.
+Non repris :
 
-### 3. Le Maroc en Mouvement — `maroc-en-mouvement` (programme)
+- paragraphe « Historique documenté » (aucun champ ; contenu repris dans le corps et les étapes) ;
+- étape « Avant 2018 » (pas de date) ; phrase « Ces résultats restent attribués… » (consigne) ;
+- chiffres clés (≈ 20 participants 2019 ; 25–40 ans et ≈ 20 participants prévus en 2022) et
+  sources (brochure 2018, récit 2019 en PDF, présentation 2022) : documents internes sans lien
+  public. À publier (Médias ou article AJM) pour pouvoir les citer ;
+- partenaires « AJM (anciennement A.A.M.J.M.) » (organisatrice, pas partenaire) et « organismes
+  visités » (pas une entité nommée).
 
-Questions communes, plus : liste des réunions (ville, date, partenaire local), intervenants.
+À valider (classeur AJM) :
 
-Articles rattachés : `2017-le-maroc-en-mouvement-montreal`, `2018-le-maroc-en-mouvement-seville`,
-`2019-le-maroc-en-mouvement-londres`, `2019-le-maroc-en-mouvement-almeria`.
+- [ ] Date officielle de lancement de MADEM.
+- [ ] L’édition annoncée pour juin 2022 a-t-elle eu lieu ?
+- [ ] Dates et sources des deux expériences antérieures à 2018. Indice : l’ancien site contient
+      l’article `juin-2016-le-maroc-aujourdhui-et-demain` (une édition de juin 2016 ?).
+- [ ] Étape 2018 reliée à l’article `juin-2018-le-maroc-aujourdhui-et-demain` (lien déduit du
+      titre ; la feuille cite la brochure).
+- [ ] Couverture presse et partenaires officiels par édition.
+- [ ] Responsable éditorial AJM.
 
-### 4. Coopération pour projets éducatifs — `projets-educatifs` (programme)
+### 3. Le Maroc en Mouvement — `maroc-en-mouvement` (programme, brouillon avancé)
 
-Questions communes, plus : référence de la convention avec le ministère de l’Éducation nationale
-(date, objet), établissements concernés, séminaires de formation (dates, lieux, nombre de
-participants, attestation).
+Saisi : définition (52 mots), meta, depuis octobre 2012, 9 villes, public, format, thèmes
+(« Au programme »), corps (5 sections, intervenants 2023 en liste), 3 étapes (mai 2023),
+5 partenaires, projets voisins.
 
-Articles rattachés : `2021-partenariat-avec-le-ministere-de-leducation-nationale-au-maroc`,
-`lycee-andre-malraux-visite-le-patrimoine-judeomarocain`,
-`un-seminaire-diplomant-de-formation-le-judaisme-marocain-histoire-et-culture-au-profit-des-guides-touristiques-de-marrakech`
-⚠ (article 2901), `seminaire-de-formation` ⚠ (article 2737).
+Non repris : étape « Depuis octobre 2012 » (pas de date d’édition) ; chiffres clés et sources
+(brochures 2023 sans lien public) ; note de contrôle « seven events » (décompte à valider).
 
-Presse liée : Le360, TelQuel (séminaire des guides de Marrakech, août 2023).
+À valider (classeur AJM) :
 
-### 5. Coopération académique internationale — `cooperation-academique` (programme)
+- [ ] Nombre exact d’éditions depuis 2012 (les brochures écrivent « seven events » mais
+      énumèrent Lyon et Londres deux fois).
+- [ ] Dates exactes des éditions antérieures. Indice : articles de l’ancien site
+      `2017-le-maroc-en-mouvement-montreal`, `2018-le-maroc-en-mouvement-seville`,
+      `2019-le-maroc-en-mouvement-londres`, `2019-le-maroc-en-mouvement-almeria`.
+- [ ] URL des articles AJM correspondants ; rôle exact de chaque partenaire par édition.
+- [ ] Responsable éditorial AJM.
 
-Questions communes, plus : universités et instituts partenaires, conventions (dates, objet),
-programmes d’accueil d’étudiants.
+### 4. Coopération pour projets éducatifs — `projets-educatifs` (programme, brouillon)
 
-Articles rattachés : `2021-2022-cooperation-universitaire-internationale`,
-`des-etudiants-americains-simmergent-dans-la-culture-juive-marocaine` ⚠ (article 4646).
+Saisi : définition (51 mots), meta, public, corps (4 sections), 3 étapes (2021 ; juin 2023 ;
+août 2023, avec source TelQuel), chiffre « 15 guides formés » (presse Le360 / TelQuel),
+2 sources presse, 1 partenaire, projets voisins.
 
-### 6. Réhabilitation — `rehabilitation` (programme)
+Non repris : lieux « Marrakech, Tanger, Asilah — rattachements à confirmer » ; étape « 2023, Tanger
+et Asilah » (rattachement à confirmer) ; partenaire « École de tourisme de l’Université de Haïfa »
+(rôle à confirmer) ; résumés d’étape qui n’étaient que des consignes ; phrases de consigne du corps.
 
-Questions communes, plus : lieux réhabilités (nom, ville, dates des travaux), maîtres d’ouvrage et
-financeurs.
+À valider (classeur AJM) :
 
-Article rattaché : `renovation-de-la-synagogue-de-gourrama`.
+- [ ] Date officielle de lancement ; convention et rôle exact du ministère de l’Éducation nationale.
+- [ ] Rattachement des actions de juin et août 2023 (articles 2901 et 2737 ⚠).
+- [ ] Détails du séminaire Tanger–Asilah ; responsable éditorial AJM.
 
-### 7. Production de spectacles — `spectacles` (série d’événements)
+### 5. Coopération académique internationale — `cooperation-academique` (programme, brouillon)
 
-Questions communes, plus : spectacles produits (titre, date, lieu, artistes), prochaines dates.
+Saisi : définition (55 mots), meta, public, format, corps (2 sections), étape « 2021–2022 »
+(article `2021-2022-cooperation-universitaire-internationale`), projets voisins.
 
-Article rattaché : `el-boustane-sepharadi`.
+Non repris : section « Quels résultats doivent être présentés ? » (consignes) ; action d’octobre
+2024 avec des étudiants américains (rattachement à confirmer, article 4646 ⚠) ; partenaires
+(« TODO AJM »).
 
-### 8. Célébration des fêtes juives — `fetes-juives` (série d’événements)
+À valider (classeur AJM) : date de lancement ; noms des institutions partenaires ; conventions et
+objets ; actions et résultats datés ; rattachement de l’action d’octobre 2024 ; responsable.
 
-Questions communes, plus : fêtes célébrées par année (date, lieu), public accueilli.
+### 6. Réhabilitation — `rehabilitation` (programme, brouillon)
 
-Article rattaché : `noche-de-mimona`.
+Saisi : définition (29 mots : la phrase « Chaque action doit documenter… » est une consigne),
+meta, corps (2 sections), projets voisins. Article rattaché : `renovation-de-la-synagogue-de-gourrama`.
 
-### 9. Cours d’hébreu — `cours-hebreu` (cours)
+Non repris : section « Comment documenter une réhabilitation ? » (consignes) ; étape Gourrama
+(pas de date).
 
-Questions communes, plus : niveau, horaires, lieu ou plateforme, modalité (présentiel, en ligne,
-mixte), lien d’inscription, rôle de l’École de Tourisme de l’Université de Haïfa.
+À valider (classeur AJM) : date de lancement du programme ; date et lieu exacts de l’action de
+Gourrama ; rôle précis d’AJM ; source historique institutionnelle ou académique ; partenaires et
+financeurs ; responsable. Définition à compléter (40 mots minimum).
 
-Aucun article rattaché : au moins un article publié est nécessaire (critère « Entité »).
+### 7. Production de spectacles — `spectacles` (série d’événements, brouillon)
 
-### 10. Édition — `edition` (publications)
+Saisi : définition (52 mots), meta, public, formats, corps (2 sections), projets voisins.
 
-Questions communes, plus : ouvrages et médias publiés (titre, ISBN, date de parution, lien).
+Non repris : section « Comment une production est-elle reliée à la mission d’AJM ? » (consigne) ;
+étape « El Boustane Sepharadi » (pas de date ni de lieu).
 
-Aucun article rattaché.
+À valider (classeur AJM) : date de lancement ; chronologie des productions ; artistes et
+intervenants ; partenaires et lieux ; photos et crédits ; responsable.
 
-### 11. Relations internationales — `relations-internationales` (programme)
+### 8. Célébration des fêtes juives — `fetes-juives` (série d’événements, brouillon)
 
-Questions communes, plus : associations, bibliothèques, musées et organisations partenaires
-(nom, pays, nature de la relation).
+Saisi : définition (56 mots), meta, public, fêtes (« Au programme »), corps (2 sections), étape
+« Noche de Mimona » (avril 2023, article `noche-de-mimona`), projets voisins.
 
-Aucun article rattaché.
+Non repris : section « Quelle édition est déjà signalée ? » (recommandation éditoriale et TODO) ;
+lieu « Rabat — à confirmer » ; résumé de l’étape (« signalée dans les contenus AJM »).
+
+À valider (classeur AJM) : date de lancement ; titre, date et ville exacts de l’édition 2023 ;
+chronologie des autres fêtes ; partenaires ; responsable.
+
+### 9. Cours d’hébreu — `cours-hebreu` (cours, brouillon)
+
+Saisi : définition (32 mots : la phrase « La page doit préciser… » est une consigne), meta (sans
+la mention finale « Modalités à confirmer. »), modalité « en ligne », corps (1 section),
+partenaire École de Tourisme de l’Université de Haïfa, projets voisins.
+
+Non repris : sections « À qui s’adresse le cours ? », « Où et quand… », « Comment s’inscrire ? »
+(TODO et consignes). Requête SEO : ne pas cibler « Rabat » tant qu’une offre locale n’est pas
+confirmée (note du classeur).
+
+À valider (classeur AJM) : date de lancement ; public et niveaux ; horaires et fuseau ;
+enseignants ; modalités et coût d’inscription ; prochaine session ; responsable. Aucun article
+rattaché : au moins un article publié est nécessaire (critère « Entité »).
+
+### 10. Édition — `edition` (publications, brouillon)
+
+Saisi : définition (21 mots : la phrase « La page doit inventorier… » est une consigne), meta,
+formats, corps (1 section), projets voisins.
+
+À valider (classeur AJM) : inventaire complet des titres ; dates, auteurs, éditeurs ; ISBN ;
+langues ; couvertures et crédits ; modalités d’accès ; responsable. Aucun article rattaché.
+
+### 11. Relations internationales — `relations-internationales` (programme, brouillon)
+
+Saisi : définition (47 mots), meta, corps (1 section, 2 paragraphes), projets voisins.
+
+À valider (classeur AJM) : date de lancement ; partenaires par pays ; actions datées et
+résultats ; conventions ; articles et photos ; requête SEO principale ; responsable. Aucun article
+rattaché.
+
+### Points communs aux 10 projets
+
+- [ ] Plusieurs paragraphes publiés citent « le guide interne » ou « le descriptif
+      institutionnel » (texte AJM repris tel quel) : à reformuler pour les lecteurs si AJM le
+      souhaite.
+- [ ] Appel à l’action propre à chaque projet (fourni dans le classeur) : le site affiche pour
+      l’instant le bloc commun « Suivre ou soutenir ce projet » ; un champ dédié est à prévoir si
+      AJM veut ces textes.
+- [ ] Partenaires créés inactifs, sans logo ni site : à compléter pour la section « Partenaires »
+      de l’accueil.

@@ -15,6 +15,7 @@ import { cacheTags, revalidateCollection, revalidateCollectionDelete } from '@/h
 import { translationAfterChange, translationBeforeChange } from '@/hooks/translation'
 import {
   courseModeOptions,
+  datePrecisionOptions,
   DEFINITION_WORDS,
   indexOverrideOptions,
   indexStatusOptions,
@@ -280,9 +281,20 @@ const evidenceTab: Field[] = [
       {
         type: 'row',
         fields: [
-          { name: 'date', type: 'date', label: 'Date', required: true, admin: { width: '25%' } },
-          { name: 'endDate', type: 'date', label: 'Fin', admin: { width: '25%' } },
-          { name: 'place', type: 'text', label: 'Lieu', admin: { width: '50%' } },
+          { name: 'date', type: 'date', label: 'Date', required: true, admin: { width: '22%' } },
+          {
+            name: 'datePrecision',
+            type: 'select',
+            label: 'Précision',
+            defaultValue: 'day',
+            options: datePrecisionOptions.map((o) => ({ ...o })),
+            admin: {
+              width: '18%',
+              description: 'Mois ou année seulement : saisir le 1er du mois (ou le 1er janvier).',
+            },
+          },
+          { name: 'endDate', type: 'date', label: 'Fin', admin: { width: '22%' } },
+          { name: 'place', type: 'text', label: 'Lieu', admin: { width: '38%' } },
         ],
       },
       { name: 'title', type: 'text', label: 'Titre', required: true, localized: true },

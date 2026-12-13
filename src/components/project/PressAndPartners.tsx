@@ -84,7 +84,6 @@ function PartnerList({
         const id = relationId(row.partner)
         const partner = id === null ? undefined : byId.get(id)
         if (!partner) return null
-        const detail = [row.role, row.period].filter(Boolean).join(', ')
         return (
           <li
             key={row.id ?? index}
@@ -103,8 +102,12 @@ function PartnerList({
             ) : (
               <b className="font-semibold">{partner.name}</b>
             )}
-            {detail ? (
-              <span className="text-end text-label font-normal text-fg-muted">{detail}</span>
+            {/* Rôle et période sur deux lignes : un rôle peut lui-même contenir des dates. */}
+            {row.role || row.period ? (
+              <span className="grid content-start gap-0.5 text-end text-label font-normal text-fg-muted">
+                {row.role ? <span>{row.role}</span> : null}
+                {row.period ? <span className="tabular-nums">{row.period}</span> : null}
+              </span>
             ) : null}
           </li>
         )

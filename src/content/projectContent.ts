@@ -6,40 +6,7 @@
  * ⚠ Aucun ajout : tout champ absent de §8 reste vide (→ `noindex` automatique).
  */
 
-// --- Lexical (corps riche) ----------------------------------------------------
-
-const text = (value: string) => ({
-  type: 'text',
-  text: value,
-  format: 0,
-  style: '',
-  mode: 'normal',
-  detail: 0,
-  version: 1,
-})
-const base = { format: '', indent: 0, version: 1, direction: 'ltr' as const }
-const h2 = (value: string) => ({ ...base, type: 'heading', tag: 'h2', children: [text(value)] })
-const p = (value: string) => ({
-  ...base,
-  type: 'paragraph',
-  textFormat: 0,
-  textStyle: '',
-  children: [text(value)],
-})
-const ul = (items: string[]) => ({
-  ...base,
-  type: 'list',
-  listType: 'bullet',
-  start: 1,
-  tag: 'ul',
-  children: items.map((item, i) => ({
-    ...base,
-    type: 'listitem',
-    value: i + 1,
-    children: [text(item)],
-  })),
-})
-const root = (children: unknown[]) => ({ root: { ...base, type: 'root', children } })
+import { day, h2, p, root, ul } from './lexicalSeed'
 
 // --- Rattachements d’articles (§8.1) -----------------------------------------
 
@@ -97,9 +64,6 @@ export const publicationOrder = [
 ] as const
 
 // --- Jewish Days (§8.2) -------------------------------------------------------
-
-/** Dates à midi UTC : le jour reste le même quel que soit le fuseau d’affichage. */
-const day = (iso: string) => `${iso}T12:00:00.000Z`
 
 export const jewishDaysPartners = [
   { name: 'Fondation Lorin', role: 'Co-organisatrice à Tanger', period: '2022, 2023' },

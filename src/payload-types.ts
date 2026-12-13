@@ -520,6 +520,10 @@ export interface Project {
   milestones?:
     | {
         date: string;
+        /**
+         * Mois ou année seulement : saisir le 1er du mois (ou le 1er janvier).
+         */
+        datePrecision?: ('day' | 'month' | 'year') | null;
         endDate?: string | null;
         place?: string | null;
         title: string;
@@ -1078,6 +1082,7 @@ export interface ProjectsSelect<T extends boolean = true> {
     | T
     | {
         date?: T;
+        datePrecision?: T;
         endDate?: T;
         place?: T;
         title?: T;

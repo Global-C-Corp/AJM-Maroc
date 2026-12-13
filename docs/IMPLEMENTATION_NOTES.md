@@ -75,6 +75,13 @@ Vitest 4 · Playwright 1.63 · icônes `@iconify-json/streamline-flex-color`.
 - Job de traduction : les lignes de tableau (jalons…) sont réécrites à partir du document relu
   juste avant l’écriture et appariées par `id` de ligne ; une modification faite pendant la
   traduction (date d’un jalon) n’est plus écrasée (test d’intégration `translation-race`).
+- Étapes de projet : champ `datePrecision` (jour, mois, année ; migration
+  `20261213_022539_milestone_date_precision`). Une source qui ne donne que « juin 2023 » est
+  saisie au 1er du mois et affichée « juin 2023 » (`datetime` et JSON-LD : `2023-06`), jamais avec
+  un jour inventé.
+- Contenu des 10 autres projets : classeur AJM, repris mot pour mot dans
+  `src/content/projectPages.ts` (consignes éditoriales et « TODO » exclus, détail dans
+  `docs/content/projets-a-rediger.md`) ; pages `noindex` jusqu’à validation AJM.
 - Redirections du proxy : toujours vers la même origine (`//evil.com` → chemin local).
 - JSON-LD `NGO` : téléphone et e-mail lus dans les Réglages du site, faits de la mission en repli ;
   adresse issue de la mission (texte libre dans les Réglages, non structurable).

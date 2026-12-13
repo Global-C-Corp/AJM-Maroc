@@ -29,6 +29,18 @@ export const courseModeOptions = [
   { label: 'Mixte', value: 'mixed' },
 ] as const
 
+/**
+ * Précision d’une date d’étape : la source donne parfois seulement le mois ou l’année
+ * (« juin 2023 ») ; la date est alors saisie au 1er du mois (ou au 1er janvier) et affichée
+ * sans le jour, jamais avec un jour inventé.
+ */
+export const datePrecisionOptions = [
+  { label: 'Jour', value: 'day' },
+  { label: 'Mois', value: 'month' },
+  { label: 'Année', value: 'year' },
+] as const
+export type DatePrecision = (typeof datePrecisionOptions)[number]['value']
+
 export const indexOverrides = ['auto', 'force-noindex', 'force-index'] as const
 export type IndexOverride = (typeof indexOverrides)[number]
 

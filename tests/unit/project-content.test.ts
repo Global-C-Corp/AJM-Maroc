@@ -9,6 +9,7 @@ import {
   projectPostLinks,
   publicationOrder,
 } from '@/content/projectContent'
+import { ajmProjectPages } from '@/content/projectPages'
 import { countH2, countWords, evaluateProjectCompleteness } from '@/lib/projects/completeness'
 import { DEFINITION_WORDS } from '@/lib/projects/options'
 
@@ -136,5 +137,98 @@ describe('Presse (§8.3)', () => {
     }
     const undated = pressMediaSeeds.filter((i) => i.publicationDate === null).map((i) => i.name)
     expect(undated).toEqual(['Le360', 'High Atlas Foundation'])
+  })
+})
+
+describe('10 autres projets (classeur AJM)', () => {
+  const entries = Object.entries(ajmProjectPages)
+  const allText = (value: unknown) => JSON.stringify(value)
+
+  it('couvre les 10 projets hors Jewish Days, sans doublon', () => {
+    expect(entries.map(([slug]) => slug).sort()).toEqual(
+      slugs.filter((slug) => slug !== 'jewish-days').sort(),
+    )
+  })
+
+  it('aucune consigne éditoriale ni TODO publiée', () => {
+    for (const [slug, page] of entries) {
+      const text = allText(page)
+      for (const marker of [
+        'TODO',
+        'La page doit',
+        'La page devra',
+        'avant indexation',
+        'à confirmer',
+        'À confirmer',
+        'doit être présentée',
+        'doit encore être confirmé',
+      ]) {
+        expect(text, `${slug} contient « ${marker} »`).not.toContain(marker)
+      }
+    }
+  })
+
+  it('meta title ≤ 60 et meta description ≤ 160 caractères ; définition ≤ 70 mots', () => {
+    for (const [, page] of entries) {
+      expect(page.seo?.metaTitle?.length ?? 0).toBeLessThanOrEqual(60)
+      expect(page.seo?.metaDescription?.length ?? 0).toBeLessThanOrEqual(160)
+      expect(countWords(page.definition ?? '')).toBeLessThanOrEqual(DEFINITION_WORDS.max)
+      expect(countH2(page.body)).toBeGreaterThan(0)
+    }
+  })
+
+  it('projets voisins : 2 au plus, existants, jamais le projet lui-même', () => {
+    for (const [slug, page] of entries) {
+      const related = page.relatedProjects ?? []
+      expect(related.length).toBeLessThanOrEqual(2)
+      for (const other of related) {
+        expect(slugs).toContain(other)
+        expect(other).not.toBe(slug)
+      }
+    }
+  })
+
+  it('étapes datées : jour, ou 1er du mois / 1er janvier quand seule une partie est connue', () => {
+    for (const [, page] of entries) {
+      for (const m of page.milestones ?? []) {
+        const date = new Date(m.date)
+        expect(Number.isNaN(date.getTime())).toBe(false)
+        if (m.datePrecision === 'month') expect(date.getUTCDate()).toBe(1)
+        if (m.datePrecision === 'year')
+          expect([date.getUTCMonth(), date.getUTCDate()]).toEqual([0, 1])
+        if (m.postSlug)
+          expect(
+            Object.values(projectPostLinks)
+              .flat()
+              .map((l) => l.slug),
+          ).toContain(m.postSlug)
+      }
+    }
+  })
+
+  it('chiffres et sources : URL valide (aucun document interne sans lien)', () => {
+    for (const [, page] of entries) {
+      for (const k of page.keyFigures ?? []) expect(sourceUrlValidator(k.sourceUrl)).toBe(true)
+      for (const s of page.sources ?? []) expect(sourceUrlValidator(s.url)).toBe(true)
+      for (const m of page.milestones ?? []) {
+        if (m.sourceUrl) expect(sourceUrlValidator(m.sourceUrl)).toBe(true)
+      }
+    }
+  })
+
+  it('reste noindex sans validation AJM (définitions courtes comprises)', () => {
+    for (const [slug, page] of entries) {
+      const result = evaluateProjectCompleteness(
+        { name: slug, slug, schemaType: 'Project', ...page, indexOverride: 'auto' },
+        {
+          locale: 'fr',
+          sourceLocale: 'fr',
+          publishedPostCount: 1,
+          publishedPostIds: [],
+          sourceUpdatedAt: null,
+        },
+      )
+      expect(result.indexable, slug).toBe(false)
+    }
   })
 })

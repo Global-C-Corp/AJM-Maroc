@@ -1,5 +1,6 @@
 import { availableLocales } from '@/lib/data/availability'
 import { absoluteUrl, toImage } from '@/lib/data/media'
+import { partialIsoDate } from '@/lib/format'
 import { localeMeta, type Locale } from '@/lib/i18n/config'
 import { postPath } from '@/lib/i18n/routes'
 import type { Post, Project, SiteSetting } from '@/payload-types'
@@ -233,8 +234,8 @@ export function projectEntity(args: {
         compact({
           '@type': 'Event',
           name: m.title,
-          startDate: day(m.date),
-          endDate: day(m.endDate),
+          startDate: partialIsoDate(m.date, m.datePrecision),
+          endDate: partialIsoDate(m.endDate, m.datePrecision),
           eventAttendanceMode: m.place
             ? 'https://schema.org/OfflineEventAttendanceMode'
             : undefined,
