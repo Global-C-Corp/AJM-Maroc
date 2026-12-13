@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documents et brochures : démo AJM | Le Maroc aujourd'hui et demain (MADEM)</title>
+<meta name="description" content="Démo du système de documents d'AJM : brochures et programmes PDF joints à la page projet MADEM et à ses articles, depuis une seule médiathèque Payload.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE   reference page: what the project is, in one sentence, then the proof
+   IDEA    the project page is the hub of its cluster: definition and facts first, then every edition and article
+   PICTURE blue band with the definition as lead, a fact sheet beside the text, a timeline of editions
+   COLOUR  Blue Ribbon #145DFF band, white reading ground, yellow #FFD528 for chips, stat rules and the timeline's next slot
+   TYPE    Zilla Slab titles + IBM Plex Sans text at 18px for reading
+   LAYOUT  laptop: text column + sticky fact sheet; phone: one column, fact sheet after the definition */
+:root{
+color-scheme:light dark;
+--blue-50:#edf5ff;--blue-100:#d7e8ff;--blue-200:#b9d8ff;--blue-300:#88c0ff;--blue-400:#509eff;--blue-500:#2879ff;
+--blue-600:#145dff;--blue-700:#0a44eb;--blue-800:#0f38be;--blue-900:#133495;--blue-950:#11225a;
+--yellow-400:#ffd528;
+--neutral-0:#fff;--neutral-50:#f6f8fc;--neutral-100:#eef1f7;--neutral-200:#dfe4ee;--neutral-600:#525b74;--neutral-800:#262c3d;--neutral-900:#171b27;--neutral-950:#0d1019;
+--color-bg:light-dark(var(--neutral-0),var(--neutral-950));
+--color-bg-subtle:light-dark(var(--blue-50),#111a33);
+--color-surface:light-dark(#fff,var(--neutral-900));
+--color-fg:light-dark(var(--neutral-900),var(--neutral-100));
+--color-fg-muted:light-dark(var(--neutral-600),#aab3c7);
+--color-border:light-dark(var(--neutral-200),var(--neutral-800));
+--color-brand:light-dark(var(--blue-600),var(--blue-800));
+--color-brand-strong:light-dark(var(--blue-700),var(--blue-300));
+--color-on-brand:#fff;--color-on-brand-muted:var(--blue-100);
+--color-accent:var(--yellow-400);--color-on-accent:var(--blue-950);
+--color-deep:var(--blue-950);
+--color-focus:light-dark(var(--blue-950),var(--yellow-400));
+--ic-ink:var(--blue-800);--ic-fill:var(--blue-100);
+--font-display:"Zilla Slab",Georgia,serif;--font-body:"IBM Plex Sans",system-ui,sans-serif;
+--radius-s:4px;--radius-m:8px;--radius-l:14px;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--color-bg);color:var(--color-fg);font:17px/1.6 var(--font-body);overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:var(--font-display);font-weight:700;letter-spacing:-.01em;line-height:1.1;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin-inline:auto}
+.pad{padding-inline:max(5vw,16px)}
+.small{font-size:14px;color:var(--color-fg-muted)}
+.ic{width:1em;height:1em;flex:none}
+.arrow{display:inline-block}
+[dir=rtl] .arrow{transform:scaleX(-1)}
+.nw{white-space:nowrap}
+.on-brand{--color-focus:var(--yellow-400)}
+:focus-visible{outline:3px solid var(--color-focus);outline-offset:3px}
+.skip{position:absolute;inset-inline-start:16px;top:-60px;background:#fff;color:#000;padding:10px 14px;z-index:20}
+.skip:focus{top:12px}
+.sec-title{font-size:clamp(28px,3vw,38px)}
+.sec-lead{margin-top:10px;max-width:62ch;color:var(--color-fg-muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.hero{background:var(--color-brand);color:var(--color-on-brand);padding-bottom:clamp(120px,14vw,190px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:18px;position:relative;z-index:6}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.brand b{display:block;font-family:var(--font-display);font-weight:700;font-size:30px;line-height:1}
+.brand small{display:block;font-size:13px;color:var(--color-on-brand-muted);margin-top:3px}
+.mark{width:30px;height:38px;flex:none;fill:none;stroke:currentColor;stroke-width:3}
+.mark .dot{fill:var(--yellow-400);stroke:none}
+.nav{display:flex;gap:2px;align-items:center}
+.nav a{padding:10px 12px;text-decoration:none;font-weight:500;font-size:15px;border-radius:var(--radius-m)}
+.nav a:hover{background:color-mix(in srgb,#fff 14%,transparent)}
+.nav a[aria-current]{box-shadow:inset 0 -2px 0 var(--yellow-400);border-radius:0}
+.tools{display:flex;gap:8px;align-items:center}
+.dd{position:relative}
+.dd summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;padding:0 14px;font-weight:600;font-size:15px;border-radius:var(--radius-m);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,#fff 60%,transparent)}
+.dd summary::-webkit-details-marker{display:none}
+.dd .panel{position:absolute;inset-inline-end:0;top:calc(100% + 8px);display:grid;min-width:240px;padding:8px;background:var(--color-surface);color:var(--color-fg);border:1px solid var(--color-border);border-radius:var(--radius-l);box-shadow:0 10px 24px rgb(0 0 0/.18)}
+.dd .panel > a,.dd .panel > span{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 12px;text-decoration:none;border-radius:var(--radius-m)}
+.dd .panel > a:hover{background:var(--color-bg-subtle)}
+.dd .panel [aria-disabled=true]{color:var(--color-fg-muted)}
+.dd .panel em{font-style:normal;font-size:13px}
+.cur{background:var(--color-accent);color:var(--color-on-accent);border-radius:6px;padding:1px 7px;font-size:13px}
+.menu{display:none}
+.crumbs{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:clamp(28px,4vw,48px);font-size:14px;color:var(--color-on-brand-muted);list-style:none;padding:0}
+.crumbs li{display:flex;gap:10px;align-items:center}
+.crumbs li+li::before{content:"/";opacity:.6}
+.crumbs a{text-decoration:none}
+.crumbs a:hover{text-decoration:underline}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;font-size:14px;font-weight:600;background:var(--color-accent);color:var(--color-on-accent);border-radius:var(--radius-s);text-decoration:none}
+.phead .chip{margin-top:22px}
+.phead h1{font-size:clamp(44px,6vw,76px);margin-top:14px}
+.def{margin-top:18px;max-width:58ch;font-size:clamp(19px,1.7vw,22px);line-height:1.5;font-weight:500}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:24px;font-size:16px}
+.facts > span{display:inline-flex;align-items:center;gap:8px}
+.facts .ic{width:22px;height:22px;--ic-ink:#fff;--ic-fill:var(--blue-400)}
+@media (max-width:1000px){.nav{display:none}.menu{display:block}}
+@media (max-width:760px){.brand small{display:none}}
+</style>
+<style>
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:clamp(32px,5vw,80px);padding-block:clamp(36px,4vw,56px) clamp(52px,6vw,88px)}
+.prose{max-width:68ch;font-size:18px;line-height:1.7}
+.prose > * + *{margin-top:1.1em}
+.prose h2{font-size:clamp(26px,2.4vw,32px);margin-top:1.7em}
+.prose h2:first-child{margin-top:0}
+.prose .answer{font-weight:500}
+.prose ul{padding-inline-start:1.2em}
+.prose li+li{margin-top:.3em}
+.prose .srcs{list-style:none;padding:0;margin-top:.8em!important;border-top:1px solid var(--color-border);font-size:16px;line-height:1.5}
+.srcs li{display:flex;gap:14px;padding-block:11px;border-bottom:1px solid var(--color-border)}
+.srcs a{text-underline-offset:3px;text-decoration-thickness:1px}
+.stype{flex:none;min-width:4.6em;padding-top:2px;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--color-brand-strong)}
+.note{margin-top:2em!important;padding:14px 16px;border-inline-start:3px solid var(--color-accent);background:var(--color-bg-subtle);border-radius:0 var(--radius-m) var(--radius-m) 0;font-size:15px;line-height:1.55;color:var(--color-fg-muted)}
+[dir=rtl] .note{border-radius:var(--radius-m) 0 0 var(--radius-m)}
+.aside{align-self:start;position:sticky;top:24px;display:grid;gap:16px}
+.box{padding:22px;border-radius:var(--radius-l);background:var(--color-bg-subtle)}
+.box h2{font-size:22px;margin-bottom:14px}
+.box dl{margin:0;display:grid;gap:12px;font-size:15px}
+.box dt{font-size:13px;font-weight:600;color:var(--color-fg-muted)}
+.box dd{margin:0}
+.box a{color:var(--color-brand-strong);font-weight:600;text-underline-offset:3px}
+.next-box{background:var(--color-surface);border:1.5px dashed var(--color-brand)}
+.next-box .when{font-family:var(--font-display);font-weight:700;font-size:26px;line-height:1.1}
+.next-box p{margin-top:8px;font-size:15px;color:var(--color-fg-muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:var(--radius-m);font-weight:600;font-size:15px;text-decoration:none;border:0;cursor:pointer}
+.btn .ic{width:20px;height:20px}
+.btn-brand{background:var(--color-brand);color:#fff;--ic-ink:#fff;--ic-fill:var(--blue-400)}
+.btn-brand:hover{background:var(--blue-700)}
+.next-box .btn{margin-top:14px;width:100%}
+.box a.btn-brand{color:#fff;text-decoration:none}
+.langs{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:15px}
+.langs li{display:flex;justify-content:space-between;gap:12px}
+.langs em{font-style:normal;color:var(--color-fg-muted);font-size:14px}
+.aside-mobile{display:none}
+@media (max-width:980px){.layout{grid-template-columns:1fr}.aside{display:none}.aside-mobile{display:block;margin-top:1.4em!important}}
+</style>
+<style>
+.band{padding-block:clamp(52px,6vw,88px)}
+.band-subtle{background:var(--color-bg-subtle)}
+.tl{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;position:relative}
+.tl::before{content:"";position:absolute;inset-inline:0;top:8px;height:2px;background:color-mix(in srgb,var(--color-brand) 30%,transparent)}
+.tl > li{position:relative;padding-top:34px;display:grid}
+.tl > li::before{content:"";position:absolute;top:0;inset-inline-start:0;width:18px;height:18px;border-radius:50%;background:var(--color-brand);box-shadow:0 0 0 5px var(--color-bg-subtle)}
+.tl > li.next::before{background:var(--color-bg-subtle);border:2px dashed var(--color-brand);box-sizing:border-box}
+.tcard{display:grid;align-content:start;gap:8px;padding:20px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-l)}
+.tl > li.next .tcard{background:transparent;border:1.5px dashed var(--color-brand)}
+.tdate{font-weight:600;font-variant-numeric:tabular-nums;color:var(--color-brand-strong)}
+.tplace{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--color-fg-muted)}
+.tplace .ic{width:16px;height:16px}
+.tcard h3{font-size:22px;font-weight:600}
+.tcard p{font-size:15px;line-height:1.5}
+.tcard a{margin-top:4px;font-weight:600;font-size:15px;color:var(--color-brand-strong);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.tcard a:hover{text-decoration:underline;text-underline-offset:4px}
+@media (max-width:980px){
+  .tl{grid-template-columns:1fr;gap:16px}
+  .tl::before{inset-inline:auto;inset-inline-start:8px;top:0;bottom:0;width:2px;height:auto}
+  .tl > li{padding-top:0;padding-inline-start:40px}
+  .tl > li::before{top:22px}
+}
+</style>
+<style>
+/* VOICE   a document is proof: name it, say what is inside, size and language before the click
+   IDEA    one Media library, one attachments[] field, reused by the project page and its articles
+   PICTURE paper covers with the zellige band, a clear download button, the edition it belongs to
+   COLOUR  surface cards on the blue-50 band; blue button; yellow only on chips and the stat rule
+   TYPE    Zilla Slab titles, IBM Plex Sans body, IBM Plex Mono for file names in the admin
+   LAYOUT  cover | text | button on laptop; cover | text, button full width on phone */
+:root{--font-mono:"IBM Plex Mono",ui-monospace,monospace}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.view[hidden]{display:none!important}
+#documents,#doc-joint{scroll-margin-top:72px}
+
+/* demo strip */
+.dstrip{position:sticky;top:0;z-index:12;background:var(--neutral-950);color:#fff;--color-focus:var(--yellow-400);border-bottom:1px solid #2a3146}
+.dstrip .wrap{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap;padding-block:8px}
+.dstrip b{font-weight:600;font-size:14px}
+.dstrip b span{color:var(--yellow-400)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs button{min-height:40px;padding:0 14px;border:0;border-radius:8px;background:transparent;color:#c9d1e6;font:500 14px var(--font-body);cursor:pointer;white-space:nowrap}
+.tabs button:hover{background:#1d2335;color:#fff}
+.tabs button[aria-selected=true]{background:#fff;color:var(--neutral-950)}
+
+/* documents list */
+.docs{list-style:none;padding:0;margin:32px 0 0;display:grid;gap:16px}
+.doc{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:16px 28px;align-items:center;padding:22px 26px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-l)}
+.cvr{filter:drop-shadow(0 6px 12px rgb(17 34 90/.16));align-self:start}
+.cover{position:relative;width:88px;aspect-ratio:1/1.414;background:#fff;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,0 100%);border-radius:3px;overflow:hidden;color:var(--blue-950)}
+.cover::after{content:"";position:absolute;top:0;right:0;width:16px;height:16px;background:linear-gradient(225deg,transparent 50%,var(--blue-200) 50%)}
+.cover svg{position:absolute;inset:0 0 auto;width:100%;height:46%}
+.cover .yr{position:absolute;inset-inline:8px;bottom:22px;font-family:var(--font-display);font-weight:700;font-size:21px;line-height:1}
+.cover .fmt{position:absolute;inset-inline-start:8px;bottom:7px;font-size:10px;font-weight:600;letter-spacing:.08em;color:var(--blue-700)}
+.cover .ln{position:absolute;inset-inline:8px;top:52%;height:3px;border-radius:2px;background:var(--blue-100);box-shadow:0 6px 0 var(--blue-100)}
+.dtype{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--color-brand-strong)}
+.doc h3{font-size:clamp(21px,2vw,25px);font-weight:600;margin-top:4px}
+.ddesc{margin-top:6px;color:var(--color-fg-muted);font-size:16px;line-height:1.5;max-width:60ch}
+.dmeta{display:flex;flex-wrap:wrap;gap:4px 0;margin-top:10px;font-size:14px;font-weight:500}
+.dmeta > span+span::before{content:"·";margin-inline:8px;color:var(--color-fg-muted)}
+.dmeta .pdf{color:var(--color-brand-strong);font-weight:600}
+.dlink{margin-top:8px;font-size:14px;color:var(--color-fg-muted)}
+.dlink a{color:var(--color-brand-strong);font-weight:600;text-underline-offset:3px}
+.dl{white-space:nowrap}
+.dl .ic{--ic-ink:#fff;--ic-fill:var(--blue-400)}
+.docs-foot{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;margin-top:18px;font-size:14px;color:var(--color-fg-muted)}
+@media (max-width:720px){
+  .doc{grid-template-columns:64px minmax(0,1fr);padding:18px;gap:14px 16px}
+  .cover{width:64px}
+  .cover .yr{font-size:16px;bottom:18px;inset-inline:6px}
+  .cover .fmt{font-size:9px;inset-inline-start:6px;bottom:5px}
+  .dl{grid-column:1/-1;width:100%}
+}
+.compact .doc{grid-template-columns:64px minmax(0,1fr) auto;padding:18px 20px}
+.compact .cover{width:64px}
+.compact .cover .yr{font-size:16px;bottom:18px;inset-inline:6px}
+.compact .cover .fmt{font-size:9px;inset-inline-start:6px;bottom:5px}
+.compact .doc h3{font-size:21px}
+@media (max-width:720px){.compact .doc{grid-template-columns:56px minmax(0,1fr)}.compact .cover{width:56px}}
+
+/* timeline links to documents */
+.tcard .tlinks{display:flex;flex-wrap:wrap;gap:0 18px}
+.tcard .tdoc{display:inline-flex;align-items:center;gap:6px}
+.tcard .tdoc .ic{width:18px;height:18px}
+.tl.two-col{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px}
+@media (max-width:980px){.tl.two-col{grid-template-columns:1fr}}
+
+/* article view : brochure card in the hero */
+.ahead{display:grid;gap:28px 56px;align-items:end}
+@media (min-width:1000px){.ahead{grid-template-columns:minmax(0,1fr) 400px}}
+.hdoc{--color-focus:light-dark(var(--blue-950),var(--yellow-400));display:grid;grid-template-columns:136px minmax(0,1fr);gap:20px;align-items:center;padding:20px;border-radius:var(--radius-l);background:var(--color-surface);color:var(--color-fg);box-shadow:0 24px 48px -14px rgb(6 20 70/.5);max-width:520px}
+.hdoc-thumb{display:block;aspect-ratio:210/297;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgb(17 34 90/.08),0 10px 22px rgb(17 34 90/.28);transition:transform .2s ease}
+.hdoc-thumb svg{display:block;width:100%;height:100%}
+.hdoc-thumb:hover{transform:translateY(-3px)}
+@media (prefers-reduced-motion:reduce){.hdoc-thumb{transition:none}.hdoc-thumb:hover{transform:none}}
+.hdoc-type{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--color-brand-strong)}
+.hdoc-title{margin-top:6px;font-family:var(--font-display);font-weight:600;font-size:20px;line-height:1.22;color:var(--color-fg)}
+.hdoc-meta{display:flex;flex-wrap:wrap;margin-top:8px;font-size:14px;color:var(--color-fg-muted)}
+.hdoc-meta > span+span::before{content:"·";margin-inline:7px}
+.hdoc .hdoc-dl{margin-top:14px;width:100%;color:#fff;text-decoration:none}
+.hdoc-dl .ic{width:20px;height:20px}
+.pb-links{display:flex;flex-wrap:wrap;gap:8px 22px}
+@media (max-width:520px){.hdoc{grid-template-columns:92px minmax(0,1fr);gap:16px;padding:16px}.hdoc-title{font-size:18px}}
+
+.ahero{padding-bottom:clamp(40px,5vw,64px)}
+.ahero h1{font-size:clamp(36px,4.6vw,58px);margin-top:14px;max-width:22ch}
+.ameta{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:20px;font-size:16px;color:var(--color-on-brand-muted)}
+.ameta span{display:inline-flex;align-items:center;gap:8px}
+.ameta .ic{width:20px;height:20px;--ic-ink:#fff;--ic-fill:var(--blue-400)}
+.ahero .chip{margin-top:22px}
+.abody{padding-block:clamp(36px,4vw,56px) clamp(52px,6vw,80px)}
+.abody .prose{margin-inline:0}
+.prose .docs{padding:0}
+.att{margin-top:2.2em!important;padding-top:28px;border-top:1px solid var(--color-border)}
+.att h2{display:flex;align-items:center;gap:10px;font-size:clamp(24px,2.2vw,28px);margin:0!important}
+.att h2 .ic{width:26px;height:26px}
+.att .docs{margin-top:18px}
+.att .more{display:inline-flex;align-items:center;min-height:44px;margin-top:10px;font-weight:600;font-size:16px;color:var(--color-brand-strong);text-underline-offset:4px}
+.projbox{margin-top:1.6em!important;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:20px 22px;border-radius:var(--radius-l);background:var(--color-bg-subtle);font-size:16px;line-height:1.5}
+.projbox a{font-weight:600;color:var(--color-brand-strong)}
+
+/* payload admin mock */
+.adm{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh;background:light-dark(#f3f4f7,#0b0d14);color:var(--color-fg);font-size:15px}
+.adm-nav{background:light-dark(#fff,#121624);border-inline-end:1px solid var(--color-border);padding:20px 14px;display:grid;align-content:start;gap:22px}
+.adm-logo{display:flex;align-items:center;gap:10px;font-weight:600;padding-inline:8px}
+.adm-logo .mark{width:22px;height:28px;stroke:var(--color-brand-strong)}
+.adm-nav h3{font-family:var(--font-body);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--color-fg-muted);padding-inline:8px;margin-bottom:6px}
+.adm-nav a{display:flex;align-items:center;justify-content:space-between;min-height:38px;padding-inline:8px;border-radius:6px;text-decoration:none}
+.adm-nav a:hover{background:var(--color-bg-subtle)}
+.adm-nav a[aria-current]{background:var(--color-bg-subtle);font-weight:600;box-shadow:inset 3px 0 0 var(--color-brand)}
+[dir=rtl] .adm-nav a[aria-current]{box-shadow:inset -3px 0 0 var(--color-brand)}
+.adm-nav small{font-size:12px;color:var(--color-fg-muted)}
+.adm-main{padding:0 clamp(16px,3vw,40px) 64px}
+.adm-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding-block:18px;border-bottom:1px solid var(--color-border)}
+.adm-crumbs{font-size:14px;color:var(--color-fg-muted)}
+.adm-crumbs b{color:var(--color-fg);font-weight:600}
+.adm-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.abtn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border-radius:6px;border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-fg);font:600 14px var(--font-body);cursor:pointer;text-decoration:none}
+.abtn.pri{background:var(--color-brand);border-color:var(--color-brand);color:#fff}
+.abtn .ic{width:18px;height:18px}
+.loc{font-size:14px;color:var(--color-fg-muted)}
+.loc b{color:var(--color-fg)}
+.adm-title{margin-top:22px;font-size:clamp(28px,3vw,36px)}
+.adm-status{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px;font-size:14px;color:var(--color-fg-muted)}
+.adm-status .ok{color:light-dark(#0b7a3b,#6ee7a1);font-weight:600}
+.adm-tabs{display:flex;gap:4px;margin-top:22px;border-bottom:1px solid var(--color-border);overflow-x:auto}
+.adm-tabs span{padding:12px 14px;font-weight:500;color:var(--color-fg-muted);white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+.adm-tabs span[aria-current]{color:var(--color-fg);border-color:var(--color-brand);font-weight:600}
+.adm-tabs em{font-style:normal;font-size:12px;padding:1px 7px;margin-inline-start:4px;border-radius:10px;background:var(--color-bg-subtle);color:var(--color-brand-strong)}
+.adm-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;margin-top:24px}
+.fld-head h2{font-family:var(--font-body);font-size:18px;font-weight:600;letter-spacing:0}
+.fld-head p{margin-top:4px;color:var(--color-fg-muted);font-size:14px;max-width:62ch}
+.arr{margin-top:14px;display:grid;gap:10px}
+.row{background:var(--color-surface);border:1px solid var(--color-border);border-radius:8px}
+.row-h{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;font-weight:600}
+.row-h .grip{color:var(--color-fg-muted);letter-spacing:-2px;font-weight:400}
+.row-h .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:var(--color-bg-subtle);font-size:13px;color:var(--color-brand-strong);flex:none}
+.row-h .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row-h .tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:4px;background:var(--color-bg-subtle);color:var(--color-brand-strong)}
+.row-h .chev{color:var(--color-fg-muted)}
+.row-b{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px;padding:18px 16px 20px;border-top:1px solid var(--color-border)}
+.f{display:grid;gap:6px;align-content:start}
+.f.full{grid-column:1/-1}
+.f > span:first-child{font-size:13px;font-weight:600}
+.f > span i{font-style:normal;color:#d0342c}
+.inp{min-height:42px;display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--color-border);border-radius:6px;background:light-dark(#fff,#0f1320);font-size:15px}
+.inp.sel::after{content:"▾";margin-inline-start:auto;color:var(--color-fg-muted)}
+.inp.area{min-height:72px;align-items:flex-start;line-height:1.5}
+.hint{font-size:13px;color:var(--color-fg-muted);line-height:1.45}
+.hint.ok{color:light-dark(#0b7a3b,#6ee7a1)}
+.up{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--color-border);border-radius:8px;background:light-dark(#fff,#0f1320)}
+.up .ic{width:36px;height:36px}
+.upthumb{width:40px;height:auto;border-radius:2px;box-shadow:0 0 0 1px var(--color-border),0 3px 8px rgb(17 34 90/.18)}
+.up code{font-family:var(--font-mono);font-size:14px;font-weight:500;overflow-wrap:anywhere}
+.up small{display:block;font-size:13px;color:var(--color-fg-muted)}
+.up .abtn{min-height:36px}
+.add{margin-top:4px;justify-self:start}
+.adm-side{display:grid;gap:16px;align-content:start}
+.pan{padding:18px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:8px}
+.pan h3{font-family:var(--font-body);font-size:15px;font-weight:600;letter-spacing:0}
+.checks{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px;font-size:14px;line-height:1.45}
+.checks li{display:grid;grid-template-columns:20px minmax(0,1fr);gap:8px}
+.checks li::before{content:"✓";display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:light-dark(#dcf5e6,#173a27);color:light-dark(#0b7a3b,#6ee7a1);font-size:12px;font-weight:700}
+.uses{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px;font-size:14px}
+.uses li{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:6px;background:var(--color-bg-subtle)}
+.uses em{font-style:normal;color:var(--color-fg-muted);font-size:13px}
+.pan code{font-family:var(--font-mono);font-size:13px;overflow-wrap:anywhere}
+.dev{margin-top:28px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:8px}
+.dev summary{cursor:pointer;min-height:52px;display:flex;align-items:center;padding:0 16px;font-weight:600}
+.dev .devb{padding:4px 16px 20px;display:grid;gap:18px}
+.dev h4{font-size:14px;font-weight:600;margin:0 0 6px}
+.dev ul{margin:0;padding-inline-start:1.2em;display:grid;gap:6px;font-size:14px;line-height:1.5}
+.dev code{font-family:var(--font-mono);font-size:13px}
+.dev pre{margin:0;padding:16px;overflow-x:auto;border-radius:8px;background:var(--neutral-950);color:#dfe4ee;font:13px/1.6 var(--font-mono);direction:ltr;text-align:left}
+.dev pre .c{color:#8b93a8}
+.dev pre .k{color:#88c0ff}
+.dev pre .s{color:#ffd528}
+@media (max-width:1100px){.adm-grid{grid-template-columns:1fr}}
+@media (max-width:860px){.adm{grid-template-columns:1fr}.adm-nav{display:none}.row-b{grid-template-columns:1fr}}
+
+/* toast */
+.toast{position:fixed;inset-inline:16px;bottom:96px;margin-inline:auto;max-width:520px;z-index:15;padding:14px 16px;border-radius:10px;background:var(--neutral-950);color:#fff;font-size:14px;line-height:1.45;box-shadow:0 10px 24px rgb(0 0 0/.25)}
+.toast code{font-family:var(--font-mono);color:var(--yellow-400);overflow-wrap:anywhere}
+</style>
+<style>
+.foot{background:var(--color-deep);color:#fff;padding-block:56px 32px;--color-focus:var(--yellow-400)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr) minmax(0,.8fr);gap:32px}
+.fgrid p,.fgrid address{color:var(--blue-200);font-size:15px;margin-top:14px;max-width:38ch;font-style:normal}
+.fgrid h3{font-family:var(--font-body);font-size:15px;font-weight:600;letter-spacing:0;margin-bottom:8px}
+.fnav{display:grid;gap:2px}
+.fnav a,.legal a{text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.fnav a:hover,.legal a:hover{text-decoration:underline}
+.flang > span{display:block;color:var(--blue-200);font-size:15px;padding-block:4px}
+.flang b{font-weight:600}
+.legal{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:40px;padding-top:20px;border-top:1px solid color-mix(in srgb,#fff 18%,transparent);font-size:14px;color:var(--blue-200)}
+.legal .credit{margin-inline-start:auto}
+@media (max-width:900px){.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.fgrid{grid-template-columns:1fr}.legal .credit{margin-inline-start:0}}
+</style>
+<style>
+.demo{position:fixed;inset-block-end:16px;inset-inline-end:16px;z-index:10;display:flex;gap:6px;padding:6px;font-size:14px;background:var(--color-surface);color:var(--color-fg);border:1px solid var(--color-border);border-radius:12px;box-shadow:0 8px 22px rgb(0 0 0/.18)}
+.seg{display:flex;align-items:center;gap:2px}
+.seg > span{padding-inline:8px 4px;color:var(--color-fg-muted)}
+.seg button{min-height:44px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:inherit;font:500 14px var(--font-body);cursor:pointer}
+.seg button:hover{background:var(--color-bg-subtle)}
+.seg button[aria-pressed=true]{background:var(--blue-600);color:#fff}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-photo-camera" viewBox="0 0 14 14"><g fill="none"><path fill="#fff" d="M5.488 11.138a1.376 1.376 0 1 0 0-2.753a1.376 1.376 0 0 0 0 2.753"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M8.89.75a4.325 4.325 0 0 1 4.324 4.325m-4.324-1.5a1.5 1.5 0 0 1 1.5 1.5"/><path fill="var(--ic-fill)" d="M7.214 5.3H3.761l-.857 1.454l-.446.035l-.06.005c-.716.058-1.306.575-1.41 1.241C.891 8.64.806 9.26.806 9.895s.085 1.256.18 1.86c.105.666.695 1.183 1.411 1.24l.06.005c.978.08 1.992.161 3.03.161s2.05-.082 3.029-.16l.06-.006c.716-.057 1.306-.574 1.41-1.24c.096-.604.181-1.225.181-1.86s-.085-1.256-.18-1.86c-.105-.666-.695-1.183-1.411-1.24l-.06-.006l-.446-.035z"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M7.214 5.3H3.761l-.857 1.454l-.446.035l-.06.005c-.716.058-1.306.575-1.41 1.241C.891 8.64.806 9.26.806 9.895s.085 1.256.18 1.86c.105.666.695 1.183 1.411 1.24l.06.005c.978.08 1.992.161 3.03.161s2.05-.082 3.029-.16l.06-.006c.716-.057 1.306-.574 1.41-1.24c.096-.604.181-1.225.181-1.86s-.085-1.256-.18-1.86c-.105-.666-.695-1.183-1.411-1.24l-.06-.006l-.446-.035z"/><path fill="#fff" d="M5.487 11.138c.881 0 1.377-.495 1.377-1.376s-.496-1.377-1.377-1.377c-.88 0-1.376.496-1.376 1.377c0 .88.495 1.376 1.376 1.376"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M5.487 11.138c.881 0 1.377-.495 1.377-1.376s-.496-1.377-1.377-1.377c-.88 0-1.376.496-1.376 1.377c0 .88.495 1.376 1.376 1.376"/></g></symbol><symbol id="i-camera-video" viewBox="0 0 14 14"><g fill="none"><path fill="var(--ic-fill)" d="M4.09 12.992a1.045 1.045 0 0 1-.94-.886c-.089-.604-.18-1.23-.18-1.872c0-.64.091-1.267.18-1.872c.071-.475.462-.843.94-.885l.246-.021c.81-.071 1.647-.144 2.505-.144c.859 0 1.697.073 2.506.144l.245.021c.479.042.87.41.94.885c.038.258.077.52.108.784c.566-.253 1.241-.64 1.697-.913c.27-.162.628-.045.72.257c.376 1.224.383 2.33.006 3.506c-.095.296-.447.407-.714.247c-.455-.273-1.138-.665-1.709-.92c-.031.265-.07.526-.108.783c-.07.475-.461.844-.94.886l-.245.02c-.81.072-1.647.145-2.506.145s-1.696-.073-2.505-.144z"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M4.09 12.992a1.045 1.045 0 0 1-.94-.886c-.089-.604-.18-1.23-.18-1.872c0-.64.091-1.267.18-1.872c.071-.475.462-.843.94-.885l.246-.021c.81-.071 1.647-.144 2.505-.144c.859 0 1.697.073 2.506.144l.245.021c.479.042.87.41.94.885c.038.258.077.52.108.784c.566-.253 1.241-.64 1.697-.913c.27-.162.628-.045.72.257c.376 1.224.383 2.33.006 3.506c-.095.296-.447.407-.714.247c-.455-.273-1.138-.665-1.709-.92c-.031.265-.07.526-.108.783c-.07.475-.461.844-.94.886l-.245.02c-.81.072-1.647.145-2.506.145s-1.696-.073-2.505-.144z"/><path fill="var(--ic-fill)" d="M3.564 5.686c1.55 0 2.421-.872 2.421-2.422S5.114.843 3.564.843s-2.421.872-2.421 2.421c0 1.55.871 2.422 2.421 2.422m6.294 0c1.072 0 1.675-.603 1.675-1.675s-.603-1.675-1.675-1.675c-1.071 0-1.674.603-1.674 1.675s.603 1.675 1.674 1.675"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M3.564 5.686c1.55 0 2.421-.872 2.421-2.422S5.114.843 3.564.843s-2.421.872-2.421 2.421c0 1.55.871 2.422 2.421 2.422m6.294 0c1.072 0 1.675-.603 1.675-1.675s-.603-1.675-1.675-1.675c-1.071 0-1.674.603-1.674 1.675s.603 1.675 1.674 1.675"/></g></symbol><symbol id="i-tickets" viewBox="0 0 14 14"><g fill="none"><path fill="var(--ic-fill)" d="M11.98 4.141A1.5 1.5 0 0 1 9.86 2.02c.162-.163.207-.44.044-.602l-.075-.075C9.048.563 8.28.563 7 1.343l-.422.296a20 20 0 0 0-4.939 4.938L1.344 7c-.781 1.28-.781 2.047 0 2.828l.075.076c.162.162.439.117.601-.045a1.5 1.5 0 0 1 2.122 2.121c-.163.162-.208.44-.045.601l.075.076c.781.78 1.548.78 2.828 0l.423-.296a20 20 0 0 0 4.939-4.938L12.657 7c.781-1.28.781-2.047 0-2.828l-.075-.076c-.162-.162-.439-.117-.601.045"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M11.98 4.141A1.5 1.5 0 0 1 9.86 2.02v0c.162-.163.207-.44.044-.602l-.075-.075C9.048.563 8.28.563 7 1.343l-.422.296a20 20 0 0 0-4.939 4.938L1.344 7c-.781 1.28-.781 2.047 0 2.828l.075.076c.162.162.439.117.601-.045v0a1.5 1.5 0 0 1 2.122 2.121v0c-.163.162-.208.44-.045.601l.075.076c.781.78 1.548.78 2.828 0l.423-.296a20 20 0 0 0 4.939-4.938L12.657 7c.781-1.28.781-2.047 0-2.828l-.075-.076c-.162-.162-.439-.117-.601.045"/></g></symbol><symbol id="i-user-collaborate-group" viewBox="0 0 14 14"><g fill="none"><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="m2.374 9.907l.024.43a1.9 1.9 0 0 0 1.788 1.789q.697.04 1.383.062M8.601 1.854a48 48 0 0 1 1.464.064c.964.057 1.73.824 1.788 1.788q.029.481.047.957"/><path fill="var(--ic-fill)" d="M3.83 4.585c1.47 0 2.418 1.155 2.418 2.676H1.413c0-1.521.948-2.676 2.417-2.676"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M3.83 4.585c1.47 0 2.418 1.155 2.418 2.676H1.413c0-1.521.948-2.676 2.417-2.676"/><path fill="var(--ic-fill)" d="M10.47 10.262c1.47 0 2.418 1.154 2.418 2.676H8.052c0-1.522.949-2.676 2.418-2.676"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M10.47 10.262c1.47 0 2.418 1.154 2.418 2.676H8.052c0-1.522.949-2.676 2.418-2.676"/><path fill="var(--ic-fill)" d="M3.83 4.585c1.055 0 1.648-.593 1.648-1.647S4.885 1.29 3.83 1.29s-1.647.593-1.647 1.648s.593 1.647 1.647 1.647"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M3.83 4.585c1.055 0 1.648-.593 1.648-1.647S4.885 1.29 3.83 1.29s-1.647.593-1.647 1.648s.593 1.647 1.647 1.647"/><path fill="var(--ic-fill)" d="M10.47 10.262c1.054 0 1.648-.593 1.648-1.647s-.594-1.648-1.648-1.648c-1.055 0-1.648.593-1.648 1.648s.593 1.647 1.648 1.647"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M10.47 10.262c1.054 0 1.648-.593 1.648-1.647s-.594-1.648-1.648-1.648c-1.055 0-1.648.593-1.648 1.648s.593 1.647 1.648 1.647"/></g></symbol><symbol id="i-passport-globe" viewBox="0 0 14 14"><g fill="none"><path fill="#fff" d="M1.168 7.305h1.245A1.245 1.245 0 0 0 3.66 6.06V4.993a1.245 1.245 0 0 1 1.245-1.246A1.245 1.245 0 0 0 6.15 2.502V.936A7 7 0 0 0 5.438.9C2.478.901.813 2.566.813 5.526q.001 1 .248 1.796z"/><path fill="var(--ic-fill)" d="M10.052 5.93q.01-.198.01-.404c0-2.714-1.4-4.339-3.913-4.59v1.566a1.245 1.245 0 0 1-1.245 1.245a1.245 1.245 0 0 0-1.246 1.246V6.06a1.245 1.245 0 0 1-1.245 1.245H1.168l-.107.017l.022.072c.584 1.783 2.09 2.757 4.354 2.757q.772 0 1.423-.148a42 42 0 0 1 .078-3.08a.966.966 0 0 1 .887-.907a27 27 0 0 1 2.227-.087"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M9.777 3.616C9.184 1.86 7.684.9 5.437.9C2.478.901.814 2.566.814 5.526c0 2.447 1.137 4.008 3.202 4.477"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M1.168 7.305h1.245A1.245 1.245 0 0 0 3.66 6.06V4.993a1.245 1.245 0 0 1 1.245-1.246A1.245 1.245 0 0 0 6.15 2.502V.936A7 7 0 0 0 5.438.9C2.478.901.813 2.566.813 5.526q.001 1 .248 1.796z"/><path fill="var(--ic-fill)" d="M6.938 12.132c.03.481.406.868.887.906c1.474.116 2.845.116 4.318 0a.966.966 0 0 0 .887-.906a42 42 0 0 0 0-5.21a.966.966 0 0 0-.887-.906a27 27 0 0 0-4.318 0a.966.966 0 0 0-.887.906a42 42 0 0 0 0 5.21"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M6.938 12.132c.03.481.406.868.887.906c1.474.116 2.845.116 4.318 0a.966.966 0 0 0 .887-.906a42 42 0 0 0 0-5.21a.966.966 0 0 0-.887-.906a27 27 0 0 0-4.318 0a.966.966 0 0 0-.887.906a42 42 0 0 0 0 5.21"/><path fill="#fff" d="M9.985 9.931c.691 0 1.08-.389 1.08-1.08s-.389-1.08-1.08-1.08s-1.08.388-1.08 1.08c0 .691.388 1.08 1.08 1.08"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M9.985 9.931c.691 0 1.08-.389 1.08-1.08s-.389-1.08-1.08-1.08s-1.08.388-1.08 1.08c0 .691.388 1.08 1.08 1.08"/></g></symbol><symbol id="i-megaphone-1" viewBox="0 0 14 14"><g fill="none"><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M2.868 7.595a2.54 2.54 0 0 0-.413 1.39c0 1.424 1.172 2.579 2.618 2.579c1.409 0 2.558-1.097 2.615-2.472"/><path fill="var(--ic-fill)" d="M11.032 10.132L2.218 7.396c-1.876-.582-1.876-3.238 0-3.82L11.032.84c.192-.06.397-.105.588-.042c2.093.694 2.093 8.683 0 9.376c-.19.063-.396.018-.588-.042"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M11.032 10.132L2.218 7.396c-1.876-.582-1.876-3.238 0-3.82L11.032.84c.192-.06.397-.105.588-.042c2.093.694 2.093 8.683 0 9.376c-.19.063-.396.018-.588-.042"/></g></symbol><symbol id="i-tickets" viewBox="0 0 14 14"><g fill="none"><path fill="var(--ic-fill)" d="M11.98 4.141A1.5 1.5 0 0 1 9.86 2.02c.162-.163.207-.44.044-.602l-.075-.075C9.048.563 8.28.563 7 1.343l-.422.296a20 20 0 0 0-4.939 4.938L1.344 7c-.781 1.28-.781 2.047 0 2.828l.075.076c.162.162.439.117.601-.045a1.5 1.5 0 0 1 2.122 2.121c-.163.162-.208.44-.045.601l.075.076c.781.78 1.548.78 2.828 0l.423-.296a20 20 0 0 0 4.939-4.938L12.657 7c.781-1.28.781-2.047 0-2.828l-.075-.076c-.162-.162-.439-.117-.601.045"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M11.98 4.141A1.5 1.5 0 0 1 9.86 2.02v0c.162-.163.207-.44.044-.602l-.075-.075C9.048.563 8.28.563 7 1.343l-.422.296a20 20 0 0 0-4.939 4.938L1.344 7c-.781 1.28-.781 2.047 0 2.828l.075.076c.162.162.439.117.601-.045v0a1.5 1.5 0 0 1 2.122 2.121v0c-.163.162-.208.44-.045.601l.075.076c.781.78 1.548.78 2.828 0l.423-.296a20 20 0 0 0 4.939-4.938L12.657 7c.781-1.28.781-2.047 0-2.828l-.075-.076c-.162-.162-.439-.117-.601.045"/></g></symbol><symbol id="i-earth-1" viewBox="0 0 14 14"><defs><path id="SVGvlA40cbZ" stroke="var(--ic-ink)" d="M2.949 9.383a1.67 1.67 0 0 0 1.668-1.668v-1.43a1.67 1.67 0 0 1 1.668-1.668A1.67 1.67 0 0 0 7.953 2.95V.796A10 10 0 0 0 7 .75C3 .75.75 3 .75 7c0 .881.11 1.677.322 2.383zm7.868 2.497v.396m0 0C12.4 11.256 13.25 9.46 13.25 7v-.065l-.055-.03a3.4 3.4 0 0 0-1.544-.382h-2.03a1.668 1.668 0 1 0 0 3.337a1.19 1.19 0 0 1 1.192 1.191v1.227z"/><path id="SVGEqUC3bUN" stroke="var(--ic-ink)" d="M7 13.25c4 0 6.25-2.25 6.25-6.25S11 .75 7 .75S.75 3 .75 7S3 13.25 7 13.25"/></defs><g fill="none"><path fill="var(--ic-fill)" d="M7 13.25c4 0 6.25-2.25 6.25-6.25S11 .75 7 .75S.75 3 .75 7S3 13.25 7 13.25"/><use href="#SVGvlA40cbZ" stroke-linecap="round" stroke-linejoin="round"/><use href="#SVGEqUC3bUN" stroke-linecap="round" stroke-linejoin="round"/><path fill="#fff" d="M2.949 9.383a1.67 1.67 0 0 0 1.668-1.668v-1.43a1.67 1.67 0 0 1 1.668-1.668A1.67 1.67 0 0 0 7.953 2.95V.796A10 10 0 0 0 7 .75C3 .75.75 3 .75 7c0 .881.11 1.677.322 2.383zm10.246-2.479a3.4 3.4 0 0 0-1.544-.38h-2.03a1.668 1.668 0 1 0 0 3.336a1.19 1.19 0 0 1 1.192 1.191v1.227l.003-.002C12.4 11.256 13.25 9.46 13.25 7v-.065z"/><use href="#SVGvlA40cbZ" stroke-linecap="round" stroke-linejoin="round"/><use href="#SVGEqUC3bUN" stroke-linecap="round" stroke-linejoin="round"/></g></symbol><symbol id="i-graduation-cap" viewBox="0 0 14 14"><g fill="none"><path fill="#fff" d="M1.634 12.41a1.007 1.007 0 1 0 0-2.014a1.007 1.007 0 0 0 0 2.013"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M1.634 12.41a1.007 1.007 0 1 0 0-2.014a1.007 1.007 0 0 0 0 2.013m0-2.013V5.438"/><path fill="var(--ic-fill)" d="M3.673 8.854a2.07 2.07 0 0 0 1.834 1.839c.488.05.986.088 1.493.088s1.004-.038 1.492-.088a2.07 2.07 0 0 0 1.834-1.84c.048-.483.083-.977.083-1.479q0-.326-.018-.648c-.078-1.447-1.284-2.656-2.73-2.74a12 12 0 0 0-1.323 0c-1.446.084-2.652 1.293-2.73 2.74q-.017.321-.018.648c0 .502.036.996.083 1.48"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M10.395 6.793q.014.288.014.581c0 .487-.033.966-.079 1.435c-.095.987-.878 1.785-1.839 1.884c-.487.05-.985.088-1.491.088s-1.005-.038-1.492-.088c-.961-.099-1.744-.897-1.84-1.884c-.044-.47-.078-.948-.078-1.435q0-.293.015-.581"/><path fill="var(--ic-fill)" d="M1.008 4.23C.5 4.548.5 5.006 1.006 5.325c.7.443 1.425.903 2.266 1.324c.842.422 1.76.784 2.644 1.135c.638.254 1.551.254 2.188 0c.877-.351 1.786-.715 2.623-1.135s1.564-.874 2.264-1.314c.508-.318.508-.776.002-1.095c-.7-.443-1.424-.903-2.266-1.324c-.841-.422-1.76-.784-2.643-1.135c-.639-.254-1.552-.254-2.188 0c-.878.351-1.786.715-2.624 1.135c-.837.42-1.564.874-2.264 1.314"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M1.008 4.23C.5 4.548.5 5.006 1.006 5.325c.7.443 1.425.903 2.266 1.324c.842.422 1.76.784 2.644 1.135c.638.254 1.551.254 2.188 0c.877-.351 1.786-.715 2.623-1.135s1.564-.874 2.264-1.314c.508-.318.508-.776.002-1.095c-.7-.443-1.424-.903-2.266-1.324c-.841-.422-1.76-.784-2.643-1.135c-.639-.254-1.552-.254-2.188 0c-.878.351-1.786.715-2.624 1.135c-.837.42-1.564.874-2.264 1.314"/></g></symbol><symbol id="i-school" viewBox="0 0 14 14"><g fill="none"><path fill="#fff" d="M7.063 2.699c.895.067 1.7.067 2.596 0c.081-.74.081-1.41 0-2.149a17 17 0 0 0-2.596 0a9.5 9.5 0 0 0 0 2.149"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M7.063 2.699c.895.067 1.7.067 2.596 0c.081-.74.081-1.41 0-2.149a17 17 0 0 0-2.596 0a9.5 9.5 0 0 0 0 2.149"/><path fill="var(--ic-fill)" d="M3.742 8.047c-.748.017-1.215.04-1.981.068c-.561.021-1.036.426-1.112.979c-.199 1.459-.199 1.862 0 3.321c.076.553.55.958 1.112.979c3.78.141 6.697.141 10.478 0c.561-.022 1.036-.426 1.111-.979c.2-1.459.2-1.862 0-3.321c-.075-.553-.55-.958-1.11-.979c-.767-.028-1.23-.051-1.978-.068a46 46 0 0 0-.057-.942C10.027 3.35 3.978 3.34 3.8 7.099q-.034.487-.057.948"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M3.742 8.047c-.748.017-1.215.04-1.981.068c-.561.021-1.036.426-1.112.979c-.199 1.459-.199 1.862 0 3.321c.076.553.55.958 1.112.979c3.78.141 6.697.141 10.478 0c.561-.022 1.036-.426 1.111-.979c.2-1.459.2-1.862 0-3.321c-.075-.553-.55-.958-1.11-.979c-.767-.028-1.23-.051-1.978-.068a46 46 0 0 0-.057-.942C10.027 3.35 3.978 3.34 3.8 7.099q-.034.487-.057.948m3.259-6.422v2.66M3.764 7.696v5.762M7 11.259V13.5m3.236-5.804v5.762"/><path fill="#fff" d="M7 8.592c.763 0 1.192-.427 1.192-1.185S7.762 6.222 7 6.222c-.763 0-1.192.427-1.192 1.185S6.237 8.592 7 8.592"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M7 8.592c.763 0 1.192-.427 1.192-1.185S7.762 6.222 7 6.222c-.763 0-1.192.427-1.192 1.185S6.237 8.592 7 8.592"/></g></symbol><symbol id="i-book-reading" viewBox="0 0 14 14"><g fill="none"><path fill="var(--ic-fill)" fill-rule="evenodd" d="M5.905 11.154c.192.208.342.37.74.37c.399 0 .549-.162.74-.37c.114-.123.243-.263.446-.393c.95-.613 2.41-1.333 3.573-1.474c.403-.04.681-.404.755-.758c.493-2.386.499-4.7 0-7.086c-.1-.474-.464-.814-.967-.75c-1.751.26-3.353 1.04-4.547 2.215C5.452 1.733 3.85.952 2.1.692c-.503-.063-.868.277-.967.751c-.5 2.386-.493 4.7 0 7.086c.073.354.351.718.755.758c1.163.141 2.623.861 3.573 1.474c.203.13.331.27.445.393" clip-rule="evenodd"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M6.645 3.144A8.24 8.24 0 0 0 1.897.558C1.372.483.944.909.887 1.435c-.297 2.786-.3 4.344 0 7.13a.91.91 0 0 0 .789.886a8.2 8.2 0 0 1 2.9.968m2.07-5.657V3.144m5.757 5.421c.348-2.784.367-4.346 0-7.13c-.044-.334-.485-.951-1.01-.877a8.24 8.24 0 0 0-4.747 2.586"/><path fill="#fff" d="M6.825 7.355v4.096l-.5.214a1.99 1.99 0 0 0-1.212 1.786h8.212c.173-2.092-1.744-3.473-4-3.473V7.355a1.25 1.25 0 0 0-2.5 0"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M13.325 13.45c.173-2.09-1.744-3.472-4-3.472V7.355a1.25 1.25 0 0 0-2.5 0v4.096l-.5.214a1.99 1.99 0 0 0-1.212 1.786"/></g></symbol><symbol id="i-screwdriver-wrench" viewBox="0 0 14 14"><g fill="none"><path fill="var(--ic-fill)" d="M.885 11.646c.05.953.78 1.847 1.734 1.854h.052c.954-.007 1.684-.901 1.734-1.854q.025-.44.026-.89c0-.586-.039-1.157-.08-1.71c-.034-.476-.395-.87-.87-.908a10.5 10.5 0 0 0-1.67 0c-.476.037-.838.432-.873.908c-.04.553-.08 1.124-.08 1.71q.002.45.027.89"/><path fill="#fff" d="M1.402 2.68c.016.686.556 1.261 1.243 1.261s1.227-.575 1.243-1.261c.01-.424.006-.842-.011-1.268a.936.936 0 0 0-.88-.902a7 7 0 0 0-.705 0a.936.936 0 0 0-.879.902c-.017.426-.02.844-.01 1.268"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M1.402 2.68c.016.686.556 1.261 1.243 1.261v0c.687 0 1.227-.575 1.243-1.261c.01-.424.006-.842-.011-1.268a.936.936 0 0 0-.88-.902a7 7 0 0 0-.705 0a.936.936 0 0 0-.879.902c-.017.426-.02.844-.01 1.268m1.242 5.292V3.968"/><path fill="var(--ic-fill)" d="M7.971.64c0 2 .548 2.494 1.521 2.494c.974 0 1.521-.494 1.521-2.494c0-.08.074-.138.15-.116c1.397.4 2.159 1.393 2.159 2.872c0 1.388-.671 2.347-1.909 2.791a.11.11 0 0 0-.072.11c.038.657.071 2.083.071 2.774s-.033 2.133-.07 2.79c-.046.783-.61 1.506-1.39 1.594a4.2 4.2 0 0 1-.92 0c-.779-.088-1.344-.811-1.388-1.594c-.038-.657-.071-2.1-.071-2.79s.033-2.117.07-2.774a.11.11 0 0 0-.071-.11c-1.238-.444-1.91-1.403-1.91-2.791c0-1.48.763-2.471 2.16-2.872a.118.118 0 0 1 .15.116"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M.885 11.646c.05.953.78 1.847 1.734 1.854h.052c.954-.007 1.684-.901 1.734-1.854q.025-.44.026-.89c0-.586-.039-1.157-.08-1.71c-.034-.476-.395-.87-.87-.908a10.5 10.5 0 0 0-1.67 0c-.476.037-.838.432-.873.908c-.04.553-.08 1.124-.08 1.71q.002.45.027.89M7.971.64c0 2 .548 2.494 1.521 2.494c.974 0 1.521-.494 1.521-2.494c0-.08.074-.138.15-.116c1.397.4 2.159 1.393 2.159 2.872c0 1.388-.671 2.347-1.909 2.791a.11.11 0 0 0-.072.11c.038.657.071 2.083.071 2.774s-.033 2.133-.07 2.79c-.046.783-.61 1.506-1.39 1.594a4.2 4.2 0 0 1-.92 0c-.779-.088-1.344-.811-1.388-1.594c-.038-.657-.071-2.1-.071-2.79s.033-2.117.07-2.774a.11.11 0 0 0-.071-.11c-1.238-.444-1.91-1.403-1.91-2.791c0-1.48.763-2.471 2.16-2.872a.118.118 0 0 1 .15.116"/></g></symbol><symbol id="i-theater-mask" viewBox="0 0 14 14"><g fill="none"><path fill="var(--ic-fill)" fill-rule="evenodd" d="M8.935 4.167a8.5 8.5 0 0 0-3.607.128l-.63 2.522a5.75 5.75 0 0 0 .136 3.269h-.005a1.96 1.96 0 0 1-.888-.23A5.75 5.75 0 0 1 .833 4.674l.03-2.6a8.54 8.54 0 0 1 8.096.098l-.024 1.996Z" clip-rule="evenodd"/><path fill="#fff" d="M8.248 13.02a1.96 1.96 0 0 1-1.728-.44a5.75 5.75 0 0 1-1.823-5.763l.631-2.522a8.54 8.54 0 0 1 7.853 1.97l-.63 2.514a5.76 5.76 0 0 1-4.303 4.242Z"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M8.248 13.02a1.96 1.96 0 0 1-1.728-.44a5.75 5.75 0 0 1-1.823-5.763l.631-2.522a8.54 8.54 0 0 1 7.853 1.97l-.63 2.514a5.76 5.76 0 0 1-4.303 4.242Z"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M9.642 8.171c.319-.142.757-.073.989.043m-3.018-.576c-.206-.306-.617-.41-.872-.37"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M4.829 10.086a1.96 1.96 0 0 1-.888-.23A5.75 5.75 0 0 1 .833 4.674l.03-2.6a8.54 8.54 0 0 1 8.096.098l-.024 1.993"/></g></symbol><symbol id="i-dictionary-language-book" viewBox="0 0 14 14"><g fill="none"><path fill="#fff" fill-rule="evenodd" d="M12.06 10.285c-.618.24-1.091.713-1.091 1.473s.473 1.233 1.092 1.474a1.75 1.75 0 0 1-.747.194a106 106 0 0 1-7.886 0c-.96-.035-1.495-.767-1.495-1.668s.535-1.633 1.495-1.668a106 106 0 0 1 7.886 0c.27.01.528.08.747.194" clip-rule="evenodd"/><path fill="var(--ic-fill)" fill-rule="evenodd" d="M1.935 11.67c.034-.861.565-1.546 1.493-1.58a106 106 0 0 1 7.886 0c.269.01.524.078.742.192c.215-2.546.143-5.038-.085-7.582A2.2 2.2 0 0 0 10.096.727a21.2 21.2 0 0 0-6.184 0A2.2 2.2 0 0 0 2.038 2.7c-.27 2.999-.283 5.964-.103 8.97" clip-rule="evenodd"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M12.06 10.285c-.618.24-1.091.713-1.091 1.473s.473 1.233 1.092 1.474a1.75 1.75 0 0 1-.747.194a106 106 0 0 1-7.886 0c-.96-.035-1.495-.767-1.495-1.668s.535-1.633 1.495-1.668a106 106 0 0 1 7.886 0c.27.01.528.08.747.194"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M12.056 10.282a1.75 1.75 0 0 0-.742-.192a106 106 0 0 0-7.886 0c-.928.034-1.459.719-1.493 1.58c-.18-3.006-.167-5.971.103-8.97A2.2 2.2 0 0 1 3.912.727a21.2 21.2 0 0 1 6.184 0A2.2 2.2 0 0 1 11.971 2.7c.228 2.544.3 5.036.085 7.582m0 0s0 0 0 0"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M8.03 4.635h2.27L7.889 8.038h2.552m-6.86-2.086l1.045-3.135A.39.39 0 0 1 5 2.548v0c.17 0 .32.109.374.27l1.045 3.134M3.96 4.817h2.08"/></g></symbol><symbol id="i-calendar-mark" viewBox="0 0 14 14"><g fill="none"><path fill="var(--ic-fill)" d="M1.198 10.525c.161 1.44 1.331 2.582 2.778 2.652c1 .048 2.021.073 3.13.073s2.13-.025 3.13-.073c1.447-.07 2.617-1.212 2.778-2.652c.109-.97.198-1.963.198-2.975s-.09-2.006-.198-2.976c-.161-1.44-1.331-2.582-2.778-2.652c-1-.048-2.021-.073-3.13-.073s-2.13.025-3.13.073c-1.447.07-2.617 1.213-2.778 2.652C1.089 5.544 1 6.537 1 7.55s.09 2.006.198 2.975"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M1.198 10.525c.161 1.44 1.331 2.582 2.778 2.652c1 .048 2.021.073 3.13.073s2.13-.025 3.13-.073c1.447-.07 2.617-1.212 2.778-2.652c.109-.97.198-1.963.198-2.975s-.09-2.006-.198-2.976c-.161-1.44-1.331-2.582-2.778-2.652c-1-.048-2.021-.073-3.13-.073s-2.13.025-3.13.073c-1.447.07-2.617 1.213-2.778 2.652C1.089 5.544 1 6.537 1 7.55s.09 2.006.198 2.975M4.253.75v2.5M9.75.75v2.5M4 6.05h.5m-.5 3h.5m2.25-3h.5m2.25 0h.5m-3.25 3h.5"/></g></symbol><symbol id="i-home-2" viewBox="0 0 14 14"><g fill="none"><path fill="var(--ic-fill)" d="M3.837 12.796h6.326c.67 0 1.24-.488 1.341-1.15c.162-1.051.2-2.117.112-3.176h1.224a.5.5 0 0 0 .422-.768l-.212-.333a20 20 0 0 0-4.785-5.205l-.66-.501a1 1 0 0 0-1.21 0l-.66.501A20 20 0 0 0 .949 7.37l-.211.333a.5.5 0 0 0 .422.768h1.224a13.6 13.6 0 0 0 .112 3.176c.102.662.671 1.15 1.34 1.15Z"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M3.837 12.796h6.326c.67 0 1.24-.488 1.341-1.15c.162-1.051.2-2.117.113-3.176h1.223a.5.5 0 0 0 .422-.768l-.212-.333a20 20 0 0 0-4.785-5.205l-.66-.5a1 1 0 0 0-1.21 0l-.66.5A20 20 0 0 0 .95 7.37l-.212.333a.5.5 0 0 0 .422.768h1.224a13.6 13.6 0 0 0 .112 3.176c.102.662.671 1.15 1.34 1.15Z"/><path fill="#fff" d="M7 8.089c.921 0 1.668.746 1.668 1.667v3.04H5.332v-3.04c0-.92.747-1.667 1.668-1.667"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M7 8.089c.92 0 1.667.746 1.667 1.667v3.04H5.332v-3.04c0-.92.747-1.667 1.668-1.667"/></g></symbol><symbol id="i-music-note-circle" viewBox="0 0 14 14"><g fill="none"><path fill="var(--ic-fill)" d="M7 13.25c4 0 6.25-2.25 6.25-6.25S11 .75 7 .75S.75 3 .75 7S3 13.25 7 13.25"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M7 13.25c4 0 6.25-2.25 6.25-6.25S11 .75 7 .75S.75 3 .75 7S3 13.25 7 13.25m.125-4.759V3.508"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M10.161 6.397c0-1.548-1.345-2.865-2.892-2.888l-.144-.001"/><path fill="#fff" d="M5.683 9.933c.922 0 1.441-.519 1.441-1.442S6.605 7.05 5.683 7.05S4.24 7.569 4.24 8.49s.52 1.442 1.442 1.442"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M5.683 9.933c.922 0 1.441-.519 1.441-1.442S6.605 7.05 5.683 7.05S4.24 7.569 4.24 8.49s.52 1.442 1.442 1.442"/></g></symbol><symbol id="i-user-collaborate-group" viewBox="0 0 14 14"><g fill="none"><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="m2.374 9.907l.024.43a1.9 1.9 0 0 0 1.788 1.789q.697.04 1.383.062M8.601 1.854a48 48 0 0 1 1.464.064c.964.057 1.73.824 1.788 1.788q.029.481.047.957"/><path fill="var(--ic-fill)" d="M3.83 4.585c1.47 0 2.418 1.155 2.418 2.676H1.413c0-1.521.948-2.676 2.417-2.676"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M3.83 4.585c1.47 0 2.418 1.155 2.418 2.676H1.413c0-1.521.948-2.676 2.417-2.676"/><path fill="var(--ic-fill)" d="M10.47 10.262c1.47 0 2.418 1.154 2.418 2.676H8.052c0-1.522.949-2.676 2.418-2.676"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M10.47 10.262c1.47 0 2.418 1.154 2.418 2.676H8.052c0-1.522.949-2.676 2.418-2.676"/><path fill="var(--ic-fill)" d="M3.83 4.585c1.055 0 1.648-.593 1.648-1.647S4.885 1.29 3.83 1.29s-1.647.593-1.647 1.648s.593 1.647 1.647 1.647"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M3.83 4.585c1.055 0 1.648-.593 1.648-1.647S4.885 1.29 3.83 1.29s-1.647.593-1.647 1.648s.593 1.647 1.647 1.647"/><path fill="var(--ic-fill)" d="M10.47 10.262c1.054 0 1.648-.593 1.648-1.647s-.594-1.648-1.648-1.648c-1.055 0-1.648.593-1.648 1.648s.593 1.647 1.648 1.647"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M10.47 10.262c1.054 0 1.648-.593 1.648-1.647s-.594-1.648-1.648-1.648c-1.055 0-1.648.593-1.648 1.648s.593 1.647 1.648 1.647"/></g></symbol><symbol id="i-feather-pen" viewBox="0 0 14 14"><g fill="none"><path fill="var(--ic-fill)" d="M13.166 1.561a10.2 10.2 0 0 0-2.23 0L8.945 4.776L7.719 2.462C3.279 4.674.421 7.984 3.63 11.243s10.48-1.233 9.536-9.682"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M13.166 1.561a10.2 10.2 0 0 0-2.23 0L8.945 4.776L7.719 2.462C3.279 4.674.421 7.984 3.63 11.243s10.48-1.233 9.536-9.682"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M.75 12.393c2.492-1.052 5.727-3.35 6.725-4.921"/></g></symbol><symbol id="i-location-pin-3" viewBox="0 0 14 14"><g fill="none"><path fill="#fff" d="m1.705 10.544l-1.14 2.228a.5.5 0 0 0 .444.728h11.975a.5.5 0 0 0 .443-.731l-1.163-2.231a1 1 0 0 0-.887-.538H2.595a1 1 0 0 0-.89.544"/><path fill="var(--ic-fill)" d="M7.058.5h-.117a4.66 4.66 0 0 0-4.65 4.33c-.086 1.189.183 2.395.905 3.343c.902 1.185 1.819 2.006 3.267 2.976a.965.965 0 0 0 1.073 0c1.449-.97 2.365-1.79 3.268-2.976c.722-.948.99-2.154.905-3.343A4.66 4.66 0 0 0 7.059.5"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M11.31 10h.067a1 1 0 0 1 .887.538l1.163 2.23a.5.5 0 0 1-.443.732H1.009a.5.5 0 0 1-.445-.728l1.14-2.228A1 1 0 0 1 2.596 10h.065"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M7.058.5h-.117a4.66 4.66 0 0 0-4.65 4.33c-.086 1.189.183 2.395.905 3.343c.902 1.185 1.819 2.006 3.267 2.976a.965.965 0 0 0 1.073 0c1.449-.97 2.365-1.79 3.268-2.976c.722-.948.99-2.154.905-3.343A4.66 4.66 0 0 0 7.059.5"/><path fill="#fff" d="M7 6.5c.96 0 1.5-.54 1.5-1.5S7.96 3.5 7 3.5S5.5 4.04 5.5 5S6.04 6.5 7 6.5"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M7 6.5c.96 0 1.5-.54 1.5-1.5S7.96 3.5 7 3.5S5.5 4.04 5.5 5S6.04 6.5 7 6.5"/></g></symbol><symbol id="i-office-building-1" viewBox="0 0 14 14"><g fill="none"><path fill="var(--ic-fill)" fill-rule="evenodd" d="M1.134 12.36c-.206-2.83-.108-7.181.26-10.207c.086-.71.581-1.286 1.284-1.418C3.352.61 4.203.5 4.98.5s1.628.11 2.302.235c.703.132 1.198.708 1.285 1.418c.092.763.168 1.611.226 2.498c-.353.148-.69.362-.986.66c-.694.693-.936 1.598-.936 2.439c0 .751.193 1.554.728 2.21q-.304.184-.582.412a5.1 5.1 0 0 0-1.723 2.722a2 2 0 0 0-.031.156H2.109a.97.97 0 0 1-.975-.89" clip-rule="evenodd"/><path fill="#fff" d="M10.247 9.375c1.04 0 1.624-.585 1.624-1.625s-.585-1.625-1.625-1.625s-1.625.585-1.625 1.625s.585 1.625 1.625 1.625"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M2.272 13.25h-.176a.97.97 0 0 1-.975-.89c-.207-2.83-.108-7.18.26-10.207c.087-.71.583-1.286 1.287-1.417C3.344.61 4.199.5 4.98.5s1.636.11 2.313.236c.703.13 1.198.709 1.278 1.42c.074.665.137 1.214.195 2.031M3.737 2.853h2.486M3.737 4.98h2.486M.5 13.25h4.375"/><path fill="#fff" d="M12.368 11.727a3.35 3.35 0 0 1 1.132 1.788c-2.541.651-3.966.642-6.507 0a3.352 3.352 0 0 1 5.375-1.788"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M13.5 13.5a3.352 3.352 0 0 0-6.507 0m3.254-4.125c1.04 0 1.624-.585 1.624-1.625s-.585-1.625-1.625-1.625s-1.625.585-1.625 1.625s.585 1.625 1.625 1.625"/></g></symbol><symbol id="i-phone" viewBox="0 0 14 14"><g fill="none"><path fill="var(--ic-fill)" d="M9.176 1.48c.71-.596 1.769-.51 2.307.244c.144.201.315.441.61.81a3.51 3.51 0 0 1-.006 4.366c-.752.932-1.54 1.873-2.422 2.754c-.882.882-1.823 1.67-2.755 2.423a3.51 3.51 0 0 1-4.366.005c-.393-.314-.639-.485-.847-.634c-.728-.52-.83-1.54-.261-2.23c.449-.547.95-1.067 1.432-1.576c.384-.405 1.026-.431 1.463-.083c.117.094.263.217.558.494c1.45-.861 2.329-1.75 3.175-3.174a9 9 0 0 1-.499-.564c-.348-.436-.322-1.076.085-1.457c.497-.464 1.002-.94 1.526-1.378"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M9.176 1.48c.71-.596 1.769-.51 2.307.244c.144.201.315.441.61.81a3.51 3.51 0 0 1-.006 4.366c-.752.932-1.54 1.873-2.422 2.754c-.882.882-1.823 1.67-2.755 2.423a3.51 3.51 0 0 1-4.366.005c-.393-.314-.639-.485-.847-.634c-.728-.52-.83-1.54-.261-2.23c.449-.547.95-1.067 1.432-1.576c.384-.405 1.026-.431 1.463-.083c.117.094.263.217.558.494c1.45-.861 2.329-1.75 3.175-3.174a9 9 0 0 1-.499-.564c-.348-.436-.322-1.076.085-1.457c.497-.464 1.002-.94 1.526-1.378"/></g></symbol><symbol id="i-mail-send-envelope" viewBox="0 0 14 14"><g fill="none"><path fill="var(--ic-fill)" d="M1.032 10.537a2.09 2.09 0 0 0 1.852 1.814c1.329.14 2.705.286 4.116.286s2.787-.147 4.116-.286a2.09 2.09 0 0 0 1.852-1.814c.142-1.144.282-2.326.282-3.537s-.14-2.393-.282-3.537a2.09 2.09 0 0 0-1.852-1.815C9.787 1.51 8.41 1.364 7 1.364s-2.787.147-4.116.286a2.09 2.09 0 0 0-1.852 1.814C.89 4.607.75 5.79.75 7s.14 2.393.282 3.537"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M1.032 10.537a2.09 2.09 0 0 0 1.852 1.814c1.329.14 2.705.286 4.116.286s2.787-.147 4.116-.286a2.09 2.09 0 0 0 1.852-1.814c.142-1.144.282-2.326.282-3.537s-.14-2.393-.282-3.537a2.09 2.09 0 0 0-1.852-1.815C9.787 1.51 8.41 1.364 7 1.364s-2.787.147-4.116.286a2.09 2.09 0 0 0-1.852 1.814C.89 4.607.75 5.79.75 7s.14 2.393.282 3.537"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="m1.06 3.204l4.702 3.708a2 2 0 0 0 2.476 0l4.702-3.708"/></g></symbol><symbol id="i-facebook-1" viewBox="0 0 14 14"><g fill="none"><path fill="var(--ic-fill)" d="M3.844 12.8a3.006 3.006 0 0 1-2.643-2.65C1.092 9.129 1 8.08 1 7.012s.092-2.117.201-3.138a3.006 3.006 0 0 1 2.643-2.65C4.871 1.112 5.925 1.013 7 1.013s2.13.099 3.156.213a3.006 3.006 0 0 1 2.642 2.65c.11 1.02.202 2.069.202 3.137s-.092 2.117-.201 3.138a3.006 3.006 0 0 1-2.643 2.65a43 43 0 0 1-1.716.16V9.892h1.92v-2.4H8.44v-.96c0-.53.43-.96.96-.96h.96v-1.44a.96.96 0 0 0-.96-.96h-.48a2.88 2.88 0 0 0-2.88 2.88v1.44H4.12v2.4h1.92v3.096a35 35 0 0 1-2.196-.188"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M3.844 12.8a3.006 3.006 0 0 1-2.643-2.65C1.092 9.129 1 8.08 1 7.012s.092-2.117.201-3.138a3.006 3.006 0 0 1 2.643-2.65C4.871 1.112 5.925 1.013 7 1.013s2.13.099 3.156.213a3.006 3.006 0 0 1 2.642 2.65c.11 1.02.202 2.069.202 3.137s-.092 2.117-.201 3.138a3.006 3.006 0 0 1-2.643 2.65a43 43 0 0 1-1.716.16V9.892h1.92v-2.4H8.44v-.96c0-.53.43-.96.96-.96h.96v-1.44a.96.96 0 0 0-.96-.96h-.48a2.88 2.88 0 0 0-2.88 2.88v1.44H4.12v2.4h1.92v3.096a35 35 0 0 1-2.196-.188"/></g></symbol><symbol id="i-youtube" viewBox="0 0 14 14"><g fill="none"><path fill="#fff" d="M6.784 9.26C8.008 8.604 9.595 7.632 9.595 7S8.008 5.396 6.784 4.74c-.643-.344-1.393.132-1.393.861v2.798c0 .729.75 1.205 1.393.86"/><path fill="var(--ic-fill)" fill-rule="evenodd" d="M3.94 11.78c-1.44-.13-2.633-1.26-2.8-2.696A18 18 0 0 1 1 7c0-.706.06-1.402.14-2.084c.167-1.435 1.36-2.566 2.8-2.697c.996-.09 2.018-.167 3.06-.167s2.064.077 3.06.167c1.44.131 2.633 1.262 2.8 2.697c.08.682.14 1.378.14 2.084s-.06 1.402-.14 2.084c-.167 1.435-1.36 2.566-2.8 2.697c-.996.09-2.018.167-3.06.167s-2.064-.076-3.06-.167M9.595 7c0 .632-1.587 1.604-2.812 2.26c-.642.344-1.393-.132-1.393-.861V5.601c0-.729.75-1.205 1.393-.86C8.008 5.395 9.595 6.367 9.595 7" clip-rule="evenodd"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M1.14 9.084c.167 1.435 1.36 2.566 2.8 2.697c.996.09 2.018.167 3.06.167s2.064-.077 3.06-.167c1.44-.13 2.633-1.262 2.8-2.697c.08-.682.14-1.378.14-2.084s-.06-1.402-.14-2.084c-.167-1.435-1.36-2.566-2.8-2.697c-.996-.09-2.018-.167-3.06-.167s-2.064.077-3.06.167c-1.44.131-2.633 1.262-2.8 2.697A18 18 0 0 0 1 7c0 .706.06 1.402.14 2.084"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M6.784 9.26C8.008 8.604 9.595 7.632 9.595 7S8.008 5.396 6.784 4.74c-.643-.344-1.393.132-1.393.861v2.798c0 .729.75 1.205 1.393.86"/></g></symbol><symbol id="i-news-paper" viewBox="0 0 14 14"><g fill="none"><path fill="var(--ic-fill)" d="M2.716 12.552c.892.124 1.81.24 2.749.24c1.24 0 2.903-.048 4.123-.123a90 90 0 0 0 1.853-.135a1.864 1.864 0 0 0 1.713-1.753c.093-1.703.129-3.53.138-5.315a.996.996 0 0 0-.998-1h-2.189c-.054-.669-.119-1.327-.176-1.97a1.04 1.04 0 0 0-.893-.933c-1.145-.156-2.341-.354-3.571-.354s-2.426.198-3.572.354c-.477.066-.85.452-.893.932C.872 3.937.706 5.446.706 7c0 1.26.11 2.489.219 3.678a2.096 2.096 0 0 0 1.791 1.874"/><path fill="#fff" d="M3.442 6.46a.52.52 0 0 0 .469.444c.512.046 1.046.1 1.595.1c.55 0 1.083-.054 1.596-.1a.52.52 0 0 0 .468-.444c.053-.369.11-.752.11-1.145s-.057-.776-.11-1.145a.52.52 0 0 0-.468-.445c-.513-.045-1.047-.1-1.596-.1s-1.083.055-1.595.1a.52.52 0 0 0-.469.445c-.053.369-.11.752-.11 1.145s.057.776.11 1.145"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M3.442 6.46a.52.52 0 0 0 .469.444c.512.046 1.046.1 1.595.1c.55 0 1.083-.054 1.596-.1a.52.52 0 0 0 .468-.444c.053-.369.11-.752.11-1.145s-.057-.776-.11-1.145a.52.52 0 0 0-.468-.445c-.513-.045-1.047-.1-1.596-.1s-1.083.055-1.595.1a.52.52 0 0 0-.469.445c-.053.369-.11.752-.11 1.145s.057.776.11 1.145m3.871 3.01H3.648"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M10.043 10.439c.095-1.137.18-2.325.18-3.439c0-1.554-.166-3.063-.294-4.505a1.04 1.04 0 0 0-.893-.932c-1.145-.156-2.341-.354-3.571-.354s-2.426.198-3.572.354c-.477.066-.85.452-.893.932C.872 3.937.706 5.446.706 7c0 1.26.11 2.489.219 3.678a2.096 2.096 0 0 0 1.791 1.874c.892.124 1.81.24 2.749.24c1.24 0 2.903-.048 4.123-.123a90 90 0 0 0 1.853-.135a1.864 1.864 0 0 0 1.713-1.753c.093-1.703.129-3.53.138-5.315a.996.996 0 0 0-.998-1h-2.189"/></g></symbol><symbol id="i-blank-calendar" viewBox="0 0 14 14"><g fill="none"><path fill="#fff" d="M3.976 13.177c1 .048 2.021.073 3.13.073s2.13-.025 3.13-.073c1.447-.07 2.617-1.212 2.778-2.652c.109-.97.198-1.963.198-2.975c0-.693-.042-1.377-.103-2.05H1.103A23 23 0 0 0 1 7.55c0 1.012.09 2.006.198 2.975c.161 1.44 1.331 2.582 2.778 2.652"/><path fill="var(--ic-fill)" d="M13.014 4.574q.052.46.095.926H1.103q.042-.466.095-.926c.161-1.44 1.331-2.582 2.778-2.652c1-.048 2.021-.073 3.13-.073s2.13.025 3.13.073c1.447.07 2.617 1.213 2.778 2.652"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M1.198 10.525c.161 1.44 1.331 2.582 2.778 2.652c1 .048 2.021.073 3.13.073s2.13-.025 3.13-.073c1.447-.07 2.617-1.212 2.778-2.652c.109-.97.198-1.963.198-2.975s-.09-2.006-.198-2.976c-.161-1.44-1.331-2.582-2.778-2.652c-1-.048-2.021-.073-3.13-.073s-2.13.025-3.13.073c-1.447.07-2.617 1.213-2.778 2.652C1.089 5.544 1 6.537 1 7.55s.09 2.006.198 2.975M4.253.75v2.5M9.75.75v2.5M1.103 5.5h12.006"/></g></symbol><symbol id="i-pdf-reader-application" viewBox="0 0 14 14"><path fill="none" stroke="var(--ic-ink)" d="M4.388.651c2.287-.698 1.722 3.12.658 6.747c-1.03 3.51-2.643 7.117-4.051 5.73c-1.704-1.68 1.9-3.096 5.705-4.25c3.498-1.061 7.351-1.64 6.658.551c-.622 1.963-3.318-.194-6.065-2.774C4.61 4.138 2.233 1.31 4.388.651Z"/></symbol><symbol id="i-download-arrow" viewBox="0 0 14 14"><g fill="none"><path fill="var(--ic-fill)" d="M2.401 3.245C3.521 5.339 5.675 9.017 7 9.017c1.324 0 3.479-3.678 4.599-5.772c.347-.65-.13-1.417-.867-1.417H3.267c-.737 0-1.214.766-.866 1.417"/><path stroke="var(--ic-ink)" stroke-linecap="round" d="M.5 12.172h13"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M2.401 3.245C3.521 5.339 5.675 9.017 7 9.017c1.324 0 3.479-3.678 4.599-5.772c.347-.65-.13-1.417-.867-1.417H3.267c-.737 0-1.214.766-.866 1.417"/></g></symbol><symbol id="i-paperclip-1" viewBox="0 0 14 14"><path fill="none" stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M7 5.022L4.525 7.497a1.5 1.5 0 0 0 2.121 2.121l4.066-4.066a2.75 2.75 0 1 0-3.889-3.889l-4.42 4.42a4 4 0 1 0 5.658 5.656l4.95-4.95"/></symbol><symbol id="i-text-file" viewBox="0 0 14 14"><g fill="none"><path fill="var(--ic-fill)" d="M12.374 11.084a65 65 0 0 0 .105-5.767a1.9 1.9 0 0 0-.367-1.083c-.88-1.198-1.58-1.943-2.735-2.834a1.88 1.88 0 0 0-1.107-.387A58 58 0 0 0 7 1c-1.357 0-2.452.04-3.584.119a1.92 1.92 0 0 0-1.79 1.797A65 65 0 0 0 1.5 7c0 1.4.043 2.766.126 4.084c.06.964.826 1.731 1.79 1.797C4.548 12.96 5.643 13 7 13s2.452-.04 3.584-.119a1.92 1.92 0 0 0 1.79-1.797"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M12.374 11.084a65 65 0 0 0 .105-5.767a1.9 1.9 0 0 0-.367-1.083c-.88-1.198-1.58-1.943-2.735-2.834a1.88 1.88 0 0 0-1.107-.387A58 58 0 0 0 7 1c-1.357 0-2.452.04-3.584.119a1.92 1.92 0 0 0-1.79 1.797A65 65 0 0 0 1.5 7c0 1.4.043 2.766.126 4.084c.06.964.826 1.731 1.79 1.797C4.548 12.96 5.643 13 7 13s2.452-.04 3.584-.119a1.92 1.92 0 0 0 1.79-1.797m-7.28-4.068h3.812M5.094 9.922h3.8M5.094 4h2.3"/></g></symbol><symbol id="i-file-bookmark" viewBox="0 0 14 14"><g fill="none"><path fill="var(--ic-fill)" d="M12.5 7c0 1.4-.043 2.766-.126 4.084a1.92 1.92 0 0 1-1.79 1.797A50 50 0 0 1 7 13a50 50 0 0 1-3.584-.119a1.92 1.92 0 0 1-1.79-1.797C1.543 9.766 1.5 8.4 1.5 7s.043-2.766.126-4.084a1.92 1.92 0 0 1 1.79-1.797q.293-.02.584-.037v5.71a.5.5 0 0 0 .854.354L6 6l1.146 1.146A.5.5 0 0 0 8 6.793V1.008l.27.005c.4.009.79.142 1.107.387c1.155.89 1.855 1.636 2.735 2.834c.23.314.357.693.367 1.083Q12.5 6.149 12.5 7"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M12.374 11.084a65 65 0 0 0 .105-5.767a1.9 1.9 0 0 0-.367-1.083c-.88-1.198-1.58-1.943-2.735-2.834a1.88 1.88 0 0 0-1.107-.387A58 58 0 0 0 7 1c-1.357 0-2.452.04-3.584.119a1.92 1.92 0 0 0-1.79 1.797A65 65 0 0 0 1.5 7c0 1.4.043 2.766.126 4.084c.06.964.826 1.731 1.79 1.797C4.548 12.96 5.643 13 7 13s2.452-.04 3.584-.119a1.92 1.92 0 0 0 1.79-1.797"/><path fill="#fff" d="M4 1.082v5.71a.5.5 0 0 0 .854.354L6 6l1.146 1.146A.5.5 0 0 0 8 6.793V1.008Q7.522 1 7 1c-1.123 0-2.066.028-3 .082"/><path stroke="var(--ic-ink)" stroke-linecap="round" stroke-linejoin="round" d="M4 1.082v5.71a.5.5 0 0 0 .854.354L6 6l1.146 1.146A.5.5 0 0 0 8 6.793V1.008Q7.522 1 7 1c-1.123 0-2.066.028-3 .082"/></g></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="dm" d="M0-5L5 0 0 5-5 0ZM44-5L49 0 44 5 39 0ZM0 39L5 44 0 49-5 44ZM44 39L49 44 44 49 39 44Z"/>
+    <g id="star"><rect x="12" y="12" width="20" height="20"/><rect x="12" y="12" width="20" height="20" transform="rotate(45 22 22)"/></g>
+    <pattern id="zA" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="#edf5ff"/><use href="#star" fill="#145dff"/><rect x="18" y="18" width="8" height="8" fill="#ffd528" transform="rotate(45 22 22)"/><use href="#dm" fill="#88c0ff"/></pattern>
+    <pattern id="zB" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="#ffd528"/><use href="#star" fill="#fff"/><rect x="18" y="18" width="8" height="8" fill="#145dff" transform="rotate(45 22 22)"/><use href="#dm" fill="#0f38be"/></pattern>
+    <pattern id="zC" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="#133495"/><use href="#star" fill="#b9d8ff"/><rect x="18" y="18" width="8" height="8" fill="#ffd528" transform="rotate(45 22 22)"/><use href="#dm" fill="#2879ff"/></pattern>
+    <symbol id="thumb18" viewBox="0 0 210 297">
+      <rect width="210" height="297" fill="#fff"/>
+      <rect width="210" height="92" fill="url(#zA)"/>
+      <rect y="92" width="210" height="205" fill="#145dff"/>
+      <rect x="18" y="114" width="34" height="4" fill="#ffd528"/>
+      <g fill="#fff" font-family="Zilla Slab, Georgia, serif" font-weight="700" font-size="25"><text x="18" y="148">Le Maroc</text><text x="18" y="175">aujourd'hui</text><text x="18" y="202">et demain</text></g>
+      <text x="18" y="226" fill="#ffd528" font-family="IBM Plex Sans, sans-serif" font-weight="600" font-size="9" letter-spacing=".8">VOYAGE D'ÉTUDE · JUIN 2018</text>
+      <g transform="translate(18 250) scale(.55)" fill="none" stroke="#fff" stroke-width="3"><path d="M5 46V23A13 13 0 1 1 31 23V46"/><path d="M11 46V25A7 7 0 1 1 25 25V46"/><circle cx="18" cy="13" r="3" fill="#ffd528" stroke="none"/></g>
+      <text x="44" y="270" fill="#fff" font-family="Zilla Slab, Georgia, serif" font-weight="700" font-size="14">AJM</text>
+      <text x="192" y="284" text-anchor="end" fill="#b9d8ff" font-family="IBM Plex Sans, sans-serif" font-size="7">Les Amis du Judaïsme Marocain</text>
+    </symbol>
+  </defs>
+</svg>
+<a class="skip" href="#contenu">Aller au contenu</a>
+
+<div class="dstrip"><div class="wrap pad">
+  <b>Démo <span>·</span> Documents et brochures</b>
+  <div class="tabs" role="tablist" aria-label="Vue de la démo">
+    <button type="button" role="tab" id="t-projet" aria-controls="vue-projet" aria-selected="true" data-v="projet">Page projet</button>
+    <button type="button" role="tab" id="t-article" aria-controls="vue-article" aria-selected="false" data-v="article" tabindex="-1">Article</button>
+    <button type="button" role="tab" id="t-payload" aria-controls="vue-payload" aria-selected="false" data-v="payload" tabindex="-1">Payload (admin)</button>
+  </div>
+</div></div>
+
+<!-- ============ VUE 1 : PAGE PROJET ============ -->
+<div class="view" id="vue-projet" role="tabpanel" aria-labelledby="t-projet">
+<header class="hero on-brand" style="padding-bottom:clamp(48px,6vw,80px)">
+    <div class="top wrap pad">
+    <a class="brand" href="#" aria-label="AJM, accueil">
+      <svg class="mark" viewBox="0 0 36 46" aria-hidden="true"><path d="M5 46V23A13 13 0 1 1 31 23V46"/><path d="M11 46V25A7 7 0 1 1 25 25V46"/><circle class="dot" cx="18" cy="13" r="3"/></svg>
+      <span><b>AJM</b><small>Les Amis du Judaïsme Marocain</small></span>
+    </a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="#">L'association</a><a href="#" aria-current="page">Projets</a><a href="#">Actualités</a><a href="#">Partenaires</a><a href="#">Contact</a>
+    </nav>
+    <div class="tools">
+      <details class="dd"><summary aria-label="Langue : français">FR <span aria-hidden="true">▾</span></summary>
+        <div class="panel" role="list">
+          <a href="#" role="listitem" aria-current="true"><b>Français</b><span class="cur">actuelle</span></a>
+          <span role="listitem" aria-disabled="true" lang="en">English <em lang="fr">en relecture</em></span>
+          <span role="listitem" aria-disabled="true"><span lang="ar" dir="rtl">العربية</span><em>pas encore</em></span>
+          <span role="listitem" aria-disabled="true"><span lang="he" dir="rtl">עברית</span><em>pas encore</em></span>
+        </div>
+      </details>
+      <details class="dd menu"><summary>Menu</summary>
+        <nav class="panel" aria-label="Navigation mobile"><a href="#">L'association</a><a href="#" aria-current="page">Projets</a><a href="#">Actualités</a><a href="#">Partenaires</a><a href="#">Contact</a></nav>
+      </details>
+    </div>
+  </div>
+  <div class="phead wrap pad">
+    <ol class="crumbs" aria-label="Fil d'Ariane"><li><a href="#">Accueil</a></li><li><a href="#" title="/projets/">Projets</a></li><li><span aria-current="page">MADEM</span></li></ol>
+    <span class="chip">Programme</span>
+    <h1>Le Maroc aujourd'hui et demain — MADEM</h1>
+    <p class="def">Le Maroc aujourd'hui et demain (MADEM) est un programme de voyages d'étude organisé par l'Association Les Amis du Judaïsme Marocain (AJM) : une semaine au Maroc pour de jeunes juifs d'origine marocaine vivant à l'étranger, qui rencontrent des organismes publics et privés et débattent des réalités politiques, économiques, sociales, culturelles et religieuses du pays.</p>
+    <p class="facts">
+      <span><svg class="ic" aria-hidden="true"><use href="#i-blank-calendar"/></svg><span>Voyages en <time datetime="2016-06">juin 2016</time> et <time datetime="2018-06">juin 2018</time></span></span>
+      <span><svg class="ic" aria-hidden="true"><use href="#i-user-collaborate-group"/></svg>16 puis 18 participants</span>
+      <span><svg class="ic" aria-hidden="true"><use href="#i-text-file"/></svg><a href="#documents" style="color:#fff;text-underline-offset:4px">2 documents PDF</a></span>
+    </p>
+  </div>
+</header>
+
+<main id="contenu">
+<div class="wrap pad layout">
+  <article class="prose" aria-labelledby="q1">
+    <h2 id="q1">Qu'est-ce que le programme MADEM ?</h2>
+    <p class="answer">MADEM réunit chaque fois un petit groupe de jeunes juifs d'origine marocaine vivant à l'étranger pour une semaine d'étude au Maroc.</p>
+    <p>AJM organise et programme le voyage. Les participants découvrent le pays de leurs ancêtres sous ses aspects politique, économique, social, culturel et religieux, et débattent des défis du Maroc contemporain avec les organismes publics et privés qui les reçoivent.</p>
+    <h2>Combien de jeunes ont participé ?</h2>
+    <p class="answer">Seize jeunes ont participé au voyage de juin 2016, et dix-huit à celui de juin 2018, selon les comptes rendus d'AJM.</p>
+    <h2>Qui soutient le programme ?</h2>
+    <p class="answer">Les voyages de 2016 et de 2018 ont été soutenus par le ministère chargé des Marocains résidant à l'étranger et des affaires de la migration.</p>
+    <p class="note">Démo : texte abrégé, rédigé à partir des deux articles du site actuel. Les autres blocs (chiffres clés, articles, presse, sources) suivent la démo Jewish Days. <b>Les deux PDF sont fictifs</b> : titres, tailles et descriptions à remplacer par les documents fournis par AJM.</p>
+  </article>
+  <aside class="aside" aria-label="Fiche du projet">
+    <div class="box">
+      <h2>En bref</h2>
+      <dl>
+        <div><dt>Type</dt><dd>Programme de voyages d'étude</dd></div>
+        <div><dt>Public</dt><dd>Jeunes juifs d'origine marocaine vivant à l'étranger</dd></div>
+        <div><dt>Durée</dt><dd>Une semaine</dd></div>
+        <div><dt>Voyages publiés</dt><dd><a href="#editions">Juin 2016, juin 2018</a></dd></div>
+        <div><dt>Soutien</dt><dd>Ministère chargé des Marocains résidant à l'étranger</dd></div>
+        <div><dt>Documents</dt><dd><a href="#documents">2 PDF à télécharger</a></dd></div>
+      </dl>
+    </div>
+  </aside>
+</div>
+
+<section class="band band-subtle" id="documents" aria-labelledby="doc-title"><div class="wrap pad">
+  <h2 class="sec-title" id="doc-title">Documents du projet</h2>
+  <p class="sec-lead">Brochures et programmes publiés par AJM pour ce projet. Cette page résume l'essentiel ; chaque PDF garde le détail : programme, intervenants, lieux.</p>
+  <ul class="docs" id="docs-projet"></ul>
+  <p class="docs-foot"><span>Documents servis depuis ajm-maroc.org. Taille et langue indiquées avant le téléchargement.</span></p>
+</div></section>
+
+<section class="band" id="editions" aria-labelledby="ed-title"><div class="wrap pad">
+  <h2 class="sec-title" id="ed-title">Les voyages d'étude</h2>
+  <p class="sec-lead">Chaque voyage renvoie à son compte rendu et, quand il existe, à son document.</p>
+  <ol class="tl two-col" style="--color-bg-subtle:var(--color-bg)">
+    <li><div class="tcard">
+      <time class="tdate" datetime="2016-06">Juin 2016</time>
+      <span class="tplace"><svg class="ic" aria-hidden="true"><use href="#i-location-pin-3"/></svg>Maroc</span>
+      <h3>Voyage d'étude 2016</h3>
+      <p>Seize jeunes, une semaine de rencontres avec des organismes publics et privés.</p>
+      <span class="tlinks"><a href="#" title="/actualites/juin-2016-le-maroc-aujourdhui-et-demain/">Compte rendu&nbsp;<span class="arrow">→</span></a><a class="tdoc" href="#documents"><svg class="ic" aria-hidden="true"><use href="#i-text-file"/></svg>Programme (PDF)</a></span>
+    </div></li>
+    <li><div class="tcard">
+      <time class="tdate" datetime="2018-06">Juin 2018</time>
+      <span class="tplace"><svg class="ic" aria-hidden="true"><use href="#i-location-pin-3"/></svg>Maroc</span>
+      <h3>Voyage d'étude 2018</h3>
+      <p>Dix-huit jeunes, une semaine au contact des réalités du Maroc contemporain.</p>
+      <span class="tlinks"><a href="#" data-go="article" title="/actualites/juin-2018-le-maroc-aujourdhui-et-demain/">Compte rendu&nbsp;<span class="arrow">→</span></a><a class="tdoc" href="#documents"><svg class="ic" aria-hidden="true"><use href="#i-text-file"/></svg>Brochure (PDF)</a></span>
+    </div></li>
+  </ol>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap pad">
+  <div class="fgrid">
+    <div>
+      <a class="brand" href="#" aria-label="AJM, accueil"><svg class="mark" viewBox="0 0 36 46" aria-hidden="true"><path d="M5 46V23A13 13 0 1 1 31 23V46"/><path d="M11 46V25A7 7 0 1 1 25 25V46"/><circle class="dot" cx="18" cy="13" r="3"/></svg><span><b>AJM</b></span></a>
+      <p>Association Les Amis du Judaïsme Marocain. Préservation et promotion du patrimoine judéo-marocain depuis 2016.</p>
+    </div>
+    <nav class="fnav" aria-label="Pied de page"><h3>Navigation</h3><a href="#">L'association</a><a href="#">Projets</a><a href="#">Actualités</a><a href="#">Partenaires</a><a href="#">Contact</a></nav>
+    <div><h3>Coordonnées</h3><address>8 rue Abou Inane, 10000 Rabat<br><span class="nw">+212 (0) 537 70 84 52</span><br>ajm.maroc@hotmail.com</address></div>
+    <div class="flang"><h3>Langues</h3><b>Français</b><span>English : bientôt</span><span><span lang="ar" dir="rtl">العربية</span> : bientôt</span><span><span lang="he" dir="rtl">עברית</span> : bientôt</span></div>
+  </div>
+  <div class="legal"><span>© 2026 AJM</span><a href="#">Mentions légales</a><a href="#">Politique de confidentialité</a><span class="credit">Icônes : Streamline Flex Color, CC BY 4.0 (couleurs adaptées)</span></div>
+</div></footer>
+</div>
+
+<!-- ============ VUE 2 : ARTICLE ============ -->
+<div class="view" id="vue-article" role="tabpanel" aria-labelledby="t-article" hidden>
+<header class="hero ahero on-brand">
+    <div class="top wrap pad">
+    <a class="brand" href="#" aria-label="AJM, accueil">
+      <svg class="mark" viewBox="0 0 36 46" aria-hidden="true"><path d="M5 46V23A13 13 0 1 1 31 23V46"/><path d="M11 46V25A7 7 0 1 1 25 25V46"/><circle class="dot" cx="18" cy="13" r="3"/></svg>
+      <span><b>AJM</b><small>Les Amis du Judaïsme Marocain</small></span>
+    </a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a href="#">L'association</a><a href="#" aria-current="page">Projets</a><a href="#">Actualités</a><a href="#">Partenaires</a><a href="#">Contact</a>
+    </nav>
+    <div class="tools">
+      <details class="dd"><summary aria-label="Langue : français">FR <span aria-hidden="true">▾</span></summary>
+        <div class="panel" role="list">
+          <a href="#" role="listitem" aria-current="true"><b>Français</b><span class="cur">actuelle</span></a>
+          <span role="listitem" aria-disabled="true" lang="en">English <em lang="fr">en relecture</em></span>
+          <span role="listitem" aria-disabled="true"><span lang="ar" dir="rtl">العربية</span><em>pas encore</em></span>
+          <span role="listitem" aria-disabled="true"><span lang="he" dir="rtl">עברית</span><em>pas encore</em></span>
+        </div>
+      </details>
+      <details class="dd menu"><summary>Menu</summary>
+        <nav class="panel" aria-label="Navigation mobile"><a href="#">L'association</a><a href="#" aria-current="page">Projets</a><a href="#">Actualités</a><a href="#">Partenaires</a><a href="#">Contact</a></nav>
+      </details>
+    </div>
+  </div>
+  <div class="phead wrap pad ahead">
+    <div>
+      <ol class="crumbs" aria-label="Fil d'Ariane"><li><a href="#">Accueil</a></li><li><a href="#" title="/actualites/">Actualités</a></li><li><span aria-current="page">Juin 2018 : Le Maroc aujourd'hui et demain</span></li></ol>
+      <a class="chip" href="#" data-go="projet" title="/projets/madem/">MADEM</a>
+      <h1>Juin 2018 : Le Maroc aujourd'hui et demain</h1>
+      <p class="ameta"><span><svg class="ic" aria-hidden="true"><use href="#i-blank-calendar"/></svg><time datetime="2018-06">Juin 2018</time></span><span><svg class="ic" aria-hidden="true"><use href="#i-user-collaborate-group"/></svg>18 participants</span></p>
+    </div>
+    <aside class="hdoc" aria-label="Document joint">
+      <a class="hdoc-thumb" href="#" data-pdf="/documents/ajm-madem-voyage-etude-2018.pdf" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 210 297" style="direction:ltr"><use href="#thumb18"/></svg></a>
+      <div>
+        <p class="hdoc-type">Brochure · PDF</p>
+        <p class="hdoc-title" id="hd-t">Le Maroc aujourd'hui et demain — Voyage d'étude 2018</p>
+        <p class="hdoc-meta" id="hd-m"><span>3,2 Mo</span><span>Français</span><span><time datetime="2018-06">Juin 2018</time></span></p>
+        <a class="btn btn-brand hdoc-dl" href="#" data-pdf="/documents/ajm-madem-voyage-etude-2018.pdf" type="application/pdf" hreflang="fr" aria-describedby="hd-t hd-m"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9m-4-4 4 4 4-4M4 14v2.5h12V14"/></svg>Télécharger</a>
+      </div>
+    </aside>
+  </div>
+</header>
+<main class="wrap pad abody">
+  <article class="prose">
+    <p class="answer">AJM a organisé et programmé un voyage d'étude d'une semaine pour dix-huit jeunes juifs d'origine marocaine vivant à l'étranger, désireux de découvrir le pays de leurs ancêtres sous tous ses aspects : politique, économique, social, culturel et religieux.</p>
+    <p>L'objectif : faire connaître à un groupe restreint mais représentatif les réalités du Maroc contemporain, et lui permettre de discuter des défis du pays avec les représentants des organisations publiques et privées qui l'accueillent.</p>
+    <p>Avec le soutien du ministère des Affaires étrangères, en charge des Marocains résidant à l'étranger et des affaires migratoires.</p>
+
+    <div class="projbox"><span>Cet article fait partie du projet <b>Le Maroc aujourd'hui et demain — MADEM</b>.</span><span class="pb-links"><a href="#" data-go="projet" title="/projets/madem/">Voir la page projet&nbsp;<span class="arrow">→</span></a><a href="#" data-go="projet" data-to="documents">Tous les documents du projet&nbsp;<span class="arrow">→</span></a></span></div>
+    <p class="note">Démo : texte de l'article actuel (ID 2014), légèrement réécrit. La brochure du bandeau est la même entrée de la médiathèque que sur la page projet : un seul fichier, aucun doublon. <b>La vignette simule la page 1 du PDF</b> ; sur le site, elle est générée depuis le vrai fichier à l'import. Avec 2 documents ou plus, la carte montre le premier et un lien « Voir les {n} documents » mène à une liste sous l'article.</p>
+  </article>
+</main>
+<footer class="foot"><div class="wrap pad">
+  <div class="fgrid">
+    <div>
+      <a class="brand" href="#" aria-label="AJM, accueil"><svg class="mark" viewBox="0 0 36 46" aria-hidden="true"><path d="M5 46V23A13 13 0 1 1 31 23V46"/><path d="M11 46V25A7 7 0 1 1 25 25V46"/><circle class="dot" cx="18" cy="13" r="3"/></svg><span><b>AJM</b></span></a>
+      <p>Association Les Amis du Judaïsme Marocain. Préservation et promotion du patrimoine judéo-marocain depuis 2016.</p>
+    </div>
+    <nav class="fnav" aria-label="Pied de page"><h3>Navigation</h3><a href="#">L'association</a><a href="#">Projets</a><a href="#">Actualités</a><a href="#">Partenaires</a><a href="#">Contact</a></nav>
+    <div><h3>Coordonnées</h3><address>8 rue Abou Inane, 10000 Rabat<br><span class="nw">+212 (0) 537 70 84 52</span><br>ajm.maroc@hotmail.com</address></div>
+    <div class="flang"><h3>Langues</h3><b>Français</b><span>English : bientôt</span><span><span lang="ar" dir="rtl">العربية</span> : bientôt</span><span><span lang="he" dir="rtl">עברית</span> : bientôt</span></div>
+  </div>
+  <div class="legal"><span>© 2026 AJM</span><a href="#">Mentions légales</a><a href="#">Politique de confidentialité</a><span class="credit">Icônes : Streamline Flex Color, CC BY 4.0 (couleurs adaptées)</span></div>
+</div></footer>
+</div>
+
+<!-- ============ VUE 3 : PAYLOAD ============ -->
+<div class="view" id="vue-payload" role="tabpanel" aria-labelledby="t-payload" hidden>
+<div class="adm">
+  <nav class="adm-nav" aria-label="Navigation de l'administration">
+    <span class="adm-logo"><svg class="mark" viewBox="0 0 36 46" aria-hidden="true"><path d="M5 46V23A13 13 0 1 1 31 23V46"/><path d="M11 46V25A7 7 0 1 1 25 25V46"/><circle class="dot" cx="18" cy="13" r="3"/></svg>AJM · Admin</span>
+    <div><h3>Contenu</h3>
+      <a href="#" aria-current="page">Projets <small>11</small></a>
+      <a href="#">Articles <small>35</small></a>
+      <a href="#">Médiathèque <small>PDF, images</small></a>
+      <a href="#">Presse</a>
+      <a href="#">Partenaires</a>
+    </div>
+    <div><h3>Réglages</h3><a href="#">Site</a><a href="#">Redirections</a></div>
+  </nav>
+  <main class="adm-main" id="adm-contenu">
+    <div class="adm-top">
+      <p class="adm-crumbs">Projets / <b>Le Maroc aujourd'hui et demain — MADEM</b></p>
+      <div class="adm-acts"><span class="loc">Langue : <b>Français</b> ▾</span><a class="abtn" href="#" data-go="projet">Aperçu</a><button class="abtn pri" type="button">Publier les modifications</button></div>
+    </div>
+    <h1 class="adm-title">Le Maroc aujourd'hui et demain — MADEM</h1>
+    <p class="adm-status"><span>Modifié il y a 4 min</span><span class="ok">Grille SEO : 5 / 5</span><span>Indexation : oui</span></p>
+    <div class="adm-tabs" aria-label="Onglets du projet"><span>Contenu</span><span>Faits et preuves</span><span aria-current="true">Documents<em>2</em></span><span>SEO</span></div>
+
+    <div class="adm-grid">
+      <section aria-labelledby="fld-t">
+        <div class="fld-head"><h2 id="fld-t">Documents <code style="font:500 13px var(--font-mono);color:var(--color-fg-muted)">attachments[]</code></h2><p>Brochures, programmes, rapports ou invitations produits pour ce projet ou pour l'une de ses éditions. Le même champ existe sur chaque article.</p></div>
+        <div class="arr">
+          <div class="row">
+            <div class="row-h"><span class="grip" aria-hidden="true">⋮⋮</span><span class="num">1</span><span class="t">Le Maroc aujourd'hui et demain — Voyage d'étude 2018</span><span class="tag">Brochure</span><span class="chev" aria-hidden="true">▴</span></div>
+            <div class="row-b">
+              <div class="f full"><span>Fichier <i>*</i></span>
+                <div class="up"><svg class="upthumb" viewBox="0 0 210 297" aria-hidden="true" style="direction:ltr"><use href="#thumb18"/></svg><span><code>ajm-madem-voyage-etude-2018.pdf</code><small>PDF · 3,2 Mo · importé le 13 décembre 2026</small></span><span class="abtn">Changer</span></div>
+                <span class="hint ok">✓ Nom conforme : ajm-[projet]-[sujet]-[année].pdf</span><span class="hint ok">✓ Vignette générée depuis la page 1 (remplaçable dans la médiathèque)</span>
+              </div>
+              <div class="f full"><span>Titre affiché <i>*</i> <em style="font-style:normal;font-weight:400;color:var(--color-fg-muted)">traduit par langue</em></span><div class="inp">Le Maroc aujourd'hui et demain — Voyage d'étude 2018</div></div>
+              <div class="f"><span>Type de document <i>*</i></span><div class="inp sel">Brochure</div><span class="hint">Brochure, programme, rapport, invitation, dossier de presse, autre</span></div>
+              <div class="f"><span>Date</span><div class="inp sel">Juin 2018</div><span class="hint">Mois et année du document</span></div>
+              <div class="f"><span>Langue du document <i>*</i></span><div class="inp sel">Français</div><span class="hint">Langue du fichier lui-même. Sur la version anglaise du site, il s'affichera « in French ».</span></div>
+              <div class="f"><span>Édition ou article lié</span><div class="inp sel">Juin 2018 : Le Maroc aujourd'hui et demain</div><span class="hint">Facultatif. Affiche « Lié à » sous le document.</span></div>
+              <div class="f full"><span>Description <em style="font-style:normal;font-weight:400;color:var(--color-fg-muted)">160 caractères max</em></span><div class="inp area">Présentation du voyage, programme jour par jour et organismes rencontrés.</div></div>
+            </div>
+          </div>
+          <div class="row"><div class="row-h"><span class="grip" aria-hidden="true">⋮⋮</span><span class="num">2</span><span class="t">Programme du voyage d'étude 2016</span><span class="tag">Programme</span><span class="chev" aria-hidden="true">▾</span></div></div>
+          <button class="abtn add" type="button">+ Ajouter un document</button>
+        </div>
+      </section>
+
+      <aside class="adm-side" aria-label="Aide">
+        <div class="pan">
+          <h3>Avant de joindre un PDF</h3>
+          <ul class="checks">
+            <li><span>Il a été produit <b>pour ce projet ou cette édition</b>, pas seulement parce qu'il le cite.</span></li>
+            <li><span>Les faits importants du PDF sont <b>aussi écrits sur la page</b>.</span></li>
+            <li><span>Nom du fichier en minuscules : <code>ajm-madem-voyage-etude-2018.pdf</code></span></li>
+            <li><span>Titre renseigné dans les propriétés du PDF.</span></li>
+            <li><span>Langue du document choisie.</span></li>
+          </ul>
+        </div>
+        <div class="pan">
+          <h3>Ce fichier est utilisé dans</h3>
+          <ul class="uses">
+            <li><span>Projet MADEM</span><em>ici</em></li>
+            <li><span>Article Juin 2018</span><em>article</em></li>
+          </ul>
+          <p class="hint" style="margin-top:10px">Un seul fichier dans la médiathèque. Le remplacer met à jour les deux pages.</p>
+        </div>
+      </aside>
+    </div>
+
+    <details class="dev">
+      <summary>Pour le développeur : configuration et règles techniques</summary>
+      <div class="devb">
+        <div><h4>Modèle de données</h4><ul>
+          <li>Un seul champ <code>attachments[]</code>, partagé par <code>Projects</code> et <code>Posts</code>, relié à la collection <code>media</code> : un fichier importé une fois, joint partout.</li>
+          <li>Taille et format viennent de la médiathèque (<code>filesize</code>, <code>mimeType</code>) : rien à saisir à la main.</li>
+          <li>Vignette : la page 1 est rendue dans l'admin avec <code>pdfjs-dist</code>, enregistrée comme image (champ <code>thumbnail</code> du PDF), remplaçable à la main. Sans vignette, couverture CSS.</li>
+        </ul></div>
+<pre><span class="c">// src/fields/attachments.ts : utilisé par Projects et Posts</span>
+<span class="k">import</span> type { Field } <span class="k">from</span> <span class="s">'payload'</span>
+
+<span class="k">export const</span> attachments: Field = {
+  name: <span class="s">'attachments'</span>, label: <span class="s">'Documents'</span>, type: <span class="s">'array'</span>,
+  admin: { initCollapsed: <span class="k">true</span> },
+  fields: [
+    { name: <span class="s">'file'</span>, type: <span class="s">'upload'</span>, relationTo: <span class="s">'media'</span>, required: <span class="k">true</span>,
+      filterOptions: { mimeType: { equals: <span class="s">'application/pdf'</span> } } },
+    { name: <span class="s">'title'</span>, type: <span class="s">'text'</span>, required: <span class="k">true</span>, localized: <span class="k">true</span> },
+    { name: <span class="s">'documentType'</span>, type: <span class="s">'select'</span>, required: <span class="k">true</span>, defaultValue: <span class="s">'brochure'</span>,
+      options: [<span class="s">'brochure'</span>, <span class="s">'programme'</span>, <span class="s">'rapport'</span>, <span class="s">'invitation'</span>, <span class="s">'presse'</span>, <span class="s">'autre'</span>] },
+    { name: <span class="s">'date'</span>, type: <span class="s">'date'</span>, admin: { date: { pickerAppearance: <span class="s">'monthOnly'</span> } } },
+    { name: <span class="s">'language'</span>, type: <span class="s">'select'</span>, required: <span class="k">true</span>, defaultValue: <span class="s">'fr'</span>,
+      options: [<span class="s">'fr'</span>, <span class="s">'en'</span>, <span class="s">'ar'</span>, <span class="s">'he'</span>] }, <span class="c">// langue du fichier : non localisé</span>
+    { name: <span class="s">'relatedPost'</span>, type: <span class="s">'relationship'</span>, relationTo: <span class="s">'posts'</span> }, <span class="c">// côté Projects seulement</span>
+    { name: <span class="s">'description'</span>, type: <span class="s">'textarea'</span>, localized: <span class="k">true</span>, maxLength: 160 },
+  ],
+}
+
+<span class="c">// src/app/(frontend)/documents/[filename]/route.ts : URL propre sur le domaine du site</span>
+<span class="c">// publicFilename → média PDF joint à une page publiée → flux du blob (Range, 206)</span>
+<span class="c">// en-têtes : application/pdf, inline, cache 1 h au CDN, X-Robots-Tag ou Link canonical si demandé</span></pre>
+        <div><h4>Diffusion et SEO</h4><ul>
+          <li>Lien public : <code>/documents/&lt;nom-public&gt;.pdf</code> sur ajm-maroc.org, servi en flux par une route dédiée (au-delà de 4,5 Mo, seule une réponse en flux passe sur Vercel). Ne pas activer <code>disablePayloadAccessControl</code> : les liens pointeraient vers le domaine Vercel Blob.</li>
+          <li>PDF de plus de 4,5 Mo : <code>clientUploads: true</code> dans l'adaptateur Vercel Blob (limite des envois serveur sur Vercel), avec Payload ≥ 3.90.0, qui corrige la faille CVE-2026-93363 de cette route.</li>
+          <li>JSON-LD : chaque PDF est un <code>DigitalDocument</code> (<code>@id</code> = son URL) relié au projet par <code>subjectOf</code>. Aucun résultat enrichi Google : cela sert seulement à relier les entités.</li>
+          <li>En-tête <code>Link: rel="canonical"</code> vers la page HTML seulement si le PDF reprend la page mot pour mot. Une brochure au contenu propre reste indexable seule.</li>
+          <li>Ne bloquez pas <code>/documents/</code> dans robots.txt.</li>
+        </ul></div>
+      </div>
+    </details>
+  </main>
+</div>
+</div>
+
+<div class="demo" role="group" aria-label="Options de la démo">
+  <div class="seg" role="group" aria-label="Thème"><span>Thème</span><button type="button" data-t="light" aria-pressed="true">Clair</button><button type="button" data-t="dark" aria-pressed="false">Sombre</button></div>
+  <div class="seg" role="group" aria-label="Sens d'écriture"><span>Sens</span><button type="button" data-r="ltr" aria-pressed="true">LTR</button><button type="button" data-r="rtl" aria-pressed="false">RTL</button></div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebPage","@id":"https://ajm-maroc.org/projets/madem/","url":"https://ajm-maroc.org/projets/madem/","name":"Le Maroc aujourd'hui et demain — MADEM","inLanguage":"fr","mainEntity":{"@id":"https://ajm-maroc.org/projets/madem/#projet"},"publisher":{"@id":"https://ajm-maroc.org/#organization"}},
+ {"@type":"NGO","@id":"https://ajm-maroc.org/#organization","name":"Association Les Amis du Judaïsme Marocain","alternateName":"AJM","url":"https://ajm-maroc.org/"},
+ {"@type":"Project","@id":"https://ajm-maroc.org/projets/madem/#projet","name":"Le Maroc aujourd'hui et demain (MADEM)","url":"https://ajm-maroc.org/projets/madem/","parentOrganization":{"@id":"https://ajm-maroc.org/#organization"},"description":"Programme de voyages d'étude d'une semaine au Maroc, organisé par l'Association Les Amis du Judaïsme Marocain pour de jeunes juifs d'origine marocaine vivant à l'étranger.","subjectOf":[{"@id":"https://ajm-maroc.org/documents/ajm-madem-voyage-etude-2018.pdf"},{"@id":"https://ajm-maroc.org/documents/ajm-madem-programme-voyage-2016.pdf"}]},
+ {"@type":"DigitalDocument","@id":"https://ajm-maroc.org/documents/ajm-madem-voyage-etude-2018.pdf","url":"https://ajm-maroc.org/documents/ajm-madem-voyage-etude-2018.pdf","name":"Le Maroc aujourd'hui et demain — Voyage d'étude 2018","encodingFormat":"application/pdf","inLanguage":"fr","datePublished":"2018-06","about":{"@id":"https://ajm-maroc.org/projets/madem/#projet"},"publisher":{"@id":"https://ajm-maroc.org/#organization"}},
+ {"@type":"DigitalDocument","@id":"https://ajm-maroc.org/documents/ajm-madem-programme-voyage-2016.pdf","url":"https://ajm-maroc.org/documents/ajm-madem-programme-voyage-2016.pdf","name":"Programme du voyage d'étude 2016","encodingFormat":"application/pdf","inLanguage":"fr","datePublished":"2016-06","about":{"@id":"https://ajm-maroc.org/projets/madem/#projet"},"publisher":{"@id":"https://ajm-maroc.org/#organization"}}
+]}
+</script>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const icon=n=>`<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+/* Same Media entry reused by Project.attachments[] and Post.attachments[] */
+const media={
+  m18:{file:"ajm-madem-voyage-etude-2018.pdf",size:"3,2 Mo",z:"zA"},
+  m16:{file:"ajm-madem-programme-voyage-2016.pdf",size:"1,1 Mo",z:"zC"}
+};
+const docs=[
+  {id:"d18",media:"m18",type:"Brochure",title:"Le Maroc aujourd'hui et demain — Voyage d'étude 2018",desc:"Présentation du voyage, programme jour par jour et organismes rencontrés.",lang:"Français",hreflang:"fr",date:"Juin 2018",dt:"2018-06",yr:"2018",linked:{label:"Juin 2018, compte rendu",go:"article"}},
+  {id:"d16",media:"m16",type:"Programme",title:"Programme du voyage d'étude 2016",desc:"Itinéraire de la semaine et liste des rencontres.",lang:"Français",hreflang:"fr",date:"Juin 2016",dt:"2016-06",yr:"2016",linked:{label:"Juin 2016, compte rendu",path:"/actualites/juin-2016-le-maroc-aujourdhui-et-demain/"}}
+];
+const card=(d,scope,showLinked)=>{
+  const m=media[d.media],k=`${scope}-${d.id}`;
+  const linked=showLinked&&d.linked?`<p class="dlink">Lié à : <a href="#"${d.linked.go?` data-go="${d.linked.go}"`:""}${d.linked.path?` title="${esc(d.linked.path)}"`:""}>${esc(d.linked.label)}</a></p>`:"";
+  return `<li class="doc">
+  <div class="cvr" aria-hidden="true"><div class="cover"><svg viewBox="0 0 88 56" preserveAspectRatio="xMidYMid slice"><rect width="88" height="56" fill="url(#${m.z})"/></svg><span class="ln"></span><span class="yr">${esc(d.yr)}</span><span class="fmt">PDF</span></div></div>
+  <div><p class="dtype">${esc(d.type)}</p><h3 id="${k}-t">${esc(d.title)}</h3><p class="ddesc">${esc(d.desc)}</p>
+  <p class="dmeta" id="${k}-m"><span class="pdf">PDF</span><span>${esc(m.size)}</span><span>${esc(d.lang)}</span><span><time datetime="${d.dt}">${esc(d.date)}</time></span></p>${linked}</div>
+  <a class="btn btn-brand dl" href="#" data-pdf="/documents/${esc(m.file)}" type="application/pdf" hreflang="${d.hreflang}" aria-describedby="${k}-t ${k}-m"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9m-4-4 4 4 4-4M4 14v2.5h12V14"/></svg>Télécharger</a>
+</li>`};
+document.getElementById("docs-projet").innerHTML=docs.map(d=>card(d,"p",true)).join("");
+
+/* views */
+const tabs=[...document.querySelectorAll("[role=tab]")];
+const show=(v,to)=>{
+  tabs.forEach(t=>{const on=t.dataset.v===v;t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1;document.getElementById(t.getAttribute("aria-controls")).hidden=!on});
+  history.replaceState(null,"","#vue-"+v);
+  if(to){const el=document.getElementById(to);if(el){el.scrollIntoView({block:"start"});return}}
+  scrollTo(0,0);
+};
+tabs.forEach((t,i)=>{
+  t.addEventListener("click",()=>show(t.dataset.v));
+  t.addEventListener("keydown",e=>{
+    const rtl=document.documentElement.dir==="rtl";
+    const step={ArrowRight:rtl?-1:1,ArrowLeft:rtl?1:-1}[e.key];
+    let j=step?(i+step+tabs.length)%tabs.length:e.key==="Home"?0:e.key==="End"?tabs.length-1:-1;
+    if(j<0)return;e.preventDefault();tabs[j].focus();show(tabs[j].dataset.v)});
+});
+const toast=document.getElementById("toast");let tt;
+document.addEventListener("click",e=>{
+  const go=e.target.closest("[data-go]");
+  if(go){e.preventDefault();show(go.dataset.go,go.dataset.to);return}
+  const pdf=e.target.closest("[data-pdf]");
+  if(pdf){e.preventDefault();toast.innerHTML=`Démo : ce PDF n'est pas en ligne. Sur le site, le bouton ouvrira <code>ajm-maroc.org${esc(pdf.dataset.pdf)}</code>`;toast.hidden=false;clearTimeout(tt);tt=setTimeout(()=>toast.hidden=true,4200)}
+  document.querySelectorAll(".dd[open]").forEach(d=>{if(!d.contains(e.target))d.open=false});
+});
+const start=(location.hash.match(/^#vue-(projet|article|payload)$/)||[])[1];
+if(start&&start!=="projet")show(start);
+
+/* theme + direction */
+const root=document.documentElement;
+const tBtns=[...document.querySelectorAll("[data-t]")],rBtns=[...document.querySelectorAll("[data-r]")];
+const setTheme=t=>{root.dataset.theme=t;tBtns.forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.t===t)))};
+setTheme(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+tBtns.forEach(b=>b.addEventListener("click",()=>setTheme(b.dataset.t)));
+rBtns.forEach(b=>b.addEventListener("click",()=>{root.dir=b.dataset.r;rBtns.forEach(x=>x.setAttribute("aria-pressed",String(x===b)))}));
+}
+</script>
+</body>
+</html>
