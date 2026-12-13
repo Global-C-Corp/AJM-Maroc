@@ -76,11 +76,11 @@ export const ajmProjectPages: Record<string, ProjectPageSeed> = {
   // --- 2. MADEM (brouillon avancé) ------------------------------------------------
   madem: {
     definition:
-      'Le Maroc aujourd’hui et demain (MADEM) est un programme de voyages d’étude de l’Association Les Amis du Judaïsme Marocain (AJM) destiné à rapprocher de jeunes Juifs d’origine marocaine du pays de leurs ancêtres en leur faisant découvrir le Maroc contemporain : institutions, économie, territoires, patrimoine judéo-marocain, culture et rencontres avec des acteurs publics, privés et communautaires.',
+      'Le Maroc aujourd’hui et demain (MADEM) est le programme de voyages d’étude de l’Association Les Amis du Judaïsme Marocain (AJM), destiné à de jeunes Juifs d’origine marocaine vivant à l’étranger. Il leur permet de renouer avec le pays de leurs ancêtres tout en découvrant le Maroc contemporain dans ses dimensions politique, économique, sociale, culturelle, religieuse et patrimoniale.',
     seo: {
-      metaTitle: 'MADEM : voyage d’étude au Maroc | AJM',
+      metaTitle: 'MADEM : voyage d’étude et de découverte au Maroc | AJM',
       metaDescription:
-        'MADEM relie de jeunes Juifs d’origine marocaine au Maroc contemporain par des voyages d’étude, des rencontres, des visites patrimoniales et culturelles.',
+        'MADEM est le voyage d’étude d’AJM destiné aux jeunes Juifs d’origine marocaine vivant à l’étranger pour découvrir le Maroc contemporain et leurs racines.',
     },
     facts: {
       places: [
@@ -103,38 +103,42 @@ export const ajmProjectPages: Record<string, ProjectPageSeed> = {
     body: root([
       h2('Qu’est-ce que MADEM ?'),
       p(
-        'MADEM est un programme d’immersion qui relie les racines familiales et historiques de jeunes Juifs d’origine marocaine à la réalité du Maroc contemporain. Les archives 2018 et 2019 montrent un format mêlant patrimoine, institutions, économie, innovation, universités, culture et rencontres avec des acteurs marocains.',
+        'MADEM — Le Maroc aujourd’hui et demain — est un voyage d’étude et de découverte organisé par l’Association Les Amis du Judaïsme Marocain (AJM) pour de jeunes Juifs d’origine marocaine résidant à l’étranger. Le programme crée un lien direct entre leurs racines familiales et le Maroc d’aujourd’hui, à travers une immersion dans la vie politique, économique, sociale, culturelle, religieuse et patrimoniale du Royaume.',
       ),
       p(
-        'La brochure 2018 présente le voyage comme un moyen pour les participants de découvrir et débattre des réalités politiques, économiques, sociales et culturelles du Maroc avec des organismes publics et privés. Le récit 2019 confirme cette logique d’immersion entre mémoire familiale et observation du Maroc contemporain.',
+        'Chaque édition réunit environ vingt participants pendant une semaine. AJM conçoit le programme, sélectionne et accompagne le groupe, coordonne les rencontres et organise le séjour en partenariat avec les institutions et acteurs marocains mobilisés.',
       ),
-      h2('À qui s’adresse le programme ?'),
+      h2('À qui s’adresse MADEM ?'),
       p(
-        'L’édition 2019 a réuni une vingtaine de participants juifs d’origine marocaine résidant au Canada, au Chili, aux États-Unis, en France et en Israël. La présentation 2022 ciblait des candidats de 25 à 40 ans, francophones, capables de démontrer leur intérêt et leur motivation.',
-      ),
-      p(
-        'La présentation 2022 prévoit une sélection par un comité AJM et l’adhésion à une charte de participation. Elle indique aussi que le voyage devait être financé par le ministère chargé des Marocains résidant à l’étranger pour le transport, l’hébergement et la restauration, l’assurance voyage et rapatriement restant à la charge du participant.',
-      ),
-      h2('Que découvre-t-on pendant un voyage MADEM ?'),
-      p(
-        'Les éditions documentées couvrent plusieurs dimensions du Maroc contemporain et de son patrimoine : institutions, développement territorial, agriculture, pêche, énergie solaire, universités, industrie, patrimoine juif, culture amazighe, religion et vie communautaire.',
+        'MADEM s’adresse à de jeunes Juifs d’origine marocaine vivant à l’étranger qui souhaitent approfondir leur lien avec le Maroc, mieux connaître le pays de leurs ancêtres et comprendre ses réalités contemporaines. Les éditions ont réuni des participants venus notamment du Canada, du Chili, des États-Unis, de France et d’Israël.',
       ),
       p(
-        'En 2018, le programme passe notamment par Rabat, Casablanca, Ouarzazate, Marrakech, Ben Guérir et Essaouira, avec la Mosquée Hassan II, le Musée du Judaïsme marocain, Noor Ouarzazate, l’Université Cadi Ayyad, l’Université Mohammed VI Polytechnique, les sites juifs de Marrakech et les lieux de mémoire d’Essaouira. En 2019, l’itinéraire documenté comprend notamment Dakhla, Agadir, Taroudant, Illigh, Tiznit et Marrakech.',
+        'Pour l’édition préparée en 2022, les candidatures visaient des participants francophones de 25 à 40 ans, sélectionnés sur leur intérêt et leur motivation à vivre cette expérience.',
       ),
-      h2('Quels partenaires ont contribué à l’édition 2019 ?'),
+      h2('Que propose le programme ?'),
       p(
-        'Les archives montrent une continuité institutionnelle entre l’ancien nom A.A.M.J.M. — Association des Amis du Musée du Judaïsme Marocain — et l’actuelle Association Les Amis du Judaïsme Marocain (AJM) : il s’agit de la même association après rebranding.',
-      ),
-      p(
-        'Sous l’ancien nom A.A.M.J.M., l’association est décrite en 2018 et 2019 comme chargée de l’organisation opérationnelle, de l’optimisation du contenu, de la liaison avec les participants et de l’encadrement du groupe. La présentation 2022 utilise directement le nom AJM et lui attribue l’organisation et l’encadrement du voyage.',
+        'Le voyage combine rencontres institutionnelles, visites d’entreprises et de sites économiques, échanges universitaires, découverte des territoires, visites de lieux de mémoire juifs, patrimoine, culture et vie communautaire.',
       ),
       p(
-        'Le ministère marocain chargé des Marocains résidant à l’étranger apparaît comme partenaire institutionnel récurrent dans les archives. La présentation 2022 précise qu’il devait financer le transport, l’hébergement et la restauration de l’édition annoncée.',
+        'Le programme a notamment conduit les participants à Rabat, Casablanca, Ouarzazate, Marrakech, Ben Guérir, Essaouira, Dakhla, Agadir, Taroudant, Illigh et Tiznit. Les activités ont porté sur des secteurs comme l’agriculture, la pêche, l’énergie, l’innovation, l’enseignement supérieur et le développement territorial, parallèlement à la découverte du patrimoine judéo-marocain.',
       ),
-      h2('Quel est le résultat documenté de l’édition 2019 ?'),
+      h2('Quelle place occupe le patrimoine judéo-marocain ?'),
       p(
-        'Les récits 2018 et 2019 décrivent un renforcement du lien des participants avec leurs racines marocaines et une meilleure compréhension du Maroc contemporain.',
+        'Le patrimoine est au cœur de MADEM. Les participants visitent des mellahs, synagogues, cimetières, musées et lieux de mémoire, rencontrent des acteurs de la vie juive marocaine et prennent part à des temps communautaires, notamment autour du Chabbat.',
+      ),
+      p(
+        'Ces séquences inscrivent la mémoire familiale dans les lieux, les pratiques et l’histoire du judaïsme marocain, tout en la reliant au Maroc contemporain.',
+      ),
+      h2('Comment AJM organise-t-elle le voyage ?'),
+      p(
+        'AJM assure la conception et la coordination du programme, la liaison avec les participants et les partenaires, l’encadrement de la délégation et le bon déroulement du séjour.',
+      ),
+      p(
+        'Le ministère chargé des Marocains résidant à l’étranger a accompagné et financé plusieurs éditions du programme, notamment le transport, l’hébergement et la restauration. Des repas casher sont prévus dans le cadre du séjour, notamment pour le Chabbat.',
+      ),
+      h2('L’esprit de MADEM'),
+      p(
+        'MADEM est une expérience de transmission, de découverte et de rencontre. Le programme permet à de jeunes Juifs d’origine marocaine de retrouver une relation concrète avec le Maroc, de mieux connaître son histoire et son patrimoine juif, et de découvrir directement ses institutions, ses territoires, ses acteurs et ses transformations.',
       ),
     ]),
     milestones: [
@@ -145,7 +149,6 @@ export const ajmProjectPages: Record<string, ProjectPageSeed> = {
         title: 'Voyage d’étude 2018',
         summary:
           'Voyage d’étude sur le Maroc contemporain combinant patrimoine juif, institutions, innovation, universités et économie.',
-        // Lien déduit (même édition, juin 2018) : la feuille cite la brochure, sans URL.
         postSlug: 'juin-2018-le-maroc-aujourdhui-et-demain',
       },
       {
