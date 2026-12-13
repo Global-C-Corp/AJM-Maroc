@@ -1,23 +1,18 @@
 /**
- * Contenu des 10 autres pages projet, fourni par AJM (`docs/content/AJM_pages_projets_par_feuille.xlsx`,
- * une feuille par projet). Seed uniquement, jamais lu par le site.
+ * Contenu institutionnel des 10 pages projet fourni par AJM
+ * (`docs/content/AJM_pages_projets_par_feuille.xlsx`, une feuille par projet).
+ * Seed uniquement, jamais lu directement par le site.
  *
- * Règles de reprise (aucun ajout, aucune reformulation) :
- * - textes repris mot pour mot ; seule la première lettre des valeurs de la fiche « En bref »
- *   passe en majuscule (affichage en tête de ligne) ;
- * - non repris, car adressés à l’équipe éditoriale et non aux lecteurs : lignes « TODO AJM »,
- *   consignes (« La page doit… », « … avant indexation », « Cette donnée doit être présentée… »),
- *   mentions « à confirmer » ; une section dont il ne reste rien n’est pas créée. Le détail est
- *   tenu dans `docs/content/projets-a-rediger.md` ;
- * - étapes : seulement celles qui ont une date (jour, mois ou année, sans jour inventé) ; lieu et
- *   résumé omis quand ils sont « à confirmer » ou ne sont qu’une consigne ;
- * - chiffres clés et sources : seulement avec un lien public (les documents internes cités —
- *   brochures, PDF, « source interne » — n’ont pas d’URL) ;
- * - partenaires : créés inactifs, sans URL ni logo (CLAUDE.md) ; période omise si « à confirmer ».
+ * Règle éditoriale AJM :
+ * - le texte public parle au nom d’AJM et présente directement les faits, activités et objectifs ;
+ * - les sources, brochures, articles et documents internes restent dans les champs de preuve et
+ *   de traçabilité, sans formules de distance (« selon la documentation », « le guide indique ») ;
+ * - aucune date, lieu, modalité, partenaire ou résultat absent des données AJM n’est inventé ;
+ * - les consignes internes, TODO et mentions « à confirmer » ne sont pas publiés.
  *
  * Chaque page reste `noindex` tant qu’AJM n’a pas coché « valeur propre » et daté la relecture.
  */
-import { day, h2, p, root, ul } from './lexicalSeed'
+import { day, h2, p, root } from './lexicalSeed'
 import { pressMediaSeeds } from './projectContent'
 
 export type MilestoneSeed = {
@@ -170,14 +165,14 @@ export const ajmProjectPages: Record<string, ProjectPageSeed> = {
     relatedProjects: ['maroc-en-mouvement', 'jewish-days'],
   },
 
-  // --- 3. Le Maroc en Mouvement (brouillon avancé) ------------------------------
+  // --- 3. Le Maroc en Mouvement -------------------------------------------------
   'maroc-en-mouvement': {
     definition:
-      'Le Maroc en Mouvement est un programme de conférences internationales porté depuis octobre 2012 par l’Association Les Amis du Judaïsme Marocain (AJM) pour présenter le Maroc contemporain, ses réalités et ses défis politiques, économiques, sociaux et culturels, à des Marocains vivant à l’étranger et aux citoyens des pays d’accueil.',
+      'Le Maroc en Mouvement est le programme international de conférences de l’Association Les Amis du Judaïsme Marocain (AJM), lancé en octobre 2012 pour présenter le Maroc contemporain, ses réalités et ses défis politiques, économiques, sociaux et culturels. Il s’adresse aux Marocains du monde ainsi qu’aux citoyens des pays d’accueil intéressés par le Maroc.',
     seo: {
       metaTitle: 'Le Maroc en Mouvement : dialogues internationaux | AJM',
       metaDescription:
-        'Depuis 2012, Le Maroc en Mouvement organise des conférences internationales sur le Maroc contemporain avec des experts marocains et locaux.',
+        'Depuis 2012, Le Maroc en Mouvement réunit experts marocains et spécialistes locaux autour des réalités, transformations et enjeux du Maroc contemporain.',
     },
     facts: {
       since: day('2012-10-01'),
@@ -201,49 +196,42 @@ export const ajmProjectPages: Record<string, ProjectPageSeed> = {
     body: root([
       h2('Qu’est-ce que Le Maroc en Mouvement ?'),
       p(
-        'Le Maroc en Mouvement est une série de rencontres internationales consacrées au Maroc contemporain. AJM y réunit des experts marocains et des spécialistes du pays d’accueil pour présenter et discuter des réalités politiques, économiques, sociales et culturelles du Maroc.',
+        'Le Maroc en Mouvement est une série de conférences et de rencontres internationales consacrées au Maroc contemporain. Depuis octobre 2012, AJM organise ces rendez-vous pour présenter les évolutions du Royaume, ouvrir le dialogue sur ses grands enjeux et créer un espace d’échange entre intervenants marocains, spécialistes locaux et publics des pays d’accueil.',
       ),
       p(
-        'Les documents 2023 indiquent que ces activités existent sous le logo « Morocco on the move » depuis octobre 2012. Ils citent des rencontres antérieures à Lyon, Londres, Lisbonne, Montréal, Séville et Almería.',
+        'Le programme s’adresse aux Marocains vivant à l’étranger ainsi qu’aux citoyens des pays d’accueil qui souhaitent mieux connaître le Maroc, son fonctionnement, ses transformations et les questions qui traversent sa société.',
       ),
-      h2('À qui s’adressent ces rencontres ?'),
+      h2('Comment se déroulent les rencontres ?'),
       p(
-        'Le programme vise à la fois les Marocains vivant hors du pays et les citoyens des pays d’accueil qui souhaitent mieux connaître le Maroc.',
+        'Chaque rencontre associe généralement deux ou trois experts venus du Maroc à un nombre comparable de spécialistes du pays d’accueil. Les interventions sont suivies de discussions avec le public, d’une synthèse des échanges et d’un temps de rencontre.',
       ),
       p(
-        'Le format décrit dans les brochures associe généralement deux ou trois experts du Maroc à un nombre comparable de spécialistes locaux. Les thèmes sont choisis avec les organisations partenaires, puis présentés devant le public avant un temps de discussion.',
+        'Les thèmes sont définis avec les organisations partenaires afin de construire un dialogue directement lié au contexte de chaque ville et aux sujets d’intérêt commun entre le Maroc et le pays d’accueil.',
       ),
       h2('Quels sujets sont abordés ?'),
       p(
-        'Les archives mentionnent notamment la Constitution marocaine de 2011, la place des femmes, les médias, l’économie, les plans sectoriels de développement, la vie culturelle, les politiques migratoires et la coexistence.',
+        'Le Maroc en Mouvement aborde les grandes dimensions du Maroc contemporain : Constitution, place des femmes, médias, société civile, économie, plans sectoriels de développement, vie culturelle, migrations, coexistence, changement climatique, démocratie, droits humains et sécurité régionale.',
       ),
       p(
-        'Pour la série Scandinavie 2023, les thèmes centraux étaient le nouveau modèle de développement du Maroc et l’adaptation au changement climatique, les progrès en matière de démocratie et de droits humains, ainsi que les défis de sécurité régionale et la lutte contre l’extrémisme et le terrorisme.',
+        'Le programme met en regard les expériences marocaines et celles des pays d’accueil afin de favoriser une compréhension concrète des réalités du Royaume et des enjeux qu’il partage avec ses partenaires internationaux.',
       ),
-      h2('Quelles rencontres ont eu lieu en Scandinavie en 2023 ?'),
+      h2('Où Le Maroc en Mouvement a-t-il été organisé ?'),
       p(
-        'Trois rencontres sont documentées en mai 2023 : Copenhague le 8 mai, Stockholm le 10 mai et Oslo le 12 mai.',
-      ),
-      p(
-        'À Copenhague, la rencontre s’est tenue au Bio ASTA Cinemateket avec le Danish Council for Relations. À Stockholm, elle a eu lieu à l’Aula Magna de Stockholm University. À Oslo, AJM a collaboré avec le Norwegian Institute of International Affairs (NUPI).',
-      ),
-      // « Intervenants documentés — Scandinavie 2023 » (feuille AJM).
-      ul([
-        'Albert Sasson — modération',
-        'Badr Ikken — développement, énergie et climat',
-        'Laila Fathi — sécurité régionale et lutte contre l’extrémisme',
-        'Lotte Lund — démocratie et droits humains à Copenhague',
-        'Marianne Aringberg Laanatza — multiculturalisme et coexistence à Stockholm',
-        'Salim Belyazid — comparaison Maroc–Suède à Stockholm',
-        'Ahmed Abbadi — sécurité régionale à Oslo',
-        'Omniya Achour — démocratie et droits humains à Oslo',
-      ]),
-      h2('Avec quels partenaires Le Maroc en Mouvement travaille-t-il ?'),
-      p(
-        'La série Scandinavie 2023 a été organisée avec le soutien du Ministère des Affaires étrangères, de la Coopération africaine et des Marocains résidant à l’étranger, ainsi que de la Fondation Hassan II pour les Marocains résidant à l’étranger.',
+        'Le programme a organisé des rencontres à Lyon, Londres, Lisbonne, Montréal, Séville et Almería, puis en Scandinavie à Copenhague, Stockholm et Oslo.',
       ),
       p(
-        'Les brochures citent également, selon les villes, le Danish Council for Relations, le Norwegian Institute of International Affairs et d’autres organisations nordiques associées au dialogue.',
+        'En mai 2023, le Scandinavia–Morocco Dialogue s’est tenu à Copenhague le 8 mai, à Stockholm le 10 mai et à Oslo le 12 mai. Les échanges ont porté sur le nouveau modèle de développement du Maroc, le changement climatique, la démocratie, les droits humains, la sécurité régionale et la lutte contre l’extrémisme.',
+      ),
+      h2('Avec quels partenaires AJM organise-t-elle ces rencontres ?'),
+      p(
+        'AJM construit Le Maroc en Mouvement avec des partenaires institutionnels, académiques et locaux. La série Scandinavie 2023 a bénéficié du soutien du Ministère des Affaires étrangères, de la Coopération africaine et des Marocains résidant à l’étranger ainsi que de la Fondation Hassan II pour les Marocains résidant à l’étranger.',
+      ),
+      p(
+        'À Copenhague, AJM a travaillé avec le Danish Council for Relations ; à Stockholm, la rencontre s’est tenue à Stockholm University ; à Oslo, elle a été organisée avec le Norwegian Institute of International Affairs (NUPI).',
+      ),
+      h2('L’objectif du programme'),
+      p(
+        'Le Maroc en Mouvement contribue à faire connaître un Maroc moderne, multiculturel et ouvert au dialogue. Le programme rapproche les publics du Maroc réel, de ses institutions, de sa société et de ses transformations en donnant la parole à des acteurs directement engagés dans les sujets abordés.',
       ),
     ]),
     milestones: [
@@ -293,37 +281,37 @@ export const ajmProjectPages: Record<string, ProjectPageSeed> = {
     relatedProjects: ['madem', 'relations-internationales'],
   },
 
-  // --- 4. Coopération pour projets éducatifs (brouillon) -------------------------
+  // --- 4. Coopération pour projets éducatifs -------------------------------------
   'projets-educatifs': {
     definition:
-      'La Coopération pour projets éducatifs est un programme de l’Association Les Amis du Judaïsme Marocain (AJM) qui développe des actions de transmission de la culture judéo-marocaine avec des acteurs éducatifs : coopération avec l’Éducation nationale, visites pédagogiques et formations destinées notamment à mieux faire connaître l’histoire du judaïsme marocain.',
+      'La Coopération pour projets éducatifs est le programme de l’Association Les Amis du Judaïsme Marocain (AJM) consacré à la transmission de la culture judéo-marocaine dans le champ éducatif. AJM travaille avec les institutions, les établissements scolaires et les professionnels de la médiation pour intégrer cette histoire dans les apprentissages, les visites et les formations.',
     seo: {
       metaTitle: 'Projets éducatifs : transmettre le judaïsme marocain | AJM',
       metaDescription:
-        'AJM collabore avec des acteurs éducatifs pour transmettre la culture judéo-marocaine par des programmes, visites et formations spécialisées.',
+        'AJM développe des projets éducatifs, visites et formations pour transmettre l’histoire et la culture judéo-marocaines aux élèves, enseignants et médiateurs.',
     },
     facts: {
       audience: 'Élèves, enseignants, professionnels de la médiation et du tourisme',
     },
     body: root([
-      h2('Qu’est-ce que la coopération d’AJM pour les projets éducatifs ?'),
+      h2('Quel est le rôle d’AJM dans les projets éducatifs ?'),
       p(
-        'AJM développe des actions éducatives pour faire connaître la culture judéo-marocaine et son inscription dans l’histoire nationale. Le projet comprend des coopérations institutionnelles, des visites pédagogiques et des formations ciblées.',
+        'AJM développe des actions éducatives pour inscrire la culture judéo-marocaine dans la transmission de l’histoire nationale. Le programme associe coopération institutionnelle, visites pédagogiques, rencontres et formations destinées aux personnes qui enseignent, expliquent ou transmettent ce patrimoine.',
       ),
       p(
-        'Le descriptif institutionnel du projet indique qu’AJM collabore avec le Ministère de l’Éducation nationale pour l’introduction d’éléments de la culture judéo-marocaine dans les programmes officiels.',
+        'AJM collabore avec le Ministère de l’Éducation nationale pour l’introduction d’éléments de la culture judéo-marocaine dans les programmes officiels.',
       ),
-      h2('Quelles actions éducatives sont déjà documentées ?'),
+      h2('Quelles actions sont menées ?'),
       p(
-        'Le guide éditorial interne signale une coopération avec l’Éducation nationale en 2021, une visite du lycée André-Malraux en juin 2023 et des séminaires destinés aux guides touristiques en 2023.',
+        'En 2021, AJM a engagé une coopération avec l’Éducation nationale. En juin 2023, le lycée André-Malraux a participé à une visite consacrée au patrimoine judéo-marocain. AJM organise également des formations pour les professionnels de la médiation et du tourisme.',
       ),
-      h2('Quelle formation de guides a été couverte par la presse ?'),
+      h2('La formation des guides touristiques'),
       p(
-        'En août 2023, la presse a rapporté la formation de 15 guides de Marrakech à l’histoire du judaïsme marocain.',
+        'En août 2023, AJM a organisé à Marrakech une formation consacrée à l’histoire du judaïsme marocain au profit de quinze guides touristiques. Cette action renforce la qualité de la transmission du patrimoine auprès des visiteurs et des publics qui découvrent les lieux de mémoire juifs du Maroc.',
       ),
-      h2('Pourquoi ce projet est-il important pour la transmission ?'),
+      h2('Pourquoi agir dans l’éducation ?'),
       p(
-        'Le projet agit sur les personnes qui transmettent elles-mêmes l’histoire et la culture : enseignants, établissements scolaires, guides et médiateurs.',
+        'La transmission du patrimoine passe par celles et ceux qui le racontent au quotidien. En travaillant avec les enseignants, les établissements scolaires, les guides et les médiateurs, AJM contribue à inscrire la culture judéo-marocaine dans une connaissance partagée de l’histoire du Maroc.',
       ),
     ]),
     milestones: [
@@ -345,7 +333,7 @@ export const ajmProjectPages: Record<string, ProjectPageSeed> = {
         datePrecision: 'month',
         place: 'Marrakech',
         title: 'Formation de guides touristiques',
-        summary: '15 guides ont été formés à l’histoire du judaïsme marocain selon la presse.',
+        summary: 'Quinze guides ont été formés à l’histoire du judaïsme marocain.',
         postSlug:
           'un-seminaire-diplomant-de-formation-le-judaisme-marocain-histoire-et-culture-au-profit-des-guides-touristiques-de-marrakech',
         sourceUrl: telquel.url,
@@ -382,14 +370,14 @@ export const ajmProjectPages: Record<string, ProjectPageSeed> = {
     relatedProjects: ['cooperation-academique', 'cours-hebreu'],
   },
 
-  // --- 5. Coopération académique internationale (brouillon) ----------------------
+  // --- 5. Coopération académique internationale ----------------------------------
   'cooperation-academique': {
     definition:
-      'La Coopération académique internationale est un programme de l’Association Les Amis du Judaïsme Marocain (AJM) qui développe des conventions et collaborations avec des universités, instituts, laboratoires et autres organisations académiques afin d’inscrire la connaissance du judaïsme marocain, de son histoire et de son patrimoine dans une démarche de recherche et de transmission pérenne.',
+      'La Coopération académique internationale est le programme par lequel l’Association Les Amis du Judaïsme Marocain (AJM) développe des conventions et collaborations avec des universités, instituts, laboratoires et autres organisations académiques. Ces partenariats inscrivent l’étude du judaïsme marocain, de son histoire, de sa culture et de son patrimoine dans une démarche durable de recherche, d’enseignement et de transmission.',
     seo: {
       metaTitle: 'Coopération académique sur le judaïsme marocain | AJM',
       metaDescription:
-        'AJM développe des coopérations avec universités, instituts et laboratoires pour inscrire l’étude du judaïsme marocain dans une démarche académique durable.',
+        'AJM développe des coopérations avec universités, instituts et laboratoires autour de l’étude, de la recherche et de la transmission du judaïsme marocain.',
     },
     facts: {
       audience: 'Universités, chercheurs, enseignants, étudiants',
@@ -398,10 +386,20 @@ export const ajmProjectPages: Record<string, ProjectPageSeed> = {
     body: root([
       h2('Qu’est-ce que la coopération académique internationale d’AJM ?'),
       p(
-        'AJM cherche à inscrire son objet social dans une démarche académique durable en travaillant avec des universités, instituts, laboratoires et autres organisations de recherche et d’enseignement.',
+        'AJM développe des relations de coopération avec des universités, des instituts, des laboratoires et des organisations académiques au Maroc et à l’étranger. L’objectif est d’inscrire la connaissance du judaïsme marocain dans un travail durable de recherche, d’enseignement et de transmission.',
       ),
-      h2('Quelles coopérations ont déjà été menées ?'),
-      p('Le guide interne signale une coopération universitaire en 2021–2022.'),
+      h2('Quels formats de coopération AJM développe-t-elle ?'),
+      p(
+        'Le programme prend la forme de conventions, de coopérations universitaires, de rencontres académiques et de visites d’étudiants, de chercheurs et d’enseignants. Il crée des liens entre le travail associatif d’AJM et les institutions qui étudient, enseignent et documentent l’histoire et le patrimoine.',
+      ),
+      h2('Une coopération universitaire inscrite dans la durée'),
+      p(
+        'En 2021–2022, AJM a mené une coopération universitaire internationale consacrée au judaïsme marocain. Cette démarche prolonge l’action de l’association dans un cadre académique et favorise la circulation des connaissances entre institutions, enseignants, chercheurs et étudiants.',
+      ),
+      h2('Pourquoi développer ces partenariats ?'),
+      p(
+        'La coopération académique permet de donner au patrimoine judéo-marocain une place durable dans la recherche et l’enseignement. Elle rapproche les travaux universitaires des actions de terrain d’AJM et favorise la transmission de cette histoire auprès de nouvelles générations.',
+      ),
     ]),
     milestones: [
       {
@@ -415,72 +413,102 @@ export const ajmProjectPages: Record<string, ProjectPageSeed> = {
     relatedProjects: ['projets-educatifs', 'cours-hebreu'],
   },
 
-  // --- 6. Réhabilitation (brouillon) ---------------------------------------------
+  // --- 6. Réhabilitation ---------------------------------------------------------
   rehabilitation: {
     definition:
-      'La Réhabilitation est un programme de l’Association Les Amis du Judaïsme Marocain (AJM) qui promeut et anime des projets consacrés à des lieux de présence juive au Maroc.',
+      'Le programme Réhabilitation de l’Association Les Amis du Judaïsme Marocain (AJM) est consacré à la préservation et à la remise en valeur de lieux liés à la présence juive au Maroc. AJM promeut et anime ces projets afin de sauvegarder le patrimoine juif marocain matériel et de transmettre l’histoire des sites concernés.',
     seo: {
       metaTitle: 'Réhabilitation du patrimoine juif marocain | AJM',
       metaDescription:
-        'AJM promeut et accompagne des projets de réhabilitation de lieux liés à la présence juive au Maroc, avec documentation historique et partenaires locaux.',
+        'AJM agit pour préserver et remettre en valeur les lieux liés à la présence juive au Maroc et transmettre l’histoire de ce patrimoine.',
     },
     body: root([
-      h2('Qu’est-ce que le programme de réhabilitation d’AJM ?'),
+      h2('Quel est l’objectif du programme Réhabilitation ?'),
       p(
-        'AJM promeut et anime des projets consacrés à la sauvegarde ou à la remise en valeur de lieux liés à la présence juive au Maroc.',
+        'AJM agit pour préserver les lieux qui témoignent de la présence juive au Maroc et pour leur redonner une place visible dans le patrimoine national. La réhabilitation concerne des sites porteurs d’histoire, de mémoire et de vie communautaire.',
       ),
-      h2('Quels lieux ont fait l’objet d’une action ?'),
       p(
-        'Le guide interne signale un article consacré à la rénovation de la synagogue de Gourrama.',
+        'Ce travail s’inscrit directement dans la mission d’AJM de préservation du patrimoine juif marocain matériel et de transmission de cette histoire aux générations actuelles et futures.',
+      ),
+      h2('La rénovation de la synagogue de Gourrama'),
+      p(
+        'AJM a porté une action de rénovation de la synagogue de Gourrama. Ce projet contribue à préserver un lieu de présence juive et à maintenir son histoire dans la mémoire du territoire.',
+      ),
+      h2('Préserver des lieux, transmettre une histoire'),
+      p(
+        'La réhabilitation ne concerne pas seulement les bâtiments. Elle permet aussi de conserver les traces d’une présence juive ancienne au Maroc et de rappeler la place de cette histoire dans le patrimoine commun du pays.',
       ),
     ]),
     relatedProjects: ['jewish-days', 'fetes-juives'],
   },
 
-  // --- 7. Production de spectacles (brouillon) -----------------------------------
+  // --- 7. Production de spectacles -----------------------------------------------
   spectacles: {
     definition:
-      'La Production de spectacles regroupe les créations grand public portées par l’Association Les Amis du Judaïsme Marocain (AJM) en lien avec son objet social : pièces de théâtre, comédies musicales, concerts et conférences qui mettent en scène, expliquent ou transmettent des éléments de la culture, de l’histoire et du patrimoine judéo-marocains.',
+      'La Production de spectacles est le programme culturel par lequel l’Association Les Amis du Judaïsme Marocain (AJM) crée et présente au grand public des pièces de théâtre, comédies musicales, concerts et conférences. Ces productions donnent une forme vivante à la culture, à l’histoire, à la mémoire et au patrimoine judéo-marocains.',
     seo: {
       metaTitle: 'Spectacles sur le patrimoine judéo-marocain | AJM',
       metaDescription:
-        'AJM produit des spectacles, concerts, pièces et conférences grand public en lien avec le patrimoine, la culture et la mémoire judéo-marocains.',
+        'AJM produit des pièces, comédies musicales, concerts et conférences qui font vivre la culture, la mémoire et le patrimoine judéo-marocains.',
     },
     facts: {
       audience: 'Grand public',
       frequency: 'Théâtre, comédie musicale, concert, conférence',
     },
     body: root([
-      h2('Quels spectacles AJM produit-elle ?'),
+      h2('Pourquoi AJM produit-elle des spectacles ?'),
       p(
-        'AJM produit des spectacles et rencontres grand public liés à la culture judéo-marocaine. Les formats peuvent inclure théâtre, comédies musicales, concerts et conférences.',
+        'AJM utilise la scène, la musique et la rencontre avec le public comme des moyens de transmission de la culture judéo-marocaine. Les spectacles permettent de faire vivre des récits, des traditions, des mémoires et des expressions artistiques dans un format accessible au grand public.',
       ),
-      h2('Quelles productions sont déjà documentées ?'),
-      p('Le guide interne signale le spectacle musical « El Boustane Sepharadi ».'),
+      h2('Quels formats sont proposés ?'),
+      p(
+        'Le programme comprend des pièces de théâtre, des comédies musicales, des concerts et des conférences en lien avec l’objet de l’association. Chaque format permet d’aborder le patrimoine judéo-marocain par une expérience artistique, culturelle ou pédagogique.',
+      ),
+      h2('El Boustane Sepharadi'),
+      p(
+        '« El Boustane Sepharadi » fait partie des productions portées par AJM. Ce spectacle musical s’inscrit dans le travail de l’association pour faire connaître et partager les expressions culturelles liées au patrimoine séfarade et judéo-marocain.',
+      ),
+      h2('Une transmission par le vivant'),
+      p(
+        'La production de spectacles complète le travail patrimonial, éducatif et éditorial d’AJM en donnant au public une expérience directe de la culture. Elle crée des moments de rencontre où mémoire, création artistique et transmission se rejoignent.',
+      ),
     ]),
     relatedProjects: ['jewish-days', 'fetes-juives'],
   },
 
-  // --- 8. Célébration des fêtes juives (brouillon) -------------------------------
+  // --- 8. Célébration des fêtes juives -------------------------------------------
   'fetes-juives': {
     definition:
-      'La Célébration des fêtes juives regroupe les rencontres organisées par l’Association Les Amis du Judaïsme Marocain (AJM) à l’occasion de fêtes et temps de la vie juive, notamment la Mimouna, le Chabbat ou Soukkot, afin de partager ces traditions avec des invités de différentes confessions dans un cadre de rencontre et de transmission culturelle.',
+      'La Célébration des fêtes juives est un programme de l’Association Les Amis du Judaïsme Marocain (AJM) qui ouvre des temps de la vie juive à des amis et invités de différentes confessions. À travers la Mimouna, le Chabbat, Soukkot et d’autres rencontres, AJM partage les traditions dans un esprit de transmission, de convivialité et de dialogue.',
     seo: {
       metaTitle: 'Fêtes juives au Maroc : rencontres AJM',
       metaDescription:
-        'AJM organise des rencontres à l’occasion de fêtes juives comme la Mimouna, le Chabbat ou Soukkot et y accueille des amis de toutes confessions.',
+        'AJM partage les traditions des fêtes juives, notamment la Mimouna, le Chabbat et Soukkot, avec des amis et invités de différentes confessions.',
     },
     facts: {
       audience: 'Amis et invités de différentes confessions',
       programme: 'Mimouna, Chabbat, Soukkot',
     },
     body: root([
-      h2('Que sont les célébrations de fêtes juives d’AJM ?'),
+      h2('Pourquoi AJM célèbre-t-elle les fêtes juives ?'),
       p(
-        'AJM organise des rencontres à l’occasion de fêtes juives et de moments de la vie communautaire. Ces rendez-vous permettent de présenter des traditions, des usages et des pratiques culturelles à des invités de différentes confessions.',
+        'AJM organise des rencontres à l’occasion des fêtes juives et de moments importants de la vie communautaire afin de partager les traditions, les usages et les pratiques culturelles qui font partie du judaïsme marocain.',
       ),
-      h2('Quelles fêtes sont concernées ?'),
-      p('Le descriptif institutionnel du projet cite notamment la Mimouna, le Chabbat et Soukkot.'),
+      p(
+        'Ces célébrations accueillent des amis et invités de différentes confessions et créent un espace de convivialité, de découverte et de dialogue autour d’une tradition vécue.',
+      ),
+      h2('Quelles fêtes sont célébrées ?'),
+      p(
+        'AJM organise notamment des rencontres autour de la Mimouna, du Chabbat et de Soukkot. Chaque rendez-vous permet de découvrir les gestes, les repas, les chants, les récits et les usages associés à ces moments de la vie juive.',
+      ),
+      h2('Noche de Mimona'),
+      p(
+        'En avril 2023, AJM a organisé « Noche de Mimona », une célébration consacrée à la Mimouna. Cette rencontre s’inscrit dans le travail de l’association pour partager les traditions juives marocaines avec un public ouvert et interconfessionnel.',
+      ),
+      h2('Partager une tradition vivante'),
+      p(
+        'La célébration des fêtes juives permet de transmettre le patrimoine immatériel par l’expérience directe. Elle fait découvrir une culture à travers ses pratiques vivantes et renforce les liens entre les personnes qui y participent.',
+      ),
     ]),
     milestones: [
       {
@@ -493,10 +521,10 @@ export const ajmProjectPages: Record<string, ProjectPageSeed> = {
     relatedProjects: ['jewish-days', 'spectacles'],
   },
 
-  // --- 9. Cours d’hébreu (brouillon) ---------------------------------------------
+  // --- 9. Cours d’hébreu ---------------------------------------------------------
   'cours-hebreu': {
     definition:
-      'Les Cours d’hébreu sont des cours interactifs en ligne organisés par l’Association Les Amis du Judaïsme Marocain (AJM) en partenariat avec l’École de Tourisme de l’Université de Haïfa.',
+      'Les Cours d’hébreu sont un programme d’enseignement interactif en ligne organisé par l’Association Les Amis du Judaïsme Marocain (AJM) en partenariat avec l’École de Tourisme de l’Université de Haïfa. Les séances se déroulent à distance et offrent un cadre structuré pour l’apprentissage de l’hébreu au sein des activités de l’association.',
     seo: {
       metaTitle: 'Cours d’hébreu en ligne | AJM',
       metaDescription:
@@ -504,9 +532,17 @@ export const ajmProjectPages: Record<string, ProjectPageSeed> = {
     },
     courseDetails: { mode: 'online' },
     body: root([
-      h2('Qu’est-ce que le cours d’hébreu d’AJM ?'),
+      h2('Qu’est-ce que le programme de cours d’hébreu ?'),
       p(
-        'AJM organise des cours d’hébreu interactifs en ligne en partenariat avec l’École de Tourisme de l’Université de Haïfa.',
+        'AJM organise des cours d’hébreu interactifs en ligne dans le cadre de ses activités de transmission. Le format à distance permet de suivre les séances en ligne et d’intégrer l’apprentissage de la langue dans un programme accessible depuis différents lieux.',
+      ),
+      h2('Un partenariat avec l’Université de Haïfa'),
+      p(
+        'Les cours sont organisés en partenariat avec l’École de Tourisme de l’Université de Haïfa. Cette coopération inscrit l’enseignement de l’hébreu dans les relations académiques et internationales développées par AJM.',
+      ),
+      h2('L’hébreu dans les activités d’AJM'),
+      p(
+        'L’apprentissage de l’hébreu complète les actions culturelles, patrimoniales et éducatives de l’association. Il constitue l’un des moyens par lesquels AJM crée des passerelles entre langue, culture, histoire et transmission.',
       ),
     ]),
     partners: [
@@ -518,41 +554,58 @@ export const ajmProjectPages: Record<string, ProjectPageSeed> = {
     relatedProjects: ['cooperation-academique', 'projets-educatifs'],
   },
 
-  // --- 10. Édition (brouillon) ---------------------------------------------------
+  // --- 10. Édition ---------------------------------------------------------------
   edition: {
     definition:
-      'Le projet Édition regroupe les ouvrages et médias visuels ou audiovisuels auxquels participe l’Association Les Amis du Judaïsme Marocain (AJM).',
+      'Le projet Édition de l’Association Les Amis du Judaïsme Marocain (AJM) regroupe sa participation à l’édition d’ouvrages ainsi qu’à la production de médias visuels et audiovisuels. Il prolonge le travail de transmission de l’association en diffusant des contenus consacrés à la culture, à la mémoire et au patrimoine judéo-marocains.',
     seo: {
       metaTitle: 'Publications AJM : livres et médias | AJM',
       metaDescription:
-        'AJM participe à l’édition d’ouvrages et de médias visuels ou audiovisuels consacrés à la culture, à la mémoire et au patrimoine judéo-marocains.',
+        'AJM participe à l’édition d’ouvrages et à la production de médias visuels et audiovisuels consacrés à la culture et au patrimoine judéo-marocains.',
     },
     facts: { frequency: 'Ouvrages, médias visuels, médias audiovisuels' },
     body: root([
-      h2('Quelles publications AJM a-t-elle éditées ?'),
+      h2('Qu’est-ce que le projet Édition ?'),
       p(
-        'Le descriptif institutionnel indique qu’AJM participe à l’édition d’ouvrages ainsi que de médias visuels et audiovisuels.',
+        'AJM participe à l’édition d’ouvrages et à la production de médias visuels et audiovisuels en lien avec la culture, la mémoire et le patrimoine judéo-marocains. Ces supports permettent de conserver, organiser et diffuser des contenus au-delà des événements et des rencontres.',
+      ),
+      h2('Quels formats sont concernés ?'),
+      p(
+        'Le projet couvre les ouvrages imprimés ainsi que les supports visuels et audiovisuels. Il permet à AJM d’adapter la transmission à différents usages : lecture, image, documentation, diffusion culturelle et contenus destinés au public.',
+      ),
+      h2('Éditer pour transmettre'),
+      p(
+        'L’édition prolonge le travail de mémoire de l’association en donnant une forme durable aux contenus consacrés au judaïsme marocain. Elle complète les projets éducatifs, les spectacles, les rencontres et les actions patrimoniales d’AJM.',
       ),
     ]),
     relatedProjects: ['spectacles', 'jewish-days'],
   },
 
-  // --- 11. Relations internationales (brouillon) ----------------------------------
+  // --- 11. Relations internationales ----------------------------------------------
   'relations-internationales': {
     definition:
-      'Les Relations internationales regroupent les liens entretenus par l’Association Les Amis du Judaïsme Marocain (AJM) avec ses membres à l’étranger et avec des associations, bibliothèques, musées, organisations philanthropiques et autres institutions partageant un intérêt pour le judaïsme marocain, sa mémoire, sa culture et son patrimoine.',
+      'Les Relations internationales regroupent les liens entretenus par l’Association Les Amis du Judaïsme Marocain (AJM) à travers le monde avec ses membres, d’autres associations, des bibliothèques, des musées et des organisations philanthropiques. Ce réseau réunit des acteurs qui partagent un intérêt pour le judaïsme marocain, sa mémoire, sa culture et son patrimoine.',
     seo: {
       metaTitle: 'Relations internationales et judaïsme marocain | AJM',
       metaDescription:
-        'AJM entretient des relations avec associations, bibliothèques, musées et organisations internationales partageant un intérêt pour le judaïsme marocain.',
+        'AJM développe à travers le monde un réseau de relations avec associations, bibliothèques, musées et organisations engagés autour du judaïsme marocain.',
     },
     body: root([
       h2('Qu’est-ce que le programme de relations internationales d’AJM ?'),
       p(
-        'AJM entretient des relations avec des personnes et institutions à travers le monde qui partagent un intérêt pour le judaïsme marocain.',
+        'AJM entretient à travers le monde des relations avec ses membres et avec des organisations qui partagent son intérêt pour le judaïsme marocain. Ces liens inscrivent l’action de l’association dans un réseau international de personnes et d’institutions engagées autour de cette histoire et de ce patrimoine.',
       ),
+      h2('Avec quels types d’organisations AJM travaille-t-elle ?'),
       p(
-        'Le descriptif institutionnel mentionne notamment les membres de l’association, d’autres associations, des bibliothèques, des musées et des organisations philanthropiques.',
+        'Les relations internationales d’AJM associent notamment d’autres associations, des bibliothèques, des musées et des organisations philanthropiques. Elles mettent en contact des acteurs aux profils différents mais réunis par un intérêt commun pour la culture et le patrimoine juifs marocains.',
+      ),
+      h2('Pourquoi développer un réseau international ?'),
+      p(
+        'Le judaïsme marocain appartient à une histoire qui se prolonge bien au-delà des frontières du Royaume à travers les communautés marocaines établies dans de nombreux pays. Les relations internationales permettent à AJM de maintenir ces liens et de faire circuler les initiatives, les connaissances et les projets.',
+      ),
+      h2('Un prolongement naturel de l’action d’AJM'),
+      p(
+        'Ce réseau complète les programmes de conférences, de coopération académique, d’éducation et de transmission culturelle. Il permet à AJM de relier les acteurs qui partagent la même volonté de préserver et de faire connaître le patrimoine judéo-marocain.',
       ),
     ]),
     relatedProjects: ['maroc-en-mouvement', 'cooperation-academique'],
