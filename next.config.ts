@@ -56,8 +56,10 @@ const nextConfig: NextConfig = {
     return [
       { source: '/:path*', headers: securityHeaders },
       {
-        // Site public uniquement : l’admin Payload garde sa propre politique.
-        source: '/((?!admin|api).*)',
+        // Site public uniquement : l’admin Payload garde sa propre politique. Les PDF de
+        // `/documents/` en sont exclus : `object-src 'none'` peut bloquer la visionneuse PDF
+        // intégrée du navigateur (les en-têtes de sécurité communs restent appliqués).
+        source: '/((?!admin|api|documents/).*)',
         headers: [{ key: 'Content-Security-Policy', value: publicCsp }],
       },
       {

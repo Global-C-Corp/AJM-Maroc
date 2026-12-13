@@ -56,7 +56,8 @@ const notFound = (request: NextRequest, locale: Locale = defaultLocale) =>
  *   archive ?projet=<slug>   → réécriture vers la route interne `filtre/<slug>` (D12, noindex)
  *   anciennes URL WordPress  → 301 vers l’URL finale, ou 410 (D-06 §7) — avant tout le reste,
  *                              pour qu’aucune redirection ne s’enchaîne (barre finale comprise)
- * L’admin Payload, l’API et les fichiers statiques sont exclus (matcher).
+ * L’admin Payload, l’API, les PDF publics (`/documents/`) et les fichiers statiques sont exclus
+ * (matcher) : ni réécriture de langue, ni barre finale.
  */
 export function proxy(request: NextRequest) {
   // `request.url` brut : `nextUrl` peut retirer la barre finale de `pathname`.
@@ -127,6 +128,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    '/((?!api|admin|_next|_vercel|favicon\\.ico|sitemap\\.xml|robots\\.txt|og-default\\.png|.*\\.(?:png|jpe?g|gif|svg|webp|avif|ico|woff2?|css|js|map|mp4|webm)$).*)',
+    '/((?!api|admin|_next|_vercel|documents/|favicon\\.ico|sitemap\\.xml|robots\\.txt|og-default\\.png|.*\\.(?:png|jpe?g|gif|svg|webp|avif|ico|woff2?|css|js|map|mp4|webm)$).*)',
   ],
 }
