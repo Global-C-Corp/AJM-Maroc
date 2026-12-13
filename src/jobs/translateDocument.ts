@@ -171,12 +171,26 @@ export const translateDocumentTask: TaskConfig<{ input: Input; output: { result:
               step.build(translated.slice(step.start, step.start + step.count)),
             )
           else if (step.kind === 'arrayText') {
-            const rows = step.rows.map((row) => {
+            // Tableau non localisé : les lignes viennent du document relu (`fresh`), pas de la
+            // lecture initiale, sinon une date ou une URL corrigée pendant la traduction serait
+            // écrasée dans toutes les langues. Les traductions sont rattachées par `id` de ligne ;
+            // une ligne ajoutée entre-temps reste sans traduction.
+            const current = getPath(fresh, step.path)
+            if (!Array.isArray(current) || !current.length) continue
+            const byRowId = new Map<string, Record<string, string>>()
+            for (const slot of step.slots) {
+              const id = step.rows[slot.row]?.id
+              if (typeof id !== 'string' && typeof id !== 'number') continue
+              const entry = byRowId.get(String(id)) ?? {}
+              entry[slot.key] = translated[slot.index]
+              byRowId.set(String(id), entry)
+            }
+            const rows = (current as Array<Record<string, unknown>>).map((row) => {
               const copy: Record<string, unknown> = { ...row }
               for (const key of step.subfields) copy[key] = null
-              return copy
+              const texts = row?.id != null ? byRowId.get(String(row.id)) : undefined
+              return texts ? { ...copy, ...texts } : copy
             })
-            for (const slot of step.slots) rows[slot.row][slot.key] = translated[slot.index]
             setPath(data, step.path, rows)
           } else if (step.kind === 'empty') setPath(data, step.path, null)
         }

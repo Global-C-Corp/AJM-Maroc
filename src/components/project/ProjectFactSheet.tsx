@@ -3,7 +3,13 @@ import type { ReactNode } from 'react'
 import { AJMIcon } from '@/components/ui/Icon'
 import { formatDateRange, formatMonth, formatYear, isoDate, listSeparator } from '@/lib/format'
 import { format, getDictionary, type Locale } from '@/lib/i18n'
-import { isExternalUrl, projectCities, safeHref, sortedMilestones } from '@/lib/projects/view'
+import {
+  isExternalUrl,
+  projectCities,
+  projectFamilyLabel,
+  safeHref,
+  sortedMilestones,
+} from '@/lib/projects/view'
 import type { Project } from '@/payload-types'
 
 export const factBox = 'rounded-lg bg-bg-subtle p-[22px]'
@@ -27,6 +33,7 @@ export function ProjectFactSheet({
   const p = t.projectPage
   const facts = project.facts
   const course = project.schemaType === 'Course' ? project.courseDetails : null
+  const family = projectFamilyLabel(project, locale)
   const cities = projectCities(project)
   const milestones = sortedMilestones(project)
   const since = formatMonth(facts?.since, locale)
@@ -36,7 +43,7 @@ export function ProjectFactSheet({
   const enrollment = safeHref(course?.enrollmentUrl)
 
   const rows: Array<{ label: string; value: ReactNode } | null> = [
-    project.familyLabel ? { label: p.typeLabel, value: project.familyLabel } : null,
+    family ? { label: p.typeLabel, value: family } : null,
     since
       ? {
           label: p.sinceLabel,

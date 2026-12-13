@@ -13,6 +13,7 @@ export function LanguageAvailability({
   inReview = [],
   hrefFor,
   className,
+  idSuffix,
 }: {
   locale: Locale
   shownLocales: Locale[]
@@ -20,11 +21,14 @@ export function LanguageAvailability({
   inReview?: Locale[]
   hrefFor: (code: Locale) => string
   className?: string
+  /** Encadré rendu deux fois (colonne latérale, flux mobile) : garde les id uniques. */
+  idSuffix?: string
 }) {
   const t = getDictionary(locale)
+  const titleId = idSuffix ? `languages-title-${idSuffix}` : 'languages-title'
   return (
-    <section aria-labelledby="languages-title" className={className}>
-      <h2 id="languages-title" className="mb-3 text-card">
+    <section aria-labelledby={titleId} className={className}>
+      <h2 id={titleId} className="mb-3 text-card">
         {t.footer.languagesHeading}
       </h2>
       <ul className="grid gap-1.5 text-body-s">

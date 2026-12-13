@@ -82,6 +82,18 @@ describe('organization', () => {
     expect(org).not.toHaveProperty('logo')
   })
 
+  it('téléphone et e-mail suivent les Réglages ; faits de la mission en repli', async () => {
+    const { organization, ORGANIZATION } = await load()
+    const base = { organizationLogo: null, socialProfiles: [] }
+    expect(
+      organization({ ...base, contact: { phone: '+212 5 00 00 00 00', email: 'a@example.org' } }),
+    ).toMatchObject({ telephone: '+212 5 00 00 00 00', email: 'a@example.org' })
+    expect(organization({ ...base, contact: { phone: ' ', email: null } })).toMatchObject({
+      telephone: ORGANIZATION.telephone,
+      email: ORGANIZATION.email,
+    })
+  })
+
   it('aucun sameAs sans profil', async () => {
     const { organization } = await load()
     expect(organization({ organizationLogo: null, socialProfiles: [] })).not.toHaveProperty(

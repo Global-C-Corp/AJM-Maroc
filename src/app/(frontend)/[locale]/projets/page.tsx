@@ -8,12 +8,17 @@ import { Breadcrumb } from '@/components/layout/Breadcrumb'
 import { SiteShell } from '@/components/layout/SiteShell'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { absoluteUrl } from '@/lib/data/media'
-import { getProjectIndexRefs, getProjectList, getSiteSettings } from '@/lib/data/queries'
+import {
+  getProjectIndexRefs,
+  getProjectList,
+  getSiteSettings,
+  type ProjectListItem,
+} from '@/lib/data/queries'
 import { format, getDictionary, isLocale, localeMeta, type Locale } from '@/lib/i18n'
 import { publicLocales } from '@/lib/i18n/public'
 import { homePath, projectPath, projectsPath } from '@/lib/i18n/routes'
 import { PROJECT_PAGES_LIVE } from '@/lib/projects/pages'
-import { projectLocaleState } from '@/lib/projects/view'
+import { projectFamilyLabel, projectLocaleState } from '@/lib/projects/view'
 import { breadcrumb, graph, itemList, webPage } from '@/lib/seo/jsonld'
 import { buildMetadata, ogImageFrom } from '@/lib/seo/metadata'
 import { projectIndexableLocales, truncateOnWord } from '@/lib/seo/project'
@@ -31,13 +36,19 @@ async function load(rawLocale: string) {
   if (!shown.includes(locale)) return null
   const [refs, list] = await Promise.all([getProjectIndexRefs(), getProjectList(locale)])
   const bySlug = new Map(refs.map((ref) => [ref.slug, ref]))
+  // Projet publié : listé et lié s’il est servi dans la langue. Projet non publié : listé sans
+  // lien (§5.2), en français seulement (aucun texte traduit non relu n’est affiché).
   const servedIn = (l: Locale) =>
-    list.filter((project) => {
+    list.flatMap((project): Array<ProjectListItem & { href: string | null }> => {
+      if (!project.active) return l === 'fr' ? [{ ...project, href: null }] : []
       const ref = bySlug.get(project.slug)
-      return Boolean(ref && projectLocaleState(ref, shown).available.includes(l))
+      if (!ref || !projectLocaleState(ref, shown).available.includes(l)) return []
+      return [{ ...project, href: projectPath(l, project.slug) }]
     })
   const indexableIn = (l: Locale) =>
-    refs.some((ref) => projectIndexableLocales(ref.indexStatus).includes(l))
+    refs.some((ref) =>
+      projectIndexableLocales(ref.indexStatus, { reviewed: ref.reviewed }).includes(l),
+    )
   return { locale, shown, projects: servedIn(locale), indexableIn }
 }
 
@@ -86,7 +97,7 @@ export default async function ProjectsIndexPage({ params }: { params: Params }) 
             description: format(p.indexLead, { n: projects.length }),
             locale,
             type: 'CollectionPage',
-            mainEntityId: projects.length ? `${pageUrl}#projets` : undefined,
+            mainEntityId: projects.some((x) => x.href) ? `${pageUrl}#projets` : undefined,
             breadcrumbId: `${pageUrl}#breadcrumb`,
           }),
           breadcrumb(
@@ -97,10 +108,9 @@ export default async function ProjectsIndexPage({ params }: { params: Params }) 
             `${pageUrl}#breadcrumb`,
           ),
           itemList(
-            projects.map((project) => ({
-              name: project.name,
-              url: absoluteUrl(projectPath(locale, project.slug)),
-            })),
+            projects.flatMap((project) =>
+              project.href ? [{ name: project.name, url: absoluteUrl(project.href) }] : [],
+            ),
             `${pageUrl}#projets`,
           ),
         )}
@@ -125,39 +135,52 @@ export default async function ProjectsIndexPage({ params }: { params: Params }) 
       <div className="page-container py-[clamp(40px,5vw,72px)]">
         {projects.length ? (
           <ul className="grid gap-x-6 gap-y-10 min-[561px]:grid-cols-2 min-[1001px]:grid-cols-3">
-            {projects.map((project, index) => (
-              <li key={project.id} className="flex">
-                <article className="group relative flex w-full flex-col gap-3">
-                  <ProjectWindow
-                    project={project}
-                    index={index}
-                    className="group-hover:-translate-y-1 motion-reduce:group-hover:translate-y-0"
-                  />
-                  {project.familyLabel ? (
-                    <span className="text-[0.8125rem] font-semibold text-fg-muted">
-                      {project.familyLabel}
-                    </span>
-                  ) : null}
-                  <h2 className="text-card">
-                    <Link
-                      href={projectPath(locale, project.slug)}
-                      className="rounded-sm group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4 after:absolute after:inset-0 after:rounded-lg after:content-['']"
-                    >
-                      {project.name}
-                    </Link>
-                  </h2>
-                  <p className="text-body-s text-fg-muted">
-                    {truncateOnWord(project.definition || project.description, 180)}
-                  </p>
-                  <span
-                    aria-hidden="true"
-                    className="mt-auto pt-1 text-body-s font-semibold text-brand-strong"
-                  >
-                    {p.discover} <span className="directional-icon inline-block">→</span>
-                  </span>
-                </article>
-              </li>
-            ))}
+            {projects.map((project, index) => {
+              const family = projectFamilyLabel(project, locale)
+              return (
+                <li key={project.id} className="flex">
+                  <article className="group relative flex w-full flex-col gap-3">
+                    <ProjectWindow
+                      project={project}
+                      index={index}
+                      className={
+                        project.href
+                          ? 'group-hover:-translate-y-1 motion-reduce:group-hover:translate-y-0'
+                          : undefined
+                      }
+                    />
+                    {family ? (
+                      <span className="text-[0.8125rem] font-semibold text-fg-muted">{family}</span>
+                    ) : null}
+                    <h2 className="text-card">
+                      {project.href ? (
+                        <Link
+                          href={project.href}
+                          className="rounded-sm group-hover:underline group-hover:decoration-1 group-hover:underline-offset-4 after:absolute after:inset-0 after:rounded-lg after:content-['']"
+                        >
+                          {project.name}
+                        </Link>
+                      ) : (
+                        project.name
+                      )}
+                    </h2>
+                    <p className="text-body-s text-fg-muted">
+                      {truncateOnWord(project.definition || project.description, 180)}
+                    </p>
+                    {project.href ? (
+                      <span
+                        aria-hidden="true"
+                        className="mt-auto pt-1 text-body-s font-semibold text-brand-strong"
+                      >
+                        {p.discover} <span className="directional-icon inline-block">→</span>
+                      </span>
+                    ) : (
+                      <span className="mt-auto pt-1 text-label text-fg-muted">{p.noPageYet}</span>
+                    )}
+                  </article>
+                </li>
+              )
+            })}
           </ul>
         ) : (
           <p className="max-w-[60ch] text-body-l">

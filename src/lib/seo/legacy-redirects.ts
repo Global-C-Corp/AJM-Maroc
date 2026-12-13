@@ -82,7 +82,11 @@ export type LegacyMatch =
 
 const frenchById = new Map(legacyFrenchPosts.map((p) => [p.id, p]))
 
-/** Anglais public (D5) : version EN ; sinon l’article français (jamais une URL en 404). */
+/**
+ * Anglais public (D5) : version EN ; sinon l’article français. Tant que la traduction EN n’est pas
+ * relue, la page EN renvoie elle-même une redirection temporaire vers l’original français : la
+ * cible n’est jamais une 404, et la 301 reste juste une fois la traduction publiée.
+ */
 const englishTarget = (frSlug: string) =>
   isPublicLocale('en') ? postPath('en', frSlug) : postPath('fr', frSlug)
 

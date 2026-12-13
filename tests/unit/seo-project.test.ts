@@ -81,6 +81,13 @@ describe('projectIndexableLocales', () => {
     expect(projectIndexableLocales({ fr: 'noindex', en: 'index' })).toEqual(['en'])
   })
 
+  it('hors français, seulement les langues relues (la page n’est servie qu’à cette condition)', () => {
+    vi.stubEnv('PUBLIC_LOCALES', 'fr,en,ar,he')
+    const status = { fr: 'index', en: 'index', ar: 'index', he: 'index' } as const
+    expect(projectIndexableLocales(status, { reviewed: ['en'] })).toEqual(['fr', 'en'])
+    expect(projectIndexableLocales(status, { reviewed: [] })).toEqual(['fr'])
+  })
+
   it('projet non publié ou statut absent : aucune langue', () => {
     expect(projectIndexableLocales({ fr: 'index' }, { active: false })).toEqual([])
     expect(projectIndexableLocales(null)).toEqual([])

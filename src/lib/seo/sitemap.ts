@@ -72,7 +72,10 @@ export function buildSitemap(input: SitemapInput): MetadataRoute.Sitemap {
 
   if (input.projectPagesLive) {
     const projects = input.projects
-      .map((p) => ({ ...p, indexable: projectIndexableLocales(p.indexStatus) }))
+      .map((p) => ({
+        ...p,
+        indexable: projectIndexableLocales(p.indexStatus, { reviewed: p.reviewed }),
+      }))
       .filter((p) => p.indexable.length > 0)
 
     const indexLocales = locales.filter((l) => projects.some((p) => p.indexable.includes(l)))

@@ -6,7 +6,9 @@ import {
   isExternalUrl,
   linkedPostPath,
   projectCities,
+  projectFamilyLabel,
   projectLocaleState,
+  relationId,
   safeHref,
   sortedMilestones,
 } from '@/lib/projects/view'
@@ -124,5 +126,27 @@ describe('contactHref (D15)', () => {
       '/?sujet=partnership&projet=jewish-days#contact',
     )
     expect(contactHref('/en/', 'general', 'madem')).toBe('/en/?sujet=general&projet=madem#contact')
+  })
+})
+
+describe('relationId', () => {
+  it('identifiant brut ou document peuplé ; cible supprimée → null', () => {
+    expect(relationId(7)).toBe(7)
+    expect(relationId({ id: 7 })).toBe(7)
+    expect(relationId(null)).toBeNull()
+    expect(relationId(undefined)).toBeNull()
+  })
+})
+
+describe('projectFamilyLabel', () => {
+  it('libellé saisi prioritaire, sinon libellé de la famille schema.org dans la langue', () => {
+    expect(projectFamilyLabel({ familyLabel: ' Festival ', schemaType: 'EventSeries' }, 'fr')).toBe(
+      'Festival',
+    )
+    expect(projectFamilyLabel({ familyLabel: null, schemaType: 'EventSeries' }, 'fr')).toBe(
+      'Série d’événements',
+    )
+    expect(projectFamilyLabel({ familyLabel: '', schemaType: 'Course' }, 'en')).toBe('Course')
+    expect(projectFamilyLabel({ familyLabel: null }, 'fr')).toBeNull()
   })
 })

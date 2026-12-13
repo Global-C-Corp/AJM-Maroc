@@ -203,6 +203,8 @@ const ar: Dictionary = {
       'مشاريع جمعية أصدقاء اليهودية المغربية الـ{n}: لكل مشروع صفحته ومراحله ومصادره وأخباره.',
     indexEmpty: 'لا توجد بعد صفحة مشروع متاحة بهذه اللغة.',
     indexEmptyLink: 'عرض المشاريع بالفرنسية',
+    families: { Project: 'برنامج', EventSeries: 'سلسلة فعاليات', Course: 'دورة' },
+    noPageYet: 'لا توجد صفحة بعد',
     asideLabel: 'بطاقة المشروع',
     since: 'منذ {date}',
     editionsCount: '{n} دورات منشورة',

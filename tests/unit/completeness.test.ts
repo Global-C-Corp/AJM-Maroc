@@ -142,6 +142,29 @@ describe('evaluateProjectCompleteness', () => {
       ),
     ).toMatchObject({ indexable: true, override: 'force-index' })
   })
+
+  it('force-index motivé ne lève jamais le critère de langue d’une traduction', () => {
+    const forced = {
+      ...complete(),
+      indexOverride: 'force-index',
+      overrideReason: 'Décision AJM du 11/12',
+    }
+    const unreviewed = { ...forced, review: { reviewedAt: null } }
+    expect(evaluateProjectCompleteness(unreviewed, ctx({ locale: 'en' }))).toMatchObject({
+      indexable: false,
+      override: 'force-index-language',
+    })
+    const stale = ctx({ locale: 'en', sourceUpdatedAt: '2026-12-12T00:00:00.000Z' })
+    expect(evaluateProjectCompleteness(forced, stale)).toMatchObject({
+      indexable: false,
+      override: 'force-index-language',
+    })
+    // Le français n’a pas de critère de traduction : le forçage s’y applique.
+    expect(evaluateProjectCompleteness(unreviewed, ctx())).toMatchObject({
+      indexable: true,
+      override: 'force-index',
+    })
+  })
 })
 
 describe('compteurs', () => {

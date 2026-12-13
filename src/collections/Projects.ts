@@ -1,6 +1,6 @@
 import type { CollectionConfig, Field } from 'payload'
 
-import { activeOrAuthenticated, authenticated, isAdminUser } from '@/access'
+import { activeOrAuthenticated, authenticated, authenticatedField, isAdminUser } from '@/access'
 import { richContentEditor } from '@/fields/richContent'
 import { slugField } from '@/fields/slug'
 import { reviewFields, translationFields } from '@/fields/translationStatus'
@@ -488,6 +488,7 @@ const seoTab: Field[] = [
 const validationTab: Field[] = [
   {
     name: 'editorialChecks',
+    access: { read: authenticatedField },
     type: 'group',
     label: 'Validation éditoriale AJM',
     fields: [
@@ -520,6 +521,7 @@ const validationTab: Field[] = [
   },
   {
     name: 'review',
+    access: { read: authenticatedField },
     type: 'group',
     label: 'Relecture de cette langue',
     localized: true,
@@ -531,6 +533,7 @@ const validationTab: Field[] = [
   },
   {
     name: 'indexOverride',
+    access: { read: authenticatedField },
     type: 'select',
     label: 'Forçage de l’indexation',
     defaultValue: 'auto',
@@ -554,6 +557,7 @@ const validationTab: Field[] = [
   },
   {
     name: 'overrideReason',
+    access: { read: authenticatedField },
     type: 'textarea',
     label: 'Motif du forçage',
     admin: {
@@ -648,11 +652,12 @@ export const Projects: CollectionConfig = {
     },
     {
       name: 'indexMissing',
+      access: { read: authenticatedField },
       type: 'json',
       label: 'Critères manquants',
       localized: true,
       admin: { hidden: true, readOnly: true },
     },
-    ...translationFields(),
+    ...translationFields({ privateRead: true }),
   ],
 }

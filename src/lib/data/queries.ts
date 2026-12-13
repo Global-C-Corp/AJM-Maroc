@@ -413,12 +413,15 @@ export type AuthorProfile = { name: string; jobTitle: User['jobTitle'] }
  * l’e-mail ni les données d’authentification).
  */
 export const getAuthorProfile = unstable_cache(
-  async (id: number): Promise<AuthorProfile | null> => {
+  async (locale: Locale, id: number): Promise<AuthorProfile | null> => {
     const payload = await getPayloadClient()
     const user = await payload
       .findByID({
         collection: 'users',
         id,
+        // Fonction localisée : langue de la page, repli français.
+        locale,
+        fallbackLocale: 'fr',
         depth: 0,
         select: { name: true, jobTitle: true },
         overrideAccess: true,
@@ -456,7 +459,9 @@ export const getProjectIndexRefs = unstable_cache(
       limit: 200,
       depth: 0,
       select: { slug: true, updatedAt: true, indexStatus: true, review: true, translations: true },
-      overrideAccess: false,
+      // `review` et `translations` ne sont pas lisibles par l’API publique : lecture serveur,
+      // limitée aux projets actifs (filtre ci-dessus) et aux champs sélectionnés.
+      overrideAccess: true,
     })
     return docs.map((doc) => {
       const status = doc.indexStatus as unknown
@@ -557,9 +562,14 @@ export const getProjectPress = unstable_cache(
   { tags: [cacheTags.pressMedia, cacheTags.projects] },
 )
 
-export type ProjectListItem = ProjectSummary & Pick<Project, 'definition' | 'familyLabel'>
+export type ProjectListItem = ProjectSummary &
+  Pick<Project, 'definition' | 'familyLabel' | 'schemaType'> & { active: boolean }
 
-/** Index `/projets/` : projets publiés avec famille et début de définition. */
+/**
+ * Index `/projets/` : les projets, publiés ou non (§5.2 : « projet non publié = sans lien »).
+ * Les projets non publiés ne sont pas lisibles publiquement : lecture serveur limitée aux champs
+ * de la carte (nom, famille, définition, visuel).
+ */
 export const getProjectList = unstable_cache(
   async (locale: Locale): Promise<ProjectListItem[]> => {
     const payload = await getPayloadClient()
@@ -567,7 +577,6 @@ export const getProjectList = unstable_cache(
       collection: 'projects',
       locale,
       fallbackLocale: 'fr',
-      where: { active: { equals: true } },
       sort: 'order',
       limit: 50,
       depth: 1,
@@ -581,8 +590,10 @@ export const getProjectList = unstable_cache(
         logo: true,
         definition: true,
         familyLabel: true,
+        schemaType: true,
+        active: true,
       },
-      overrideAccess: false,
+      overrideAccess: true,
     })
     return docs.map((p) => ({
       id: p.id,
@@ -595,13 +606,18 @@ export const getProjectList = unstable_cache(
       logo: typeof p.logo === 'object' ? (p.logo ?? null) : null,
       definition: p.definition ?? null,
       familyLabel: p.familyLabel ?? null,
+      schemaType: p.schemaType,
+      active: p.active !== false,
     }))
   },
   ['project-list', CACHE_VERSION],
   { tags: [cacheTags.projects, cacheTags.media] },
 )
 
-export type IndexableProject = Pick<Project, 'id' | 'slug' | 'name' | 'definition' | 'familyLabel'>
+export type IndexableProject = Pick<
+  Project,
+  'id' | 'slug' | 'name' | 'definition' | 'familyLabel' | 'schemaType'
+>
 
 /** Projets indexables dans une langue (llms.txt) : publiés et `indexStatus = index`. */
 export const getIndexableProjects = unstable_cache(
@@ -610,12 +626,20 @@ export const getIndexableProjects = unstable_cache(
     const { docs } = await payload.find({
       collection: 'projects',
       locale,
-      where: { and: [{ active: { equals: true } }, { indexStatus: { equals: 'index' } }] },
+      where: {
+        and: [
+          { active: { equals: true } },
+          { indexStatus: { equals: 'index' } },
+          // Hors français : traduction relue seulement (garde-fou, D4 / §10).
+          ...(locale === 'fr' ? [] : [{ 'review.reviewedAt': { exists: true } }]),
+        ],
+      },
       sort: 'order',
       limit: 200,
       depth: 0,
-      select: { slug: true, name: true, definition: true, familyLabel: true },
-      overrideAccess: false,
+      select: { slug: true, name: true, definition: true, familyLabel: true, schemaType: true },
+      // Filtre sur `review` (non lisible publiquement) : lecture serveur, projets actifs.
+      overrideAccess: true,
     })
     return docs.map((doc) => ({
       id: doc.id,
@@ -623,6 +647,7 @@ export const getIndexableProjects = unstable_cache(
       name: doc.name,
       definition: doc.definition,
       familyLabel: doc.familyLabel,
+      schemaType: doc.schemaType,
     }))
   },
   ['indexable-projects', CACHE_VERSION],

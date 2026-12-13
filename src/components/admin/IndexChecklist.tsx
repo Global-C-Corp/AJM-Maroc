@@ -16,6 +16,8 @@ const overrideLabels = {
   'force-noindex': 'Forcé en noindex.',
   'force-index': 'Indexation forcée par un administrateur.',
   'force-index-refused': 'Forçage refusé : motif manquant.',
+  'force-index-language':
+    'Forçage sans effet dans cette langue : traduction non relue ou relue avant la dernière modification du français.',
 } as const
 
 /**

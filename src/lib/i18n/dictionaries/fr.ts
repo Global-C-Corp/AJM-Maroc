@@ -212,6 +212,8 @@ const fr = {
       'Les {n} projets de l’Association Les Amis du Judaïsme Marocain : chacun a sa page, ses étapes, ses sources et ses actualités.',
     indexEmpty: 'Aucune page projet n’est encore disponible dans cette langue.',
     indexEmptyLink: 'Voir les projets en français',
+    families: { Project: 'Programme', EventSeries: 'Série d’événements', Course: 'Cours' },
+    noPageYet: 'Pas encore de page',
     asideLabel: 'Fiche du projet',
     since: 'Depuis {date}',
     editionsCount: '{n} éditions publiées',

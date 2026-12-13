@@ -8,9 +8,7 @@ export const SEARCH_AGENTS = ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'Perplexi
 /** Admin Payload et API : jamais explorés. */
 export const PRIVATE_PATHS = ['/admin', '/api']
 
-export function isProductionSite(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env.VERCEL_ENV ? env.VERCEL_ENV === 'production' : env.NODE_ENV === 'production'
-}
+export { isProductionSite } from '@/lib/site-url'
 
 /**
  * Politique de crawl. Les URL filtrées `?projet=` restent explorables mais portent `noindex`

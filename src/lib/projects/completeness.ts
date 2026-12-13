@@ -17,7 +17,7 @@ export type Completeness = {
   indexable: boolean
   criteria: Criterion[]
   /** Motif du résultat final quand un forçage s’applique. */
-  override?: 'force-noindex' | 'force-index' | 'force-index-refused'
+  override?: 'force-noindex' | 'force-index' | 'force-index-refused' | 'force-index-language'
 }
 
 type Id = number | string
@@ -170,9 +170,13 @@ export function evaluateProjectCompleteness(
   if (project.indexOverride === 'force-noindex')
     return { indexable: false, criteria, override: 'force-noindex' }
   if (project.indexOverride === 'force-index') {
-    return filled(project.overrideReason)
-      ? { indexable: true, criteria, override: 'force-index' }
-      : { indexable: complete, criteria, override: 'force-index-refused' }
+    if (!filled(project.overrideReason))
+      return { indexable: complete, criteria, override: 'force-index-refused' }
+    // Le forçage ne lève jamais le critère de langue d’une traduction : une traduction non
+    // relue (ou relue avant la dernière modification du français) n’est jamais indexée (§10).
+    if (ctx.locale !== ctx.sourceLocale && language.length)
+      return { indexable: false, criteria, override: 'force-index-language' }
+    return { indexable: true, criteria, override: 'force-index' }
   }
   return { indexable: complete, criteria }
 }

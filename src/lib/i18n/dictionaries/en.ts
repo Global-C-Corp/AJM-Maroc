@@ -206,6 +206,8 @@ const en: Dictionary = {
       'The {n} projects of the Association Les Amis du Judaïsme Marocain: each has its own page, milestones, sources and news.',
     indexEmpty: 'No project page is available in this language yet.',
     indexEmptyLink: 'See the projects in French',
+    families: { Project: 'Programme', EventSeries: 'Event series', Course: 'Course' },
+    noPageYet: 'No page yet',
     asideLabel: 'Project fact sheet',
     since: 'Since {date}',
     editionsCount: '{n} published editions',

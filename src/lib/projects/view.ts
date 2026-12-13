@@ -1,4 +1,5 @@
 import { availableLocales } from '@/lib/data/availability'
+import { getDictionary } from '@/lib/i18n'
 import type { Locale } from '@/lib/i18n/config'
 import { postPath } from '@/lib/i18n/routes'
 import type { Post, Project } from '@/payload-types'
@@ -24,6 +25,12 @@ export function projectLocaleState(
     available: shown.filter((l) => l === 'fr' || reviewed.has(l)),
     inReview: shown.filter((l) => l !== 'fr' && !reviewed.has(l) && translated.has(l)),
   }
+}
+
+/** Id d’une relation Payload (id brut ou document peuplé) ; `null` si la cible a été supprimée. */
+export function relationId(value: number | { id: number } | null | undefined): number | null {
+  if (typeof value === 'number') return value
+  return value && typeof value === 'object' ? value.id : null
 }
 
 /** Chemin public d’un article lié : langue de la page si l’article y est public, sinon français. */
@@ -82,4 +89,17 @@ export function contactHref(
 ): string {
   const query = new URLSearchParams({ sujet: subject, projet: projectSlug })
   return `${home}?${query.toString()}#contact`
+}
+
+/**
+ * Libellé de famille : `familyLabel` saisi, sinon déduit de `schemaType` (§4.1) —
+ * « Programme », « Série d’événements », « Cours ».
+ */
+export function projectFamilyLabel(
+  project: Pick<Project, 'familyLabel'> & Partial<Pick<Project, 'schemaType'>>,
+  locale: Locale,
+): string | null {
+  const own = project.familyLabel?.trim()
+  if (own) return own
+  return project.schemaType ? getDictionary(locale).projectPage.families[project.schemaType] : null
 }

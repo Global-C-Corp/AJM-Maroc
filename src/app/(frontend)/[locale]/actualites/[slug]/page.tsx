@@ -1,7 +1,7 @@
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 
 import { ArticleBrief, ArticleLanguages } from '@/components/article/ArticleBrief'
 import { Attribution } from '@/components/article/Attribution'
@@ -86,7 +86,16 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function ArticlePage({ params }: { params: Params }) {
   const { locale: rawLocale, slug } = await params
   const loaded = await load(rawLocale, slug)
-  if (!loaded) notFound()
+  if (!loaded) {
+    // Article publié en français mais pas (encore) dans cette langue : redirection temporaire
+    // vers l’original plutôt qu’une 404 (liens entrants, anciennes URL anglaises du site
+    // WordPress). Temporaire : la version traduite prendra cette URL une fois relue (D4).
+    if (isLocale(rawLocale) && rawLocale !== 'fr' && isSlug(slug)) {
+      const original = await getPostBySlug('fr', slug)
+      if (original) redirect(postPath('fr', original.slug))
+    }
+    notFound()
+  }
   const { locale, post } = loaded
   const t = getDictionary(locale)
 
@@ -103,7 +112,9 @@ export default async function ArticlePage({ params }: { params: Params }) {
     getSiteSettings(locale),
     getRelatedPosts(locale, post.id, project?.id ?? null, relatedIds, 3),
     getNewsStats(locale),
-    typeof authorUserId === 'number' ? getAuthorProfile(authorUserId) : Promise.resolve(null),
+    typeof authorUserId === 'number'
+      ? getAuthorProfile(locale, authorUserId)
+      : Promise.resolve(null),
     PROJECT_PAGES_LIVE && project ? getProjectIndexRefs() : Promise.resolve([]),
   ])
   // Page du projet servie dans la langue (D-06, §5.3) : fil d’Ariane et liens projet y mènent.

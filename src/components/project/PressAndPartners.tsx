@@ -2,7 +2,7 @@ import type { PartnerName } from '@/lib/data/queries'
 import { cx, formatDate, isoDate, languageName } from '@/lib/format'
 import { format, getDictionary, type Locale } from '@/lib/i18n'
 import { localeMeta } from '@/lib/i18n/config'
-import { isExternalUrl } from '@/lib/projects/view'
+import { isExternalUrl, relationId } from '@/lib/projects/view'
 import type { PressMedia, Project } from '@/payload-types'
 
 type PartnerRow = NonNullable<Project['partners']>[number]
@@ -81,8 +81,8 @@ function PartnerList({
   return (
     <ul aria-labelledby="partners-title" className="mt-6 border-t border-border">
       {rows.map((row, index) => {
-        const id = typeof row.partner === 'object' ? row.partner.id : row.partner
-        const partner = byId.get(id)
+        const id = relationId(row.partner)
+        const partner = id === null ? undefined : byId.get(id)
         if (!partner) return null
         const detail = [row.role, row.period].filter(Boolean).join(', ')
         return (
@@ -129,9 +129,11 @@ export function PressAndPartners({
   locale: Locale
 }) {
   const known = new Set(partnerNames.map((n) => n.id))
-  const rows = partners.filter((row) =>
-    known.has(typeof row.partner === 'object' ? row.partner.id : row.partner),
-  )
+  // Un partenaire supprimé laisse une ligne à `null` (clé étrangère `set null`) : ignorée.
+  const rows = partners.filter((row) => {
+    const id = relationId(row.partner)
+    return id !== null && known.has(id)
+  })
   if (!press.length && !rows.length) return null
   const p = getDictionary(locale).projectPage
   const both = press.length > 0 && rows.length > 0

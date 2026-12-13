@@ -5,7 +5,7 @@ import { toImage } from '@/lib/data/media'
 import { cx } from '@/lib/cx'
 import { formatMonth, isoDate, listSeparator } from '@/lib/format'
 import { format, getDictionary, type Locale } from '@/lib/i18n'
-import { projectCities } from '@/lib/projects/view'
+import { projectCities, projectFamilyLabel } from '@/lib/projects/view'
 import type { Project } from '@/payload-types'
 
 /**
@@ -27,6 +27,7 @@ export function ProjectHero({
 }) {
   const t = getDictionary(locale)
   const p = t.projectPage
+  const family = projectFamilyLabel(project, locale)
   const since = formatMonth(project.facts?.since, locale)
   const cities = projectCities(project)
   const image = toImage(project.image, 'large')
@@ -75,10 +76,10 @@ export function ProjectHero({
           )}
         >
           <Breadcrumb items={crumbs} label={t.news.breadcrumb} />
-          {project.familyLabel ? (
+          {family ? (
             <p className="mt-[clamp(28px,3.5vw,44px)]">
               <span className="inline-flex min-h-8 items-center rounded-sm bg-accent px-3 text-label font-semibold text-on-accent">
-                {project.familyLabel}
+                {family}
               </span>
             </p>
           ) : null}
@@ -86,7 +87,7 @@ export function ProjectHero({
             id="project-title"
             className={cx(
               'text-[clamp(2.75rem,1.6rem+4.2vw,4.75rem)] leading-[1.05] text-white',
-              project.familyLabel ? 'mt-3.5' : 'mt-[clamp(28px,3.5vw,44px)]',
+              family ? 'mt-3.5' : 'mt-[clamp(28px,3.5vw,44px)]',
             )}
           >
             {project.name}

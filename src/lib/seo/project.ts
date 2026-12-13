@@ -1,4 +1,5 @@
 import { META_DESCRIPTION_MAX, META_TITLE_MAX } from '@/lib/projects/options'
+import { projectFamilyLabel } from '@/lib/projects/view'
 import type { Locale } from '@/lib/i18n/config'
 import { publicLocales } from '@/lib/i18n/public'
 import type { Project } from '@/payload-types'
@@ -30,16 +31,16 @@ const colon = (locale: Locale) => (locale === 'fr' ? ' : ' : ': ')
 /**
  * Titre : `seo.metaTitle`, sinon « {nom} : {famille} | AJM », réduit à « {nom} | AJM » si la
  * forme longue dépasse 60 caractères. Aucun complément n’est inventé : la famille vient du champ
- * `familyLabel` (localisé, repli français).
+ * `familyLabel` (localisé, repli français), sinon du libellé de `schemaType` (§4.1).
  */
 export function projectMetaTitle(
-  project: Pick<Project, 'name' | 'familyLabel' | 'seo'>,
+  project: Pick<Project, 'name' | 'familyLabel' | 'seo'> & Partial<Pick<Project, 'schemaType'>>,
   locale: Locale,
 ): string {
   const custom = clean(project.seo?.metaTitle)
   if (custom) return truncateOnWord(custom, META_TITLE_MAX)
   const name = clean(project.name)
-  const family = clean(project.familyLabel)
+  const family = clean(projectFamilyLabel(project, locale))
   const suffix = ` | ${BRAND}`
   if (family) {
     const long = `${name}${colon(locale)}${family}${suffix}`
@@ -67,8 +68,14 @@ export type LocalizedIndexStatus =
  */
 export function projectIndexableLocales(
   status: LocalizedIndexStatus,
-  options: { active?: boolean | null } = {},
+  options: { active?: boolean | null; reviewed?: readonly Locale[] } = {},
 ): Locale[] {
   if (options.active === false || !status) return []
-  return publicLocales().filter((locale) => status[locale] === 'index')
+  // Garde-fou : hors français, une langue n’est indexable que relue (la page n’est servie
+  // qu’à cette condition, D4) — jamais de hreflang ni d’entrée de sitemap vers une 404.
+  const reviewed = options.reviewed
+  return publicLocales().filter(
+    (locale) =>
+      status[locale] === 'index' && (!reviewed || locale === 'fr' || reviewed.includes(locale)),
+  )
 }

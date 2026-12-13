@@ -57,6 +57,28 @@ Vitest 4 · Playwright 1.63 · icônes `@iconify-json/streamline-flex-color`.
   URL publique par contenu). Slug partagé entre langues (V1).
 - AR / HE : segment `actualites` conservé, aucune traduction de segment inventée (TODO(AJM)).
 
+### Pages projet et SEO (D-06, plan `docs/plans/seo-pages-projet.md`)
+
+- Langues publiques (D5) : `PUBLIC_LOCALES`, sinon `fr,en` sur le site de production et toutes
+  les langues ailleurs. « Production » a une seule définition (`isProductionSite`,
+  `src/lib/site-url.ts`), partagée avec robots.txt : `VERCEL_ENV=production`, ou
+  `NODE_ENV=production` hors Vercel. Conséquence : `pnpm build && pnpm start` en local sert
+  `fr,en` ; pour les tests e2e AR / HE, construire et démarrer avec `PUBLIC_LOCALES=fr,en,ar,he`.
+- Traductions (D4) : hors français, une page projet n’est servie qu’avec une relecture humaine
+  (`review.reviewedAt`), et n’est indexable que relue et à jour. Le forçage `force-index` (avec
+  motif) ne lève jamais ce critère de langue (`force-index-language`).
+- Article sans traduction publiée : `/en/news/{slug}/` (ou AR / HE) redirige en 307 vers l’article
+  français, temporairement, jusqu’à la publication de la traduction ; slug inconnu → 404.
+- API publique : les champs éditoriaux internes des projets (grille d’indexation, relecture,
+  forçage, état de traduction) ne sont lisibles que connecté. Les requêtes serveur qui en ont
+  besoin lisent avec `overrideAccess: true` et un `select` explicite.
+- Job de traduction : les lignes de tableau (jalons…) sont réécrites à partir du document relu
+  juste avant l’écriture et appariées par `id` de ligne ; une modification faite pendant la
+  traduction (date d’un jalon) n’est plus écrasée (test d’intégration `translation-race`).
+- Redirections du proxy : toujours vers la même origine (`//evil.com` → chemin local).
+- JSON-LD `NGO` : téléphone et e-mail lus dans les Réglages du site, faits de la mission en repli ;
+  adresse issue de la mission (texte libre dans les Réglages, non structurable).
+
 ### Traduction
 
 - Enregistrement FR **jamais bloqué** : le hook calcule un hash des champs traduisibles ; s’il change,
@@ -181,10 +203,10 @@ Vitest 4 · Playwright 1.63 · icônes `@iconify-json/streamline-flex-color`.
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | `pnpm lint`                                                                                                                                                                                                                             | ✅ 0 erreur                                                                   |
 | `pnpm typecheck`                                                                                                                                                                                                                        | ✅                                                                            |
-| `pnpm test` (unitaires : routes, Lexical dont bloc Programme, contact, embeds, disponibilité, consentement, SEO)                                                                                                                        | ✅ 36 / 36                                                                    |
-| `pnpm test:int` (flux de traduction complet sur PostgreSQL)                                                                                                                                                                             | ✅ 6 / 6                                                                      |
+| `pnpm test` (unitaires : routes, Lexical dont bloc Programme, contact, embeds, disponibilité, consentement, SEO)                                                                                                                        | ✅ 188 / 188                                                                  |
+| `pnpm test:int` (flux de traduction complet sur PostgreSQL)                                                                                                                                                                             | ✅ 11 / 11                                                                    |
 | `pnpm build`                                                                                                                                                                                                                            | ✅                                                                            |
-| `pnpm test:e2e` (lang/dir ×4, lien d’évitement, sélecteur de langue clavier, menu mobile + Échap, filtre `aria-current` + `noindex`, « Afficher plus » + `noindex` + 404, galerie clavier LTR / RTL, mode sombre ignoré, 404 localisée) | ✅ 23 passés, 5 non applicables (clavier sur mobile, menu mobile sur desktop) |
+| `pnpm test:e2e` (lang/dir ×4, lien d’évitement, sélecteur de langue clavier, menu mobile + Échap, filtre `aria-current` + `noindex`, « Afficher plus » + `noindex` + 404, galerie clavier LTR / RTL, mode sombre ignoré, 404 localisée) | ✅ 42 passés, 6 non applicables (clavier sur mobile, menu mobile sur desktop) |
 | Routes et codes HTTP (200 / 308 / 404) FR, EN, AR, HE                                                                                                                                                                                   | ✅                                                                            |
 | Metadata article (canonical, hreflang, OG avec repli, JSON-LD NewsArticle + BreadcrumbList + Event)                                                                                                                                     | ✅                                                                            |
 | Captures desktop / mobile FR, AR et HE comparées aux prototypes, sans débordement horizontal ni erreur console                                                                                                                          | ✅                                                                            |

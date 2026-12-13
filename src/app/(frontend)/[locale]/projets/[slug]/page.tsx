@@ -29,7 +29,7 @@ import { getDictionary, isLocale, type Locale } from '@/lib/i18n'
 import { publicLocales } from '@/lib/i18n/public'
 import { homePath, postPath, projectPath, projectsPath } from '@/lib/i18n/routes'
 import { PROJECT_PAGES_LIVE } from '@/lib/projects/pages'
-import { projectLocaleState } from '@/lib/projects/view'
+import { projectLocaleState, relationId } from '@/lib/projects/view'
 import { projectId } from '@/lib/seo/ids'
 import { breadcrumb, graph, itemList, projectEntity, webPage } from '@/lib/seo/jsonld'
 import { buildMetadata, ogImageFrom } from '@/lib/seo/metadata'
@@ -68,7 +68,7 @@ async function load(rawLocale: string, slug: string) {
 }
 
 function indexable(ref: ProjectIndexRef) {
-  return projectIndexableLocales(ref.indexStatus)
+  return projectIndexableLocales(ref.indexStatus, { reviewed: ref.reviewed })
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
@@ -95,11 +95,6 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     noIndex,
     siteName: settings.organizationName,
   })
-}
-
-function idOf(value: number | { id: number } | null | undefined): number | null {
-  if (typeof value === 'number') return value
-  return value && typeof value === 'object' ? value.id : null
 }
 
 /** Projets voisins publiés dans la langue de la page (sinon le lien mènerait à une 404). */
@@ -133,14 +128,14 @@ export default async function ProjectPage({ params }: { params: Params }) {
   const p = t.projectPage
 
   const partnerIds = (project.partners ?? [])
-    .map((row) => idOf(row.partner))
+    .map((row) => relationId(row.partner))
     .filter((id): id is number => id !== null)
-  const responsibleId = idOf(project.responsible)
+  const responsibleId = relationId(project.responsible)
   const [posts, press, partnerNames, responsible] = await Promise.all([
     getPostList(locale, project.id, 200),
     getProjectPress(locale, project.id),
     getPartnerNames(locale, partnerIds),
-    responsibleId !== null ? getAuthorProfile(responsibleId) : Promise.resolve(null),
+    responsibleId !== null ? getAuthorProfile(locale, responsibleId) : Promise.resolve(null),
   ])
 
   const path = projectPath(locale, project.slug)
@@ -163,12 +158,23 @@ export default async function ProjectPage({ params }: { params: Params }) {
     { label: project.name },
   ]
 
-  const aside = (idSuffix: string) => (
+  // Fiche, prochaine édition et langues : colonne latérale sur grand écran, dans le flux sous
+  // 980 px. Sans texte ni sources, pas de colonne principale vide : les encadrés en grille.
+  const boxes = (idSuffix: string) => (
     <>
       <ProjectFactSheet project={project} locale={locale} idSuffix={idSuffix} />
       <NextEditionBox project={project} locale={locale} idSuffix={idSuffix} />
+      <LanguageAvailability
+        locale={locale}
+        shownLocales={publicLocales()}
+        available={state.available}
+        inReview={state.inReview}
+        hrefFor={(code) => projectPath(code, project.slug)}
+        idSuffix={idSuffix}
+      />
     </>
   )
+  const hasMain = Boolean(project.body) || (project.sources?.length ?? 0) > 0
 
   return (
     <SiteShell locale={locale} alternates={alternates} current="projects">
@@ -205,31 +211,31 @@ export default async function ProjectPage({ params }: { params: Params }) {
       <article aria-labelledby="project-title">
         <ProjectHero project={project} crumbs={crumbs} editions={editions} locale={locale} />
 
-        <div className="page-container grid gap-x-[clamp(32px,5vw,80px)] pt-[clamp(36px,4vw,56px)] pb-[clamp(52px,6vw,88px)] min-[981px]:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="max-w-[68ch] min-w-0">
-            {/* Sous 980 px, la fiche suit la définition (la colonne latérale est masquée). */}
-            <div className="mb-8 grid gap-4 min-[981px]:hidden">{aside('flow')}</div>
-            {project.body ? (
-              <RichContent
-                data={project.body as unknown as SerializedEditorState}
-                locale={locale}
-              />
-            ) : null}
-            <SourcesList project={project} locale={locale} />
-          </div>
-          <aside aria-label={p.asideLabel} className="hidden min-[981px]:block">
-            <div className="sticky top-6 grid gap-4">
-              {aside('aside')}
-              <LanguageAvailability
-                locale={locale}
-                shownLocales={publicLocales()}
-                available={state.available}
-                inReview={state.inReview}
-                hrefFor={(code) => projectPath(code, project.slug)}
-              />
+        {hasMain ? (
+          <div className="page-container grid gap-x-[clamp(32px,5vw,80px)] pt-[clamp(36px,4vw,56px)] pb-[clamp(52px,6vw,88px)] min-[981px]:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="max-w-[68ch] min-w-0">
+              {/* Sous 980 px, les encadrés suivent la définition (colonne latérale masquée). */}
+              <div className="mb-8 grid gap-4 min-[981px]:hidden">{boxes('flow')}</div>
+              {project.body ? (
+                <RichContent
+                  data={project.body as unknown as SerializedEditorState}
+                  locale={locale}
+                />
+              ) : null}
+              <SourcesList project={project} locale={locale} />
             </div>
+            <aside aria-label={p.asideLabel} className="hidden min-[981px]:block">
+              <div className="sticky top-6 grid gap-4">{boxes('aside')}</div>
+            </aside>
+          </div>
+        ) : (
+          <aside
+            aria-label={p.asideLabel}
+            className="page-container grid items-start gap-4 pt-[clamp(36px,4vw,56px)] pb-[clamp(52px,6vw,88px)] min-[641px]:grid-cols-2 min-[981px]:grid-cols-3"
+          >
+            {boxes('aside')}
           </aside>
-        </div>
+        )}
 
         <MilestonesTimeline project={project} locale={locale} now={now} />
         <KeyFigures project={project} locale={locale} />

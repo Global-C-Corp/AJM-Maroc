@@ -75,8 +75,17 @@ export const ORGANIZATION = {
 const isHttpUrl = (value: unknown): value is string =>
   typeof value === 'string' && /^https?:\/\/\S+$/i.test(value)
 
-/** `NGO` — accueil seulement ; `sameAs` depuis les réseaux renseignés (aucun inventé). */
-export function organization(settings: Pick<SiteSetting, 'organizationLogo' | 'socialProfiles'>) {
+/**
+ * `NGO` — accueil seulement ; `sameAs` depuis les réseaux renseignés (aucun inventé). Téléphone et
+ * e-mail suivent les Réglages du site (même source que le pied de page) ; les faits de la mission
+ * servent de repli. L’adresse reste celle de la mission : les Réglages la stockent en texte libre,
+ * non structurable en `PostalAddress`.
+ */
+export function organization(
+  settings: Pick<SiteSetting, 'organizationLogo' | 'socialProfiles'> & {
+    contact?: Pick<NonNullable<SiteSetting['contact']>, 'phone' | 'email'> | null
+  },
+) {
   const logo = toImage(settings.organizationLogo)
   const sameAs = (settings.socialProfiles ?? []).map((p) => p.url).filter(isHttpUrl)
   return compact({
@@ -87,8 +96,8 @@ export function organization(settings: Pick<SiteSetting, 'organizationLogo' | 's
     url: absoluteUrl('/'),
     logo: logo && !logo.isVideo ? absoluteUrl(logo.src) : undefined,
     address: { '@type': 'PostalAddress', ...ORGANIZATION.address },
-    telephone: ORGANIZATION.telephone,
-    email: ORGANIZATION.email,
+    telephone: text(settings.contact?.phone) ?? ORGANIZATION.telephone,
+    email: text(settings.contact?.email) ?? ORGANIZATION.email,
     foundingDate: ORGANIZATION.foundingDate,
     sameAs,
   })

@@ -23,13 +23,22 @@ const isFile = (pathname: string) => /\.[a-z0-9]+$/i.test(pathname.split('/').po
  * Cibles construites avec `URL` (pas `request.nextUrl.clone()`) : `NextURL` normalise la barre
  * finale selon sa propre configuration et produirait une boucle de redirection.
  */
+function sameOrigin(request: NextRequest, pathname: string, search: string) {
+  // Chemin affecté via `pathname` (jamais résolu comme URL relative) : `//evil.com/x` ou
+  // `/\evil.com` restent sur l’hôte du site, aucune redirection ouverte possible.
+  const url = new URL(request.url)
+  url.pathname = pathname
+  url.search = search
+  return url
+}
+
 function redirect(request: NextRequest, pathname: string, status: 301 | 308, search = '') {
-  return NextResponse.redirect(new URL(`${pathname}${search}`, request.url), status)
+  return NextResponse.redirect(sameOrigin(request, pathname, search), status)
 }
 
 function rewrite(request: NextRequest, pathname: string, keepSearch = true) {
   const search = keepSearch ? new URL(request.url).search : ''
-  return NextResponse.rewrite(new URL(`${pathname}${search}`, request.url))
+  return NextResponse.rewrite(sameOrigin(request, pathname, search))
 }
 
 /** 404 localisée si la langue est publique, sinon en français (la langue n’existe pas). */

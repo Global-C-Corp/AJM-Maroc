@@ -25,6 +25,14 @@ describe('proxy : barre finale et locales', () => {
     expect(rewritten(run('/en/llms.txt'))).toBe('/en/llms.txt')
   })
 
+  it('aucune redirection ouverte : un chemin `//hôte` reste sur le site', () => {
+    for (const path of ['//evil.com/x', '/%2F%2Fevil.com/x', '/\\evil.com/x']) {
+      const req = new NextRequest('https://ajm-maroc.org' + path)
+      const value = proxy(req).headers.get('location')
+      if (value) expect(new URL(value).host).toBe('ajm-maroc.org')
+    }
+  })
+
   it('/fr/… redirige vers l’URL sans préfixe, barre finale incluse', () => {
     expect(location(run('/fr'))).toBe('/')
     expect(location(run('/fr/actualites'))).toBe('/actualites/')
@@ -82,7 +90,11 @@ describe('publicLocales (D5)', () => {
     expect(publicLocales({ VERCEL_ENV: 'production' } as unknown as NodeJS.ProcessEnv)).toEqual([
       'fr',
       'en',
-    ])
+    ]) // Même test que robots.txt : hébergement hors Vercel en production, preview Vercel.
+    expect(publicLocales({ NODE_ENV: 'production' } as NodeJS.ProcessEnv)).toEqual(['fr', 'en'])
+    expect(
+      publicLocales({ VERCEL_ENV: 'preview', NODE_ENV: 'production' } as NodeJS.ProcessEnv),
+    ).toEqual(['fr', 'en', 'ar', 'he'])
   })
   it('PUBLIC_LOCALES fixe la liste ; le français est toujours public', () => {
     expect(publicLocales({ PUBLIC_LOCALES: 'en, he' } as unknown as NodeJS.ProcessEnv)).toEqual([

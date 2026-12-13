@@ -203,6 +203,8 @@ const he: Dictionary = {
       '{n} הפרויקטים של האגודה „ידידי יהדות מרוקו”: לכל פרויקט עמוד משלו, אבני דרך, מקורות וחדשות.',
     indexEmpty: 'עדיין אין דף פרויקט זמין בשפה זו.',
     indexEmptyLink: 'לפרויקטים בצרפתית',
+    families: { Project: 'תוכנית', EventSeries: 'סדרת אירועים', Course: 'קורס' },
+    noPageYet: 'עדיין אין דף',
     asideLabel: 'כרטיס הפרויקט',
     since: 'מאז {date}',
     editionsCount: '{n} מהדורות שפורסמו',
