@@ -13,3 +13,10 @@ export const activeOrAuthenticated: Access = ({ req }) =>
 /** Public : uniquement les publications publiées. Admin : tout. */
 export const publishedOrAuthenticated: Access = ({ req }) =>
   req.user ? true : { status: { equals: 'published' } }
+
+/** Rôle administrateur (forçage d’indexation, gestion des rôles). */
+export function isAdminUser(user: unknown): boolean {
+  return Boolean(user && typeof user === 'object' && (user as { role?: string }).role === 'admin')
+}
+
+export const adminField: FieldAccess = ({ req }) => isAdminUser(req.user)

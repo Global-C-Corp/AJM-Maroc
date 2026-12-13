@@ -71,7 +71,7 @@ export function ProjectFilter({ projects, stats, locale, selected }: Props) {
                 <span
                   className={cx(
                     'text-[0.8125rem] tabular-nums',
-                    item.current ? 'text-blue-ribbon-100' : 'text-fg-muted',
+                    item.current ? 'text-on-brand-muted' : 'text-fg-muted',
                   )}
                 >
                   {item.count}

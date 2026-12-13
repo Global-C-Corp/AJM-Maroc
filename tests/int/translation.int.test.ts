@@ -15,6 +15,7 @@ const hasDb = Boolean(process.env.DATABASE_URL) && process.env.TRANSLATION_PROVI
 describe.skipIf(!hasDb)('traduction asynchrone (Posts)', () => {
   let payload: Payload
   let id: number
+  let projectId: number
 
   const pendingJobs = async () =>
     (
@@ -23,6 +24,7 @@ describe.skipIf(!hasDb)('traduction asynchrone (Posts)', () => {
         where: {
           and: [
             { queue: { equals: TRANSLATION_QUEUE } },
+            { 'input.collection': { equals: 'posts' } },
             { 'input.docId': { equals: String(id) } },
           ],
         },
@@ -43,11 +45,30 @@ describe.skipIf(!hasDb)('traduction asynchrone (Posts)', () => {
 
   beforeAll(async () => {
     payload = await getPayload({ config })
+    const project = await payload.create({
+      collection: 'projects',
+      locale: 'fr',
+      data: {
+        name: 'Projet test intégration',
+        slug: 'test-integration-projet-posts',
+        description: 'Description de test.',
+        schemaType: 'Project',
+        indexOverride: 'auto',
+        active: false,
+      },
+      overrideAccess: true,
+      context: { skipTranslation: true },
+    })
+    projectId = project.id
   })
 
   afterAll(async () => {
     if (id)
       await payload.delete({ collection: 'posts', id, overrideAccess: true }).catch(() => undefined)
+    if (projectId)
+      await payload
+        .delete({ collection: 'projects', id: projectId, overrideAccess: true })
+        .catch(() => undefined)
   })
 
   it('l’enregistrement FR n’attend pas la traduction et met le job en file', async () => {
@@ -59,6 +80,7 @@ describe.skipIf(!hasDb)('traduction asynchrone (Posts)', () => {
         slug: 'test-integration-traduction',
         excerpt: 'Chapeau de test.',
         status: 'draft',
+        project: projectId,
       },
       overrideAccess: true,
     })

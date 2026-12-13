@@ -9,6 +9,7 @@ import {
   contactSubjects,
   HONEYPOT_FIELD,
   type ContactField,
+  type ContactSubject,
 } from '@/lib/contact/schema'
 import type { Dictionary, Locale } from '@/lib/i18n'
 
@@ -25,28 +26,59 @@ function interpolate(template: string, email: string) {
   return template.replace('{email}', email)
 }
 
+const NO_PROJECTS: Record<string, string> = {}
+
+function isSubject(value: string | null): value is ContactSubject {
+  return contactSubjects.includes(value as ContactSubject)
+}
+
 /**
  * Formulaire de contact. Fonctionne sans JavaScript (POST classique vers /api/contact) ;
  * avec JavaScript : validation immédiate, erreurs reliées aux champs, résumé focalisé.
+ *
+ * Lien pré-rempli depuis une page projet (D15) : `?sujet=<sujet>&projet=<slug>#contact`
+ * sélectionne le sujet et amorce le message avec le nom du projet. Lu au montage (la page
+ * d’accueil reste statique) ; seules les valeurs connues sont reprises.
  */
 export function ContactForm({
   locale,
   labels,
   email,
+  projectNames = NO_PROJECTS,
+  messagePrefix,
 }: {
   locale: Locale
   labels: Labels
   email: string
+  /** Slug → nom des projets, pour le paramètre `projet`. */
+  projectNames?: Record<string, string>
+  /** Gabarit « Projet : {name} ». */
+  messagePrefix?: string
 }) {
   const [errors, setErrors] = useState<Partial<Record<ContactField, string>>>({})
   const [status, setStatus] = useState<Status>({ state: 'idle' })
   const startedAt = useRef<number>(0)
   const summaryRef = useRef<HTMLDivElement>(null)
   const statusRef = useRef<HTMLDivElement>(null)
+  const subjectRef = useRef<HTMLSelectElement>(null)
+  const messageRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
     startedAt.current = performance.now()
   }, [])
+
+  useEffect(() => {
+    const query = new URLSearchParams(window.location.search)
+    const subject = query.get('sujet')
+    if (isSubject(subject) && subjectRef.current && !subjectRef.current.value) {
+      subjectRef.current.value = subject
+    }
+    const slug = query.get('projet')
+    const name = slug && Object.hasOwn(projectNames, slug) ? projectNames[slug] : null
+    if (name && messagePrefix && messageRef.current && !messageRef.current.value) {
+      messageRef.current.value = `${messagePrefix.replace('{name}', name)}\n\n`
+    }
+  }, [projectNames, messagePrefix])
 
   const errorText = (field: ContactField) => {
     const key = errors[field]
@@ -203,6 +235,7 @@ export function ContactForm({
       >
         <div className="relative">
           <select
+            ref={subjectRef}
             id="contact-subject"
             name="subject"
             required
@@ -235,6 +268,7 @@ export function ContactForm({
         error={errorText('message')}
       >
         <textarea
+          ref={messageRef}
           id="contact-message"
           name="message"
           rows={6}

@@ -1,13 +1,24 @@
 import { institutionalText, pickLocalized } from '@/content/institutional'
 import { absoluteUrl } from '@/lib/data/media'
-import { getIndexablePosts, getProjects, getSiteSettings } from '@/lib/data/queries'
+import {
+  getIndexablePosts,
+  getIndexableProjects,
+  getProjects,
+  getSiteSettings,
+} from '@/lib/data/queries'
 import { formatDate } from '@/lib/format'
-import { getDictionary, isLocale, localeMeta, locales } from '@/lib/i18n'
-import { homeAnchor, homePath, newsPath, postPath } from '@/lib/i18n/routes'
+import { format, getDictionary, isLocale, localeMeta } from '@/lib/i18n'
+import { isPublicLocale, publicLocales } from '@/lib/i18n/public'
+import { homeAnchor, homePath, newsPath, postPath, projectPath } from '@/lib/i18n/routes'
+import { PROJECT_PAGES_LIVE } from '@/lib/projects/pages'
 
 /**
  * /llms.txt (FR) et /{en,ar,he}/llms.txt — générés depuis les contenus publiés (jamais maintenus à la main).
- * Chaque fichier ne référence que les contenus disponibles dans sa locale. Aucune donnée interne.
+ * Chaque fichier ne référence que les contenus publiés et relus dans sa langue (D4), et n’existe
+ * que pour une langue publique (D5). Aucune donnée interne.
+ *
+ * Projets : avec les pages projet (`PROJECT_PAGES_LIVE`), seulement les projets indexables dans la
+ * langue (une ligne tirée de la définition + URL) ; avant, le texte institutionnel des cartes.
  */
 export const dynamic = 'force-dynamic'
 
@@ -19,11 +30,13 @@ function line(text: string | null | undefined) {
 
 export async function GET(_request: Request, { params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
-  if (!isLocale(locale)) return new Response('Not found', { status: 404 })
+  if (!isLocale(locale) || !isPublicLocale(locale))
+    return new Response('Not found', { status: 404 })
   const t = getDictionary(locale)
-  const [settings, projects, posts] = await Promise.all([
+  const [settings, projects, indexableProjects, posts] = await Promise.all([
     getSiteSettings(locale),
-    getProjects(locale),
+    PROJECT_PAGES_LIVE ? Promise.resolve([]) : getProjects(locale),
+    PROJECT_PAGES_LIVE ? getIndexableProjects(locale) : Promise.resolve([]),
     getIndexablePosts(locale, MAX_POSTS),
   ])
   const presentation = pickLocalized(institutionalText, locale)
@@ -41,10 +54,23 @@ export async function GET(_request: Request, { params }: { params: Promise<{ loc
   out.push(`- [${t.nav.home}](${absoluteUrl(homePath(locale))})`)
   out.push(`- [${t.nav.contact}](${absoluteUrl(homeAnchor(locale, 'contact'))})`)
   out.push('')
-  out.push(`## ${t.projects.heading}`)
-  for (const project of projects)
-    out.push(`- **${line(project.name)}** : ${line(project.description)}`)
-  out.push('')
+  if (PROJECT_PAGES_LIVE) {
+    if (indexableProjects.length) {
+      out.push(`## ${format(t.projects.heading, { n: indexableProjects.length })}`)
+      for (const project of indexableProjects) {
+        const definition = line(project.definition)
+        out.push(
+          `- [${line(project.name)}](${absoluteUrl(projectPath(locale, project.slug))})${definition ? ` : ${definition}` : ''}`,
+        )
+      }
+      out.push('')
+    }
+  } else {
+    out.push(`## ${format(t.projects.heading, { n: projects.length })}`)
+    for (const project of projects)
+      out.push(`- **${line(project.name)}** : ${line(project.description)}`)
+    out.push('')
+  }
   out.push(`## ${t.news.title}`)
   out.push(`- [${t.news.title}](${absoluteUrl(newsPath(locale))})`)
   for (const post of posts) {
@@ -57,7 +83,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ loc
   }
   out.push('')
   out.push('## Languages')
-  for (const code of locales) {
+  for (const code of publicLocales()) {
     out.push(
       `- [${localeMeta[code].nativeName}](${absoluteUrl(homePath(code))}) — ${absoluteUrl(code === 'fr' ? '/llms.txt' : `/${code}/llms.txt`)}`,
     )

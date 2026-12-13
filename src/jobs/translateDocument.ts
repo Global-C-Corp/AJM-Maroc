@@ -4,7 +4,9 @@ import { sourceLocale, targetLocales, type TargetLocale } from '@/lib/i18n/confi
 import {
   getPath,
   isTranslatableCollection,
+  localizedReviewGroup,
   setPath,
+  statusReviewCollections,
   translatableFields,
 } from '@/lib/translation/fields'
 import { isLexicalState, prepareLexical } from '@/lib/translation/lexical'
@@ -88,11 +90,43 @@ export const translateDocumentTask: TaskConfig<{ input: Input; output: { result:
               count: number
               build: (t: string[]) => unknown
             }
+          | {
+              path: string
+              kind: 'arrayText'
+              rows: Array<Record<string, unknown>>
+              slots: Array<{ row: number; key: string; index: number }>
+              subfields: readonly string[]
+            }
           | { path: string; kind: 'empty' }
+          | { path: string; kind: 'skip' }
         > = []
         for (const field of fields) {
           const value = getPath(source, field.path)
-          if (field.kind === 'plain' && typeof value === 'string' && value.trim()) {
+          if (field.kind === 'arrayText') {
+            // Tableau non localisé : on ne l’écrit jamais vide (cela effacerait toutes les langues).
+            if (!Array.isArray(value) || !value.length) {
+              plan.push({ path: field.path, kind: 'skip' })
+              continue
+            }
+            const rows = value as Array<Record<string, unknown>>
+            const slots: Array<{ row: number; key: string; index: number }> = []
+            rows.forEach((row, rowIndex) => {
+              for (const key of field.subfields) {
+                const text = row?.[key]
+                if (typeof text === 'string' && text.trim()) {
+                  slots.push({ row: rowIndex, key, index: segments.length })
+                  segments.push(text)
+                }
+              }
+            })
+            plan.push({
+              path: field.path,
+              kind: 'arrayText',
+              rows,
+              slots,
+              subfields: field.subfields,
+            })
+          } else if (field.kind === 'plain' && typeof value === 'string' && value.trim()) {
             plan.push({ path: field.path, kind: 'plain', index: segments.length })
             segments.push(value)
           } else if (field.kind === 'richText' && isLexicalState(value)) {
@@ -136,14 +170,42 @@ export const translateDocumentTask: TaskConfig<{ input: Input; output: { result:
               step.path,
               step.build(translated.slice(step.start, step.start + step.count)),
             )
-          else setPath(data, step.path, null)
+          else if (step.kind === 'arrayText') {
+            // Tableau non localisé : les lignes viennent du document relu (`fresh`), pas de la
+            // lecture initiale, sinon une date ou une URL corrigée pendant la traduction serait
+            // écrasée dans toutes les langues. Les traductions sont rattachées par `id` de ligne ;
+            // une ligne ajoutée entre-temps reste sans traduction.
+            const current = getPath(fresh, step.path)
+            if (!Array.isArray(current) || !current.length) continue
+            const byRowId = new Map<string, Record<string, string>>()
+            for (const slot of step.slots) {
+              const id = step.rows[slot.row]?.id
+              if (typeof id !== 'string' && typeof id !== 'number') continue
+              const entry = byRowId.get(String(id)) ?? {}
+              entry[slot.key] = translated[slot.index]
+              byRowId.set(String(id), entry)
+            }
+            const rows = (current as Array<Record<string, unknown>>).map((row) => {
+              const copy: Record<string, unknown> = { ...row }
+              for (const key of step.subfields) copy[key] = null
+              const texts = row?.id != null ? byRowId.get(String(row.id)) : undefined
+              return texts ? { ...copy, ...texts } : copy
+            })
+            setPath(data, step.path, rows)
+          } else if (step.kind === 'empty') setPath(data, step.path, null)
         }
+        // D-06 : une traduction générée doit être relue avant publication.
+        const reviewGroup = localizedReviewGroup[input.collection]
+        if (reviewGroup) data[reviewGroup] = { reviewedAt: null, reviewedBy: null }
         const translations = { ...((fresh.translations as TranslationsGroup) ?? {}) }
         translations[target] = {
           status: 'up-to-date',
           translatedAt: new Date().toISOString(),
           manual: false,
           error: null,
+          ...(statusReviewCollections.has(input.collection)
+            ? { reviewedAt: null, reviewedBy: null }
+            : {}),
         }
         // Les groupes (seo, openGraph…) contiennent aussi des champs non localisés : on les conserve.
         for (const key of Object.keys(data)) {

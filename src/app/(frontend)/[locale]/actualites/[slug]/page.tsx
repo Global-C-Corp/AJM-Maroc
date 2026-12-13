@@ -1,7 +1,7 @@
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 
 import { ArticleBrief, ArticleLanguages } from '@/components/article/ArticleBrief'
 import { Attribution } from '@/components/article/Attribution'
@@ -13,15 +13,25 @@ import { SiteShell } from '@/components/layout/SiteShell'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { AJMIcon } from '@/components/ui/Icon'
 import { MediaImage } from '@/components/ui/MediaImage'
-import { availableLocales } from '@/lib/data/availability'
+import { availableLocales, indexableLocales, isOutdatedTranslation } from '@/lib/data/availability'
 import { toGalleryImages } from '@/lib/data/gallery'
-import { toImage } from '@/lib/data/media'
-import { getNewsStats, getPostBySlug, getRelatedPosts, getSiteSettings } from '@/lib/data/queries'
+import { absoluteUrl, toImage } from '@/lib/data/media'
+import {
+  getAuthorProfile,
+  getNewsStats,
+  getPostBySlug,
+  getProjectIndexRefs,
+  getRelatedPosts,
+  getSiteSettings,
+} from '@/lib/data/queries'
 import { formatDate, formatDateRange, isoDate, listSeparator } from '@/lib/format'
 import { cx } from '@/lib/cx'
 import { getDictionary, isLocale, localeMeta, type Locale } from '@/lib/i18n'
-import { homePath, newsPath, postPath } from '@/lib/i18n/routes'
-import { articleJsonLd, breadcrumbJsonLd, eventJsonLd } from '@/lib/seo/jsonld'
+import { publicLocales } from '@/lib/i18n/public'
+import { homePath, newsPath, postPath, projectPath, projectsPath } from '@/lib/i18n/routes'
+import { PROJECT_PAGES_LIVE } from '@/lib/projects/pages'
+import { projectLocaleState } from '@/lib/projects/view'
+import { article, articleEvent, breadcrumb, graph, webPage } from '@/lib/seo/jsonld'
 import { buildMetadata, ogImageFrom } from '@/lib/seo/metadata'
 import type { Project } from '@/payload-types'
 
@@ -48,19 +58,25 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!loaded) return {}
   const { post } = loaded
   const settings = await getSiteSettings(loaded.locale)
-  const available = availableLocales(post)
+  // Hreflang : langues indexables seulement (relues et à jour, D4/D5). Traduction relue avant la
+  // dernière modification du français : servie mais `noindex`.
+  const indexable = indexableLocales(post)
+  const noIndex = Boolean(post.seo?.noIndex) || isOutdatedTranslation(post, loaded.locale)
+  const paths = Object.fromEntries(
+    (noIndex ? [loaded.locale] : indexable).map((l) => [l, postPath(l, post.slug)]),
+  )
   const metaTitle = post.seo?.metaTitle || post.title
   const description = post.seo?.metaDescription || post.excerpt
   return buildMetadata({
     locale: loaded.locale,
     title: `${metaTitle} — ${settings.siteName}`,
     description,
-    paths: Object.fromEntries(available.map((l) => [l, postPath(l, post.slug)])),
+    paths,
     ogTitle: post.openGraph?.ogTitle || metaTitle,
     ogDescription: post.openGraph?.ogDescription || description,
     image: ogImageFrom(post.openGraph?.ogImage, post.featuredMedia, settings.defaultOgImage),
     type: 'article',
-    noIndex: Boolean(post.seo?.noIndex),
+    noIndex,
     publishedTime: post.publishedAt,
     modifiedTime: post.updatedAt,
     siteName: settings.organizationName,
@@ -70,7 +86,16 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function ArticlePage({ params }: { params: Params }) {
   const { locale: rawLocale, slug } = await params
   const loaded = await load(rawLocale, slug)
-  if (!loaded) notFound()
+  if (!loaded) {
+    // Article publié en français mais pas (encore) dans cette langue : redirection temporaire
+    // vers l’original plutôt qu’une 404 (liens entrants, anciennes URL anglaises du site
+    // WordPress). Temporaire : la version traduite prendra cette URL une fois relue (D4).
+    if (isLocale(rawLocale) && rawLocale !== 'fr' && isSlug(slug)) {
+      const original = await getPostBySlug('fr', slug)
+      if (original) redirect(postPath('fr', original.slug))
+    }
+    notFound()
+  }
   const { locale, post } = loaded
   const t = getDictionary(locale)
 
@@ -82,13 +107,29 @@ export default async function ArticlePage({ params }: { params: Params }) {
   ) as Partial<Record<Locale, string>>
   const relatedIds = (post.relatedPosts ?? []).map((r) => (typeof r === 'object' ? r.id : r))
 
-  const [settings, related, stats] = await Promise.all([
+  const authorUserId = typeof post.authorUser === 'object' ? post.authorUser?.id : post.authorUser
+  const [settings, related, stats, authorProfile, projectRefs] = await Promise.all([
     getSiteSettings(locale),
     getRelatedPosts(locale, post.id, project?.id ?? null, relatedIds, 3),
     getNewsStats(locale),
+    typeof authorUserId === 'number'
+      ? getAuthorProfile(locale, authorUserId)
+      : Promise.resolve(null),
+    PROJECT_PAGES_LIVE && project ? getProjectIndexRefs() : Promise.resolve([]),
   ])
+  // Page du projet servie dans la langue (D-06, §5.3) : fil d’Ariane et liens projet y mènent.
+  const projectRef = project ? projectRefs.find((r) => r.id === project.id) : undefined
+  const projectHref =
+    project &&
+    projectRef &&
+    projectLocaleState(projectRef, publicLocales()).available.includes(locale)
+      ? projectPath(locale, project.slug)
+      : null
+  // Auteur nommé (D6) : le compte lié est prioritaire sur le texte libre.
+  const author = authorProfile ?? (post.author?.trim() ? { name: post.author.trim() } : null)
 
   const path = postPath(locale, post.slug)
+  const pageUrl = absoluteUrl(path)
   const featured = toImage(post.featuredMedia, 'large')
   const hasFeatured = Boolean(featured && !featured.isVideo)
   const ogImage = ogImageFrom(post.openGraph?.ogImage, post.featuredMedia, settings.defaultOgImage)
@@ -104,17 +145,25 @@ export default async function ArticlePage({ params }: { params: Params }) {
 
   const galleryImages = toGalleryImages(post.gallery)
 
-  const crumbs = [
-    { label: t.nav.home, href: homePath(locale) },
-    { label: t.news.title, href: newsPath(locale) },
-    { label: post.title },
-  ]
+  const trail =
+    project && projectHref
+      ? [
+          { label: t.nav.home, href: homePath(locale) },
+          { label: t.nav.projects, href: projectsPath(locale) },
+          { label: project.name, href: projectHref },
+        ]
+      : [
+          { label: t.nav.home, href: homePath(locale) },
+          { label: t.news.title, href: newsPath(locale) },
+        ]
+  const crumbs = [...trail, { label: post.title }]
 
   const brief = (idSuffix: string) => (
     <ArticleBrief
       post={post}
       project={project}
       projectCount={projectCount}
+      projectHref={projectHref}
       locale={locale}
       idSuffix={idSuffix}
     />
@@ -123,22 +172,30 @@ export default async function ArticlePage({ params }: { params: Params }) {
   return (
     <SiteShell locale={locale} alternates={alternates} current="news">
       <JsonLd
-        data={[
-          articleJsonLd({
+        data={graph(
+          webPage({
+            url: pageUrl,
+            name: post.title,
+            description: post.seo?.metaDescription || post.excerpt,
+            locale,
+            mainEntityId: `${pageUrl}#article`,
+            breadcrumbId: `${pageUrl}#breadcrumb`,
+            dateModified: post.updatedAt,
+          }),
+          article({
             post,
             locale,
-            path,
-            settings,
+            url: pageUrl,
             image: ogImage.url,
             description: post.seo?.metaDescription || post.excerpt,
+            author,
           }),
-          breadcrumbJsonLd([
-            { name: t.nav.home, path: homePath(locale) },
-            { name: t.news.title, path: newsPath(locale) },
-            { name: post.title, path },
-          ]),
-          ...[eventJsonLd({ post, path, image: ogImage.url })].filter((x) => x !== null),
-        ]}
+          breadcrumb(
+            [...trail.map((c) => ({ name: c.label, path: c.href })), { name: post.title, path }],
+            `${pageUrl}#breadcrumb`,
+          ),
+          articleEvent({ post, url: pageUrl, image: ogImage.url }),
+        )}
       />
 
       <article>
@@ -154,7 +211,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
             <Breadcrumb items={crumbs} label={t.news.breadcrumb} />
             {project ? (
               <Link
-                href={newsPath(locale, { projet: project.slug })}
+                href={projectHref ?? newsPath(locale, { projet: project.slug })}
                 className="mt-[clamp(28px,3.5vw,44px)] inline-flex min-h-8 items-center rounded-sm bg-accent px-3 text-label font-semibold text-on-accent transition-colors hover:bg-accent-hover"
               >
                 {project.name}
@@ -283,12 +340,17 @@ export default async function ArticlePage({ params }: { params: Params }) {
                 <Gallery images={galleryImages} labels={galleryLabels(locale)} />
               </section>
             ) : null}
-            <Attribution post={post} publisher={publisher} locale={locale} />
+            <Attribution post={post} publisher={publisher} author={author} locale={locale} />
           </div>
           <aside className="hidden min-[981px]:block">
             <div className="sticky top-6 grid gap-4">
               {brief('aside')}
-              <ArticleLanguages slug={post.slug} locale={locale} available={available} />
+              <ArticleLanguages
+                slug={post.slug}
+                locale={locale}
+                available={available}
+                shownLocales={publicLocales()}
+              />
             </div>
           </aside>
         </div>

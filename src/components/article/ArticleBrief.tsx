@@ -2,7 +2,8 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import { formatDateRange, isoDate } from '@/lib/format'
-import { format, getDictionary, localeMeta, locales, type Locale } from '@/lib/i18n'
+import { LanguageAvailability } from '@/components/ui/LanguageAvailability'
+import { format, getDictionary, type Locale } from '@/lib/i18n'
 import { newsPath, postPath } from '@/lib/i18n/routes'
 import type { Post, Project } from '@/payload-types'
 
@@ -18,6 +19,7 @@ export function ArticleBrief({
   post,
   project,
   projectCount,
+  projectHref,
   locale,
   idSuffix,
 }: {
@@ -25,6 +27,8 @@ export function ArticleBrief({
   project: Project | null
   /** Nombre de publications du projet (lien « Projet AJM »). */
   projectCount: number
+  /** Page du projet si elle est servie dans la langue (D-06), sinon actualités filtrées. */
+  projectHref?: string | null
   locale: Locale
   /** Suffixe d’identifiant (l’encadré est rendu deux fois : colonne et flux mobile). */
   idSuffix: string
@@ -49,7 +53,7 @@ export function ArticleBrief({
           value: (
             <>
               <Link
-                href={newsPath(locale, { projet: project.slug })}
+                href={projectHref ?? newsPath(locale, { projet: project.slug })}
                 className="font-semibold text-brand-strong underline underline-offset-[3px]"
               >
                 {project.name}
@@ -92,61 +96,21 @@ export function ArticleLanguages({
   slug,
   locale,
   available,
+  shownLocales,
 }: {
   slug: string
   locale: Locale
   available: Locale[]
+  /** Langues publiques (D5). */
+  shownLocales: Locale[]
 }) {
-  const t = getDictionary(locale)
   return (
-    <section aria-labelledby="languages-title" className={box}>
-      <h2 id="languages-title" className={boxTitle}>
-        {t.footer.languagesHeading}
-      </h2>
-      <ul className="grid gap-1.5 text-body-s">
-        {locales.map((code) => {
-          const meta = localeMeta[code]
-          const name = (
-            <span lang={code} dir={meta.dir}>
-              {meta.nativeName}
-            </span>
-          )
-          return (
-            <li key={code} className="flex items-center justify-between gap-3">
-              {code === locale ? (
-                <>
-                  <b aria-current="true" className="font-semibold">
-                    {name}
-                  </b>
-                  <span className="rounded-[6px] bg-accent px-[7px] py-px text-[0.8125rem] text-on-accent">
-                    {t.language.statusCurrent}
-                  </span>
-                </>
-              ) : available.includes(code) ? (
-                <>
-                  <Link
-                    href={postPath(code, slug)}
-                    hrefLang={meta.hreflang}
-                    className="font-semibold text-brand-strong underline underline-offset-[3px]"
-                  >
-                    {name}
-                  </Link>
-                  <span className="text-label font-normal text-fg-muted">
-                    {t.language.statusAvailable}
-                  </span>
-                </>
-              ) : (
-                <>
-                  {name}
-                  <span className="text-label font-normal text-fg-muted">
-                    {t.language.statusUnavailable}
-                  </span>
-                </>
-              )}
-            </li>
-          )
-        })}
-      </ul>
-    </section>
+    <LanguageAvailability
+      locale={locale}
+      shownLocales={shownLocales}
+      available={available}
+      hrefFor={(code) => postPath(code, slug)}
+      className={box}
+    />
   )
 }

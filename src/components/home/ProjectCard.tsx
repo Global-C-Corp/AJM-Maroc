@@ -45,8 +45,9 @@ export function ProjectWindow({
 }
 
 /**
- * Carte projet. Avec au moins une publication, toute la carte mène aux actualités filtrées ;
- * sinon elle n’est pas un lien (« Pas encore de publication »), conformément à la maquette.
+ * Carte projet. Toute la carte mène à la page du projet (D-06, §5.3) ; si cette page n’est pas
+ * servie dans la langue, aux actualités filtrées (au moins une publication), sinon elle n’est pas
+ * un lien (« Pas encore de publication »).
  */
 export function ProjectCard({
   project,
@@ -54,12 +55,15 @@ export function ProjectCard({
   index,
   total,
   count,
+  pageHref,
 }: {
   project: ProjectSummary
   locale: Locale
   index: number
   total: number
   count: number
+  /** Page projet servie dans la langue (D-06), sinon `null` : repli sur les actualités filtrées. */
+  pageHref?: string | null
 }) {
   const t = getDictionary(locale)
   const body = (
@@ -72,7 +76,14 @@ export function ProjectCard({
         {project.name}
       </h3>
       <p className="text-body-s text-fg-muted">{project.description}</p>
-      {count > 0 ? (
+      {pageHref ? (
+        <span className="mt-auto pt-1 text-body-s font-semibold text-brand-strong">
+          {t.projectPage.discover}{' '}
+          <span aria-hidden="true" className="directional-icon inline-block">
+            →
+          </span>
+        </span>
+      ) : count > 0 ? (
         <span className="mt-auto pt-1 text-body-s font-semibold text-brand-strong">
           {count === 1 ? t.projects.seeOne : format(t.projects.seeCount, { n: count })}{' '}
           <span aria-hidden="true" className="directional-icon inline-block">
@@ -86,6 +97,13 @@ export function ProjectCard({
   )
   const classes =
     'flex w-full flex-col gap-2.5 rounded-lg border border-border bg-surface px-3 pt-3 pb-[18px]'
+  if (pageHref) {
+    return (
+      <Link href={pageHref} className={cx(classes, 'group')}>
+        {body}
+      </Link>
+    )
+  }
   if (count === 0) return <article className={classes}>{body}</article>
   return (
     <Link href={newsPath(locale, { projet: project.slug })} className={cx(classes, 'group')}>

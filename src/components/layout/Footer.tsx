@@ -2,8 +2,9 @@ import Link from 'next/link'
 
 import { ConsentSettingsButton } from '@/components/consent/ConsentSettingsButton'
 import { LtrLines } from '@/components/ui/LtrLines'
-import { format, getDictionary, localeMeta, locales, type Locale } from '@/lib/i18n'
-import { homeAnchor, homePath, newsPath } from '@/lib/i18n/routes'
+import { format, getDictionary, localeMeta, type Locale } from '@/lib/i18n'
+import { homeAnchor, homePath, newsPath, projectsPath } from '@/lib/i18n/routes'
+import { PROJECT_PAGES_LIVE } from '@/lib/projects/pages'
 import type { SiteSetting } from '@/payload-types'
 
 import { Logo } from './Logo'
@@ -12,6 +13,8 @@ import type { Alternates } from './types'
 type Props = {
   locale: Locale
   alternates: Alternates
+  /** Langues publiques (D5). */
+  shownLocales: Locale[]
   settings: SiteSetting
   sections: { partners: boolean }
 }
@@ -20,14 +23,17 @@ const heading = 'mb-2 font-body text-[0.9375rem] font-semibold tracking-normal'
 const link = 'inline-flex min-h-9 items-center underline-offset-4 hover:underline'
 
 /** Pied de page marine en quatre colonnes (maquettes) : marque, navigation, coordonnées, langues. */
-export function Footer({ locale, alternates, settings, sections }: Props) {
+export function Footer({ locale, alternates, shownLocales, settings, sections }: Props) {
   const t = getDictionary(locale)
   const contact = settings.contact ?? {}
   const year = new Date().getFullYear()
 
   const nav = [
     { href: homeAnchor(locale, 'association'), label: t.nav.association },
-    { href: homeAnchor(locale, 'projects'), label: t.nav.projects },
+    {
+      href: PROJECT_PAGES_LIVE ? projectsPath(locale) : homeAnchor(locale, 'projects'),
+      label: t.nav.projects,
+    },
     { href: newsPath(locale), label: t.nav.news },
     { href: homeAnchor(locale, 'partners'), label: t.nav.partners },
     { href: homeAnchor(locale, 'contact'), label: t.nav.contact },
@@ -105,7 +111,7 @@ export function Footer({ locale, alternates, settings, sections }: Props) {
           <div>
             <h2 className={heading}>{t.footer.languagesHeading}</h2>
             <ul className="text-body-s">
-              {locales.map((code) => {
+              {shownLocales.map((code) => {
                 const meta = localeMeta[code]
                 const name = (
                   <span lang={code} dir={meta.dir}>

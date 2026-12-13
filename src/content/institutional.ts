@@ -87,11 +87,15 @@ export function pickLocalized(value: Localized, locale: Locale): { text: string;
  * Données initiales des 11 projets officiels (seed Payload uniquement — jamais lues par le site).
  * Icônes : correspondance des maquettes HTML. `legacyIcon` = icône du premier seed, remplacée au
  * prochain seed seulement si l’éditeur ne l’a pas modifiée.
+ * Slugs, `schemaType` et `familyLabel` : mission D-06 §8.1 (slugs renommés par la migration
+ * `20261211_193534_rename_project_slugs`). Noms, ordre et descriptions : 09_CONTENT (inchangés).
  */
 export const projectSeeds = [
   {
     order: 1,
     slug: 'madem',
+    schemaType: 'Project',
+    familyLabel: 'Programme',
     shortName: 'MADEM',
     icon: 'passport-globe',
     legacyIcon: 'airport-plane',
@@ -102,6 +106,8 @@ export const projectSeeds = [
   {
     order: 2,
     slug: 'maroc-en-mouvement',
+    schemaType: 'Project',
+    familyLabel: 'Programme',
     icon: 'megaphone-1',
     legacyIcon: 'presentation',
     name: 'Le Maroc en Mouvement',
@@ -111,6 +117,8 @@ export const projectSeeds = [
   {
     order: 3,
     slug: 'jewish-days',
+    schemaType: 'EventSeries',
+    familyLabel: 'Série d’événements',
     icon: 'tickets',
     legacyIcon: 'music-note-circle',
     name: 'Jewish Days',
@@ -120,6 +128,8 @@ export const projectSeeds = [
   {
     order: 4,
     slug: 'relations-internationales',
+    schemaType: 'Project',
+    familyLabel: 'Programme',
     icon: 'earth-1',
     name: 'Relations internationales',
     description:
@@ -127,7 +137,9 @@ export const projectSeeds = [
   },
   {
     order: 5,
-    slug: 'cooperation-academique-internationale',
+    slug: 'cooperation-academique',
+    schemaType: 'Project',
+    familyLabel: 'Programme',
     icon: 'graduation-cap',
     name: 'Coopération académique internationale',
     description:
@@ -135,7 +147,9 @@ export const projectSeeds = [
   },
   {
     order: 6,
-    slug: 'cooperation-projets-educatifs',
+    slug: 'projets-educatifs',
+    schemaType: 'Project',
+    familyLabel: 'Programme',
     icon: 'school',
     name: 'Coopération pour projets éducatifs',
     description:
@@ -144,6 +158,8 @@ export const projectSeeds = [
   {
     order: 7,
     slug: 'edition',
+    schemaType: 'Project',
+    familyLabel: 'Publications',
     icon: 'book-reading',
     name: 'Édition',
     description:
@@ -152,6 +168,8 @@ export const projectSeeds = [
   {
     order: 8,
     slug: 'rehabilitation',
+    schemaType: 'Project',
+    familyLabel: 'Programme',
     icon: 'screwdriver-wrench',
     legacyIcon: 'watchtower-castle',
     name: 'Réhabilitation',
@@ -160,7 +178,9 @@ export const projectSeeds = [
   },
   {
     order: 9,
-    slug: 'production-spectacles',
+    slug: 'spectacles',
+    schemaType: 'EventSeries',
+    familyLabel: 'Série d’événements',
     icon: 'theater-mask',
     name: 'Production de spectacles',
     description:
@@ -169,6 +189,8 @@ export const projectSeeds = [
   {
     order: 10,
     slug: 'cours-hebreu',
+    schemaType: 'Course',
+    familyLabel: 'Cours',
     icon: 'dictionary-language-book',
     name: 'Cours d’hébreu',
     description:
@@ -176,7 +198,9 @@ export const projectSeeds = [
   },
   {
     order: 11,
-    slug: 'celebration-fetes-juives',
+    slug: 'fetes-juives',
+    schemaType: 'EventSeries',
+    familyLabel: 'Série d’événements',
     icon: 'calendar-mark',
     legacyIcon: 'party-popper',
     name: 'Célébration des fêtes juives',

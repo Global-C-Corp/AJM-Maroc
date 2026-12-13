@@ -10,10 +10,13 @@ export function ProjectRail({
   projects,
   stats,
   locale,
+  pageHrefs = {},
 }: {
   projects: ProjectSummary[]
   stats: NewsStats
   locale: Locale
+  /** Id du projet → chemin de sa page, pour les projets servis dans la langue. */
+  pageHrefs?: Record<number, string>
 }) {
   if (!projects.length) return null
   const t = getDictionary(locale)
@@ -50,6 +53,7 @@ export function ProjectRail({
                 index={index}
                 total={projects.length}
                 count={stats.byProject[project.id] ?? 0}
+                pageHref={pageHrefs[project.id] ?? null}
               />
             </li>
           ))}

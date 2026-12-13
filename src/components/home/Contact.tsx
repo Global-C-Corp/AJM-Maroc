@@ -7,7 +7,16 @@ import type { SiteSetting } from '@/payload-types'
 import { ContactForm } from './ContactForm'
 
 /** Contact (bandeau bleu) : coordonnées des Réglages du site + formulaire sur carte blanche. */
-export function Contact({ settings, locale }: { settings: SiteSetting; locale: Locale }) {
+export function Contact({
+  settings,
+  locale,
+  projectNames,
+}: {
+  settings: SiteSetting
+  locale: Locale
+  /** Slug → nom des projets (pré-remplissage depuis une page projet, D15). */
+  projectNames?: Record<string, string>
+}) {
   const t = getDictionary(locale)
   const c = settings.contact ?? {}
   const link = 'underline-offset-[3px] hover:underline'
@@ -95,7 +104,13 @@ export function Contact({ settings, locale }: { settings: SiteSetting; locale: L
         </div>
         <div className="on-surface rounded-lg bg-surface p-[clamp(20px,3vw,32px)] text-fg">
           <h3 className="visually-hidden">{t.contact.formHeading}</h3>
-          <ContactForm locale={locale} labels={t.contact} email={c.email ?? ''} />
+          <ContactForm
+            locale={locale}
+            labels={t.contact}
+            email={c.email ?? ''}
+            projectNames={projectNames}
+            messagePrefix={t.projectPage.messagePrefix}
+          />
         </div>
       </div>
     </section>

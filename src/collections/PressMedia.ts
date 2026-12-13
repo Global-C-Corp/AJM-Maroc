@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { activeOrAuthenticated, authenticated } from '@/access'
 import { httpsUrlValidator } from '@/fields/url'
+import { pressLanguageOptions } from '@/lib/projects/options'
 import { cacheTags, revalidateCollection, revalidateCollectionDelete } from '@/hooks/revalidate'
 
 export const PressMedia: CollectionConfig = {
@@ -21,8 +22,8 @@ export const PressMedia: CollectionConfig = {
     delete: authenticated,
   },
   hooks: {
-    afterChange: [revalidateCollection([cacheTags.pressMedia])],
-    afterDelete: [revalidateCollectionDelete([cacheTags.pressMedia])],
+    afterChange: [revalidateCollection([cacheTags.pressMedia, cacheTags.projects])],
+    afterDelete: [revalidateCollectionDelete([cacheTags.pressMedia, cacheTags.projects])],
   },
   fields: [
     { name: 'name', type: 'text', label: 'Nom du média', required: true },
@@ -56,6 +57,26 @@ export const PressMedia: CollectionConfig = {
             { label: 'Podcast', value: 'podcast' },
             { label: 'Autre', value: 'other' },
           ],
+        },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'language',
+          type: 'select',
+          label: 'Langue de l’article',
+          options: pressLanguageOptions.map((o) => ({ ...o })),
+          admin: { width: '50%' },
+        },
+        {
+          name: 'projects',
+          type: 'relationship',
+          relationTo: 'projects',
+          hasMany: true,
+          label: 'Projets concernés',
+          admin: { width: '50%' },
         },
       ],
     },

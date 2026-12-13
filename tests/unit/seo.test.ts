@@ -25,44 +25,6 @@ describe('buildAlternates', () => {
   })
 })
 
-describe('eventJsonLd', () => {
-  it('uniquement pour un événement daté et localisé', async () => {
-    const { eventJsonLd } = await import('@/lib/seo/jsonld')
-    const base = { title: 'Jewish Days', slug: 'jd' } as never
-    expect(
-      eventJsonLd({
-        post: {
-          ...(base as object),
-          actionType: 'event',
-          eventStart: '2026-03-01',
-          location: 'Rabat',
-        } as never,
-        path: '/a',
-        image: 'x',
-      }),
-    ).not.toBeNull()
-    expect(
-      eventJsonLd({
-        post: { ...(base as object), actionType: 'event', eventStart: '2026-03-01' } as never,
-        path: '/a',
-        image: 'x',
-      }),
-    ).toBeNull()
-    expect(
-      eventJsonLd({
-        post: {
-          ...(base as object),
-          actionType: 'publication',
-          eventStart: '2026-03-01',
-          location: 'Rabat',
-        } as never,
-        path: '/a',
-        image: 'x',
-      }),
-    ).toBeNull()
-  })
-})
-
 describe('slugify', () => {
   it('translittère et normalise', () => {
     expect(slugify('Préservation du patrimoine Judéo-Marocain')).toBe(

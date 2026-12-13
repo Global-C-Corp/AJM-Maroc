@@ -57,6 +57,35 @@ Vitest 4 · Playwright 1.63 · icônes `@iconify-json/streamline-flex-color`.
   URL publique par contenu). Slug partagé entre langues (V1).
 - AR / HE : segment `actualites` conservé, aucune traduction de segment inventée (TODO(AJM)).
 
+### Pages projet et SEO (D-06, plan `docs/plans/seo-pages-projet.md`)
+
+- Langues publiques (D5) : `PUBLIC_LOCALES`, sinon `fr,en` sur le site de production et toutes
+  les langues ailleurs. « Production » a une seule définition (`isProductionSite`,
+  `src/lib/site-url.ts`), partagée avec robots.txt : `VERCEL_ENV=production`, ou
+  `NODE_ENV=production` hors Vercel. Conséquence : `pnpm build && pnpm start` en local sert
+  `fr,en` ; pour les tests e2e AR / HE, construire et démarrer avec `PUBLIC_LOCALES=fr,en,ar,he`.
+- Traductions (D4) : hors français, une page projet n’est servie qu’avec une relecture humaine
+  (`review.reviewedAt`), et n’est indexable que relue et à jour. Le forçage `force-index` (avec
+  motif) ne lève jamais ce critère de langue (`force-index-language`).
+- Article sans traduction publiée : `/en/news/{slug}/` (ou AR / HE) redirige en 307 vers l’article
+  français, temporairement, jusqu’à la publication de la traduction ; slug inconnu → 404.
+- API publique : les champs éditoriaux internes des projets (grille d’indexation, relecture,
+  forçage, état de traduction) ne sont lisibles que connecté. Les requêtes serveur qui en ont
+  besoin lisent avec `overrideAccess: true` et un `select` explicite.
+- Job de traduction : les lignes de tableau (jalons…) sont réécrites à partir du document relu
+  juste avant l’écriture et appariées par `id` de ligne ; une modification faite pendant la
+  traduction (date d’un jalon) n’est plus écrasée (test d’intégration `translation-race`).
+- Étapes de projet : champ `datePrecision` (jour, mois, année ; migration
+  `20261213_022539_milestone_date_precision`). Une source qui ne donne que « juin 2023 » est
+  saisie au 1er du mois et affichée « juin 2023 » (`datetime` et JSON-LD : `2023-06`), jamais avec
+  un jour inventé.
+- Contenu des 10 autres projets : classeur AJM, repris mot pour mot dans
+  `src/content/projectPages.ts` (consignes éditoriales et « TODO » exclus, détail dans
+  `docs/content/projets-a-rediger.md`) ; pages `noindex` jusqu’à validation AJM.
+- Redirections du proxy : toujours vers la même origine (`//evil.com` → chemin local).
+- JSON-LD `NGO` : téléphone et e-mail lus dans les Réglages du site, faits de la mission en repli ;
+  adresse issue de la mission (texte libre dans les Réglages, non structurable).
+
 ### Traduction
 
 - Enregistrement FR **jamais bloqué** : le hook calcule un hash des champs traduisibles ; s’il change,
@@ -117,6 +146,13 @@ Vitest 4 · Playwright 1.63 · icônes `@iconify-json/streamline-flex-color`.
   prototype utilisait `#0a44eb`.
 - Sections optionnelles vides (presse, partenaires, réseaux sociaux) : non rendues, ni leurs ancres
   de navigation ; pas de double espacement entre deux sections de même fond.
+- **Contraste** : `--color-on-brand-muted` passe de `#d7e8ff` (valeur de 03_DESIGN_SYSTEM) à
+  `#edf5ff` (`blue-ribbon-50`, même palette). La valeur du spec donne 4,17:1 sur le bleu de marque
+  `#145dff`, sous le seuil WCAG AA de 4,5:1 exigé par 13_ACCEPTANCE_CRITERIA (« contrastes
+  vérifiés ») ; `#edf5ff` donne 4,7:1. Relevé par axe (D-06, Phase 6), sur toutes les pages.
+- Noms accessibles (WCAG 2.5.3, axe `label-content-name-mismatch`) : le lien du logo de l’en-tête
+  est nommé par son texte visible précédé de « Accueil » ; le bouton de langue commence par le
+  code visible (« FR — Choisir la langue… »).
 
 ## 4. Écarts et points d’attention
 
@@ -174,10 +210,10 @@ Vitest 4 · Playwright 1.63 · icônes `@iconify-json/streamline-flex-color`.
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
 | `pnpm lint`                                                                                                                                                                                                                             | ✅ 0 erreur                                                                   |
 | `pnpm typecheck`                                                                                                                                                                                                                        | ✅                                                                            |
-| `pnpm test` (unitaires : routes, Lexical dont bloc Programme, contact, embeds, disponibilité, consentement, SEO)                                                                                                                        | ✅ 36 / 36                                                                    |
-| `pnpm test:int` (flux de traduction complet sur PostgreSQL)                                                                                                                                                                             | ✅ 6 / 6                                                                      |
+| `pnpm test` (unitaires : routes, Lexical dont bloc Programme, contact, embeds, disponibilité, consentement, SEO)                                                                                                                        | ✅ 188 / 188                                                                  |
+| `pnpm test:int` (flux de traduction complet sur PostgreSQL)                                                                                                                                                                             | ✅ 11 / 11                                                                    |
 | `pnpm build`                                                                                                                                                                                                                            | ✅                                                                            |
-| `pnpm test:e2e` (lang/dir ×4, lien d’évitement, sélecteur de langue clavier, menu mobile + Échap, filtre `aria-current` + `noindex`, « Afficher plus » + `noindex` + 404, galerie clavier LTR / RTL, mode sombre ignoré, 404 localisée) | ✅ 23 passés, 5 non applicables (clavier sur mobile, menu mobile sur desktop) |
+| `pnpm test:e2e` (lang/dir ×4, lien d’évitement, sélecteur de langue clavier, menu mobile + Échap, filtre `aria-current` + `noindex`, « Afficher plus » + `noindex` + 404, galerie clavier LTR / RTL, mode sombre ignoré, 404 localisée) | ✅ 42 passés, 6 non applicables (clavier sur mobile, menu mobile sur desktop) |
 | Routes et codes HTTP (200 / 308 / 404) FR, EN, AR, HE                                                                                                                                                                                   | ✅                                                                            |
 | Metadata article (canonical, hreflang, OG avec repli, JSON-LD NewsArticle + BreadcrumbList + Event)                                                                                                                                     | ✅                                                                            |
 | Captures desktop / mobile FR, AR et HE comparées aux prototypes, sans débordement horizontal ni erreur console                                                                                                                          | ✅                                                                            |
