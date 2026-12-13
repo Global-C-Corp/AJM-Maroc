@@ -30,7 +30,8 @@ function line(text: string | null | undefined) {
 
 export async function GET(_request: Request, { params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params
-  if (!isLocale(locale) || !isPublicLocale(locale)) return new Response('Not found', { status: 404 })
+  if (!isLocale(locale) || !isPublicLocale(locale))
+    return new Response('Not found', { status: 404 })
   const t = getDictionary(locale)
   const [settings, projects, indexableProjects, posts] = await Promise.all([
     getSiteSettings(locale),

@@ -84,7 +84,9 @@ describe('organization', () => {
 
   it('aucun sameAs sans profil', async () => {
     const { organization } = await load()
-    expect(organization({ organizationLogo: null, socialProfiles: [] })).not.toHaveProperty('sameAs')
+    expect(organization({ organizationLogo: null, socialProfiles: [] })).not.toHaveProperty(
+      'sameAs',
+    )
   })
 })
 
@@ -144,7 +146,9 @@ describe('projectEntity', () => {
 
   it('étape liée à un article public : URL de l’article (langue de la page, sinon FR)', async () => {
     const { projectEntity } = await load()
-    const linked = post({ translations: { en: { reviewedAt: '2026-01-01T00:00:00.000Z' } } as never })
+    const linked = post({
+      translations: { en: { reviewedAt: '2026-01-01T00:00:00.000Z' } } as never,
+    })
     const frOnly = post({ slug: 'fr-seulement', translations: {} as never })
     const draft = post({ slug: 'brouillon', status: 'draft' })
     const [entity] = projectEntity({
@@ -204,7 +208,11 @@ describe('projectEntity', () => {
 
   it('Course sans détail : pas de session vide', async () => {
     const { projectEntity } = await load()
-    const [entity] = projectEntity({ locale: 'fr', url, project: project({ schemaType: 'Course' }) })
+    const [entity] = projectEntity({
+      locale: 'fr',
+      url,
+      project: project({ schemaType: 'Course' }),
+    })
     expect(entity).not.toHaveProperty('hasCourseInstance')
   })
 
@@ -227,7 +235,9 @@ describe('projectEntity', () => {
         { position: 1, item: { '@type': 'Book', name: 'Livre', datePublished: '2020-01-01' } },
       ],
     })
-    expect(projectEntity({ locale: 'fr', url, project: project({ hasPublications: true }) })).toHaveLength(1)
+    expect(
+      projectEntity({ locale: 'fr', url, project: project({ hasPublications: true }) }),
+    ).toHaveLength(1)
   })
 })
 
@@ -258,7 +268,11 @@ describe('article (D16)', () => {
       image: 'x',
       author: { name: 'Nom Prénom', jobTitle: 'Chargé de projet' },
     })
-    expect(node.author).toEqual({ '@type': 'Person', name: 'Nom Prénom', jobTitle: 'Chargé de projet' })
+    expect(node.author).toEqual({
+      '@type': 'Person',
+      name: 'Nom Prénom',
+      jobTitle: 'Chargé de projet',
+    })
   })
 })
 
@@ -335,15 +349,18 @@ describe('graph / itemList', () => {
 
   it('itemList décroissante, positions à partir de 1', async () => {
     const { itemList } = await load()
-    expect(itemList([{ name: 'B', url: 'https://b' }, { name: 'A', url: 'https://a' }])).toMatchObject(
-      {
-        itemListOrder: 'https://schema.org/ItemListOrderDescending',
-        itemListElement: [
-          { position: 1, name: 'B' },
-          { position: 2, name: 'A' },
-        ],
-      },
-    )
+    expect(
+      itemList([
+        { name: 'B', url: 'https://b' },
+        { name: 'A', url: 'https://a' },
+      ]),
+    ).toMatchObject({
+      itemListOrder: 'https://schema.org/ItemListOrderDescending',
+      itemListElement: [
+        { position: 1, name: 'B' },
+        { position: 2, name: 'A' },
+      ],
+    })
   })
 })
 

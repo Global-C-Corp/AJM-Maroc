@@ -78,8 +78,7 @@ export const legacyEnglishPosts: ReadonlyArray<{ id: number; slug: string; fr: n
 ]
 
 export type LegacyMatch =
-  | { status: 301; location: string; keepSearch: boolean }
-  | { status: 410; lang: 'fr' | 'en' }
+  { status: 301; location: string; keepSearch: boolean } | { status: 410; lang: 'fr' | 'en' }
 
 const frenchById = new Map(legacyFrenchPosts.map((p) => [p.id, p]))
 

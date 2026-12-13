@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 import { Frieze } from '@/components/brand/Frieze'
@@ -30,6 +31,7 @@ export function NewsArchive({
   totalDocs,
   pagination,
   jsonLd,
+  projectPageHref,
 }: {
   locale: Locale
   alternates: Alternates
@@ -43,6 +45,8 @@ export function NewsArchive({
   /** Archive complète uniquement. La page 1 met la première carte en avant. */
   pagination: { page: number; pageCount: number } | null
   jsonLd?: ReactNode
+  /** Archive filtrée : page du projet si elle est servie dans la langue (D-06, §5.3). */
+  projectPageHref?: string | null
 }) {
   const t = getDictionary(locale)
   const featureFirst = !project && pagination?.page === 1
@@ -106,6 +110,17 @@ export function NewsArchive({
           </h2>
           {totalDocs ? (
             <p className="max-w-[60ch] text-label font-normal text-fg-muted">{summary}</p>
+          ) : null}
+          {projectPageHref ? (
+            <Link
+              href={projectPageHref}
+              className="inline-flex min-h-11 items-center gap-1.5 text-body-s font-semibold text-brand-strong underline underline-offset-[3px]"
+            >
+              {t.projectPage.seeProject}
+              <span aria-hidden="true" className="directional-icon inline-block">
+                →
+              </span>
+            </Link>
           ) : null}
         </div>
 

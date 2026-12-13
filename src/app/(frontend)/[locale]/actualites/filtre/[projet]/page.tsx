@@ -3,9 +3,18 @@ import { notFound } from 'next/navigation'
 
 import { NewsArchive } from '@/components/news/NewsArchive'
 import { archiveLocales } from '@/lib/data/archive'
-import { getNewsStats, getPostList, getProjects, getSiteSettings } from '@/lib/data/queries'
+import {
+  getNewsStats,
+  getPostList,
+  getProjectIndexRefs,
+  getProjects,
+  getSiteSettings,
+} from '@/lib/data/queries'
 import { getDictionary, isLocale, type Locale } from '@/lib/i18n'
-import { homePath, newsPath } from '@/lib/i18n/routes'
+import { publicLocales } from '@/lib/i18n/public'
+import { homePath, newsPath, projectPath } from '@/lib/i18n/routes'
+import { PROJECT_PAGES_LIVE } from '@/lib/projects/pages'
+import { projectLocaleState } from '@/lib/projects/view'
 import { buildMetadata, ogImageFrom } from '@/lib/seo/metadata'
 
 /**
@@ -56,11 +65,17 @@ export default async function NewsFilterPage({ params }: { params: Params }) {
   // Projet inconnu ou inactif → 404 (pas de page vide).
   if (!project) notFound()
 
-  const [list, stats, available] = await Promise.all([
+  const [list, stats, available, refs] = await Promise.all([
     getPostList(locale, project.id, FILTER_LIMIT),
     getNewsStats(locale),
     archiveLocales(),
+    PROJECT_PAGES_LIVE ? getProjectIndexRefs() : Promise.resolve([]),
   ])
+  const ref = refs.find((r) => r.id === project.id)
+  const projectPageHref =
+    ref && projectLocaleState(ref, publicLocales()).available.includes(locale)
+      ? projectPath(locale, project.slug)
+      : null
 
   return (
     <NewsArchive
@@ -79,6 +94,7 @@ export default async function NewsFilterPage({ params }: { params: Params }) {
       posts={list.docs}
       totalDocs={list.totalDocs}
       pagination={null}
+      projectPageHref={projectPageHref}
     />
   )
 }

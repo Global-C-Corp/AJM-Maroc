@@ -8,7 +8,7 @@ import { ZelligeDefs } from '@/components/brand/ZelligeDefs'
 
 import { Footer } from './Footer'
 import { Header } from './Header'
-import type { Alternates } from './types'
+import type { Alternates, CurrentSection } from './types'
 
 /** En-tête + contenu principal (cible du lien d’évitement) + pied de page. */
 export async function SiteShell({
@@ -19,7 +19,7 @@ export async function SiteShell({
 }: {
   locale: Locale
   alternates: Alternates
-  current?: 'news'
+  current?: CurrentSection
   children: ReactNode
 }) {
   const [settings, partners] = await Promise.all([getSiteSettings(locale), getPartners(locale)])

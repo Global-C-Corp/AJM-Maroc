@@ -58,7 +58,8 @@ export function projectMetaDescription(
 }
 
 /** Statut d’indexation par langue, tel que lu avec `locale: 'all'`. */
-export type LocalizedIndexStatus = Partial<Record<Locale, Project['indexStatus']>> | null | undefined
+export type LocalizedIndexStatus =
+  Partial<Record<Locale, Project['indexStatus']>> | null | undefined
 
 /**
  * Langues où la page projet est indexable : statut calculé `index` (grille de complétude,

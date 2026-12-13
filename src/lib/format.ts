@@ -14,6 +14,38 @@ export function formatDate(value: string | null | undefined, locale: Locale): st
   }).format(date)
 }
 
+/** « mars 2022 » (mois et année, format localisé). */
+export function formatMonth(value: string | null | undefined, locale: Locale): string | null {
+  if (!value) return null
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return null
+  return new Intl.DateTimeFormat(intlLocale[locale], {
+    month: 'long',
+    year: 'numeric',
+    timeZone: TIME_ZONE,
+  }).format(date)
+}
+
+/** Année seule (« 2023 »), fuseau du Maroc. */
+export function formatYear(value: string | null | undefined, locale: Locale): string | null {
+  if (!value) return null
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return null
+  return new Intl.DateTimeFormat(intlLocale[locale], {
+    year: 'numeric',
+    timeZone: TIME_ZONE,
+  }).format(date)
+}
+
+/** Nom d’une langue dans la langue de l’interface (« anglais », « English »…). */
+export function languageName(code: string, locale: Locale): string {
+  try {
+    return new Intl.DisplayNames([intlLocale[locale]], { type: 'language' }).of(code) ?? code
+  } catch {
+    return code
+  }
+}
+
 /** « 12 mars 2026 » ou « du 12 au 14 mars 2026 » (format localisé). */
 export function formatDateRange(
   start: string | null | undefined,

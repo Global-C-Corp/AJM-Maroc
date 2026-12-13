@@ -29,7 +29,11 @@ describe('projectMetaTitle (§6.1)', () => {
   it('titre SEO saisi prioritaire', () => {
     expect(
       projectMetaTitle(
-        { name: 'Jewish Days', familyLabel: 'Série', seo: { metaTitle: 'Jewish Days : patrimoine judéo-marocain | AJM' } },
+        {
+          name: 'Jewish Days',
+          familyLabel: 'Série',
+          seo: { metaTitle: 'Jewish Days : patrimoine judéo-marocain | AJM' },
+        },
         'fr',
       ),
     ).toBe('Jewish Days : patrimoine judéo-marocain | AJM')

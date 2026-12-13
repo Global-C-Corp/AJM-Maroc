@@ -4,7 +4,7 @@ import { unstable_cache } from 'next/cache'
 import type { Where } from 'payload'
 
 import { cacheTags } from '@/hooks/revalidate'
-import type { Locale } from '@/lib/i18n/config'
+import { targetLocales, type Locale } from '@/lib/i18n/config'
 import type { Media, Partner, Post, PressMedia, Project, SiteSetting, User } from '@/payload-types'
 
 import { availabilityWhere, isOutdatedTranslation } from './availability'
@@ -15,7 +15,7 @@ import { getPayloadClient } from './payload'
  * données (ex. renommage de slugs en SQL, sans hook ni `revalidateTag`) rend les entrées
  * existantes invalides — le cache de données peut survivre à un déploiement.
  */
-const CACHE_VERSION = 'd06-1'
+const CACHE_VERSION = 'd06-2'
 
 /**
  * Archive paginée (D11) : la page 1 montre 1 carte mise en avant + 9 cartes (3 × 3), les pages
@@ -433,13 +433,18 @@ export const getAuthorProfile = unstable_cache(
 )
 
 export type ProjectIndexRef = {
+  id: number
   slug: string
   updatedAt: string
   /** Statut d’indexation par langue (`locale: 'all'`). */
   indexStatus: Partial<Record<Locale, Project['indexStatus']>> | null
+  /** Langues cibles relues par AJM (`review.reviewedAt`). */
+  reviewed: Locale[]
+  /** Langues cibles traduites (automatiquement ou à la main), relues ou non. */
+  translated: Locale[]
 }
 
-/** Projets publiés (D18 : `active`) et leur statut d’indexation par langue (sitemap). */
+/** Projets publiés (D18 : `active`) : statut d’indexation et relecture par langue. */
 export const getProjectIndexRefs = unstable_cache(
   async (): Promise<ProjectIndexRef[]> => {
     const payload = await getPayloadClient()
@@ -450,23 +455,150 @@ export const getProjectIndexRefs = unstable_cache(
       sort: 'order',
       limit: 200,
       depth: 0,
-      select: { slug: true, updatedAt: true, indexStatus: true },
+      select: { slug: true, updatedAt: true, indexStatus: true, review: true, translations: true },
       overrideAccess: false,
     })
     return docs.map((doc) => {
       const status = doc.indexStatus as unknown
+      const review = (doc.review ?? {}) as unknown as Partial<
+        Record<Locale, { reviewedAt?: string | null } | null>
+      >
+      const translations = (doc.translations ?? {}) as Partial<
+        Record<Locale, { status?: string | null } | null>
+      >
       return {
+        id: doc.id,
         slug: doc.slug,
         updatedAt: doc.updatedAt,
         indexStatus:
-          status && typeof status === 'object'
-            ? (status as ProjectIndexRef['indexStatus'])
-            : null,
+          status && typeof status === 'object' ? (status as ProjectIndexRef['indexStatus']) : null,
+        reviewed: targetLocales.filter((l) => Boolean(review[l]?.reviewedAt)),
+        translated: targetLocales.filter((l) => {
+          const value = translations[l]?.status
+          return Boolean(value) && value !== 'error'
+        }),
       }
     })
   },
   ['project-index-refs', CACHE_VERSION],
   { tags: [cacheTags.projects] },
+)
+
+/** Page projet : document complet dans la langue (repli français), étapes et médias peuplés. */
+export const getProjectBySlug = unstable_cache(
+  async (locale: Locale, slug: string): Promise<Project | null> => {
+    const payload = await getPayloadClient()
+    const { docs } = await payload.find({
+      collection: 'projects',
+      locale,
+      fallbackLocale: 'fr',
+      where: { and: [{ active: { equals: true } }, { slug: { equals: slug } }] },
+      limit: 1,
+      depth: 2,
+      populate: {
+        posts: { title: true, slug: true, status: true, translations: true, publishedAt: true },
+        projects: { name: true, slug: true, icon: true, logo: true },
+      },
+      overrideAccess: false,
+    })
+    return docs[0] ?? null
+  },
+  ['project-by-slug', CACHE_VERSION],
+  { tags: [cacheTags.projects, cacheTags.posts, cacheTags.media] },
+)
+
+export type PartnerName = { id: number; name: string; url: string | null }
+
+/**
+ * Noms des partenaires d’un projet. Les partenaires inactifs (sans logo ni URL validés) ne sont
+ * pas lisibles publiquement : lecture serveur limitée au nom (et à l’URL des seuls actifs).
+ */
+export const getPartnerNames = unstable_cache(
+  async (locale: Locale, ids: number[]): Promise<PartnerName[]> => {
+    if (ids.length === 0) return []
+    const payload = await getPayloadClient()
+    const { docs } = await payload.find({
+      collection: 'partners',
+      locale,
+      fallbackLocale: 'fr',
+      where: { id: { in: ids } },
+      limit: ids.length,
+      depth: 0,
+      select: { name: true, url: true, active: true },
+      overrideAccess: true,
+    })
+    return docs.map((p) => ({
+      id: p.id,
+      name: p.name,
+      url: p.active && p.url ? p.url : null,
+    }))
+  },
+  ['partner-names', CACHE_VERSION],
+  { tags: [cacheTags.partners] },
+)
+
+/** Retombées presse liées à un projet (récentes d’abord, non datées à la fin). */
+export const getProjectPress = unstable_cache(
+  async (locale: Locale, projectId: number): Promise<PressMedia[]> => {
+    const payload = await getPayloadClient()
+    const { docs } = await payload.find({
+      collection: 'press-media',
+      locale,
+      fallbackLocale: 'fr',
+      where: { and: [{ active: { equals: true } }, { projects: { contains: projectId } }] },
+      sort: '-publicationDate',
+      limit: 50,
+      depth: 0,
+      overrideAccess: false,
+    })
+    return docs
+  },
+  ['project-press', CACHE_VERSION],
+  { tags: [cacheTags.pressMedia, cacheTags.projects] },
+)
+
+export type ProjectListItem = ProjectSummary & Pick<Project, 'definition' | 'familyLabel'>
+
+/** Index `/projets/` : projets publiés avec famille et début de définition. */
+export const getProjectList = unstable_cache(
+  async (locale: Locale): Promise<ProjectListItem[]> => {
+    const payload = await getPayloadClient()
+    const { docs } = await payload.find({
+      collection: 'projects',
+      locale,
+      fallbackLocale: 'fr',
+      where: { active: { equals: true } },
+      sort: 'order',
+      limit: 50,
+      depth: 1,
+      select: {
+        name: true,
+        slug: true,
+        shortName: true,
+        description: true,
+        icon: true,
+        order: true,
+        logo: true,
+        definition: true,
+        familyLabel: true,
+      },
+      overrideAccess: false,
+    })
+    return docs.map((p) => ({
+      id: p.id,
+      name: p.name,
+      slug: p.slug,
+      shortName: p.shortName ?? null,
+      description: p.description,
+      icon: p.icon,
+      order: p.order,
+      logo: typeof p.logo === 'object' ? (p.logo ?? null) : null,
+      definition: p.definition ?? null,
+      familyLabel: p.familyLabel ?? null,
+    }))
+  },
+  ['project-list', CACHE_VERSION],
+  { tags: [cacheTags.projects, cacheTags.media] },
 )
 
 export type IndexableProject = Pick<Project, 'id' | 'slug' | 'name' | 'definition' | 'familyLabel'>

@@ -4,11 +4,7 @@ import { NextRequest } from 'next/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { toInternalPath } from '@/lib/i18n/routes'
-import {
-  legacyEnglishPosts,
-  legacyFrenchPosts,
-  matchLegacy,
-} from '@/lib/seo/legacy-redirects'
+import { legacyEnglishPosts, legacyFrenchPosts, matchLegacy } from '@/lib/seo/legacy-redirects'
 import { proxy } from '@/proxy'
 
 afterEach(() => vi.unstubAllEnvs())

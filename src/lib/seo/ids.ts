@@ -14,4 +14,5 @@ export const ORG_ID = (): string => `${getSiteUrl()}/#organization`
 
 export const WEBSITE_ID = (): string => `${getSiteUrl()}/#website`
 
-export const projectId = (slug: string): string => `${getSiteUrl()}${projectPath('fr', slug)}#projet`
+export const projectId = (slug: string): string =>
+  `${getSiteUrl()}${projectPath('fr', slug)}#projet`

@@ -369,7 +369,8 @@ export function articleEvent(args: { post: Post; url: string; image: string }) {
       '@type': 'Place',
       name: venue ?? city,
       address: Object.keys(address).length > 1 ? address : undefined,
-      publicAccess: typeof post.eventPublicAccess === 'boolean' ? post.eventPublicAccess : undefined,
+      publicAccess:
+        typeof post.eventPublicAccess === 'boolean' ? post.eventPublicAccess : undefined,
     }),
     image: [args.image],
     url: args.url,

@@ -20,6 +20,9 @@ const post = (overrides: Partial<PostRef> = {}): PostRef =>
   }) as PostRef
 
 const project = (overrides: Partial<ProjectIndexRef> = {}): ProjectIndexRef => ({
+  id: 1,
+  reviewed: [],
+  translated: [],
   slug: 'jewish-days',
   updatedAt: '2026-02-01T00:00:00.000Z',
   indexStatus: { fr: 'index', en: 'noindex' },
@@ -34,7 +37,11 @@ describe('buildSitemap (§6.3)', () => {
     const urls = buildSitemap({
       locales: [...base.locales],
       archives: [...base.archives],
-      posts: [post(), post({ slug: 'b', translations: {} as never }), post({ slug: 'c', seo: { noIndex: true } })],
+      posts: [
+        post(),
+        post({ slug: 'b', translations: {} as never }),
+        post({ slug: 'c', seo: { noIndex: true } }),
+      ],
       projects: [],
       projectPagesLive: false,
     }).map((e) => e.url)
@@ -125,7 +132,13 @@ describe('buildRobots (§6.4)', () => {
     const robots = buildRobots(true)
     const rules = Array.isArray(robots.rules) ? robots.rules : [robots.rules]
     expect(rules.map((r) => r.userAgent)).toEqual([...SEARCH_AGENTS, '*'])
-    expect(SEARCH_AGENTS).toEqual(['Googlebot', 'Bingbot', 'OAI-SearchBot', 'PerplexityBot', 'ClaudeBot'])
+    expect(SEARCH_AGENTS).toEqual([
+      'Googlebot',
+      'Bingbot',
+      'OAI-SearchBot',
+      'PerplexityBot',
+      'ClaudeBot',
+    ])
     for (const rule of rules) {
       expect(rule.allow).toBe('/')
       expect(rule.disallow).toEqual(['/admin', '/api'])

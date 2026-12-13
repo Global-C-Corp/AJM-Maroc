@@ -20,6 +20,7 @@ import {
   getAuthorProfile,
   getNewsStats,
   getPostBySlug,
+  getProjectIndexRefs,
   getRelatedPosts,
   getSiteSettings,
 } from '@/lib/data/queries'
@@ -27,7 +28,9 @@ import { formatDate, formatDateRange, isoDate, listSeparator } from '@/lib/forma
 import { cx } from '@/lib/cx'
 import { getDictionary, isLocale, localeMeta, type Locale } from '@/lib/i18n'
 import { publicLocales } from '@/lib/i18n/public'
-import { homePath, newsPath, postPath } from '@/lib/i18n/routes'
+import { homePath, newsPath, postPath, projectPath, projectsPath } from '@/lib/i18n/routes'
+import { PROJECT_PAGES_LIVE } from '@/lib/projects/pages'
+import { projectLocaleState } from '@/lib/projects/view'
 import { article, articleEvent, breadcrumb, graph, webPage } from '@/lib/seo/jsonld'
 import { buildMetadata, ogImageFrom } from '@/lib/seo/metadata'
 import type { Project } from '@/payload-types'
@@ -96,12 +99,21 @@ export default async function ArticlePage({ params }: { params: Params }) {
   const relatedIds = (post.relatedPosts ?? []).map((r) => (typeof r === 'object' ? r.id : r))
 
   const authorUserId = typeof post.authorUser === 'object' ? post.authorUser?.id : post.authorUser
-  const [settings, related, stats, authorProfile] = await Promise.all([
+  const [settings, related, stats, authorProfile, projectRefs] = await Promise.all([
     getSiteSettings(locale),
     getRelatedPosts(locale, post.id, project?.id ?? null, relatedIds, 3),
     getNewsStats(locale),
     typeof authorUserId === 'number' ? getAuthorProfile(authorUserId) : Promise.resolve(null),
+    PROJECT_PAGES_LIVE && project ? getProjectIndexRefs() : Promise.resolve([]),
   ])
+  // Page du projet servie dans la langue (D-06, §5.3) : fil d’Ariane et liens projet y mènent.
+  const projectRef = project ? projectRefs.find((r) => r.id === project.id) : undefined
+  const projectHref =
+    project &&
+    projectRef &&
+    projectLocaleState(projectRef, publicLocales()).available.includes(locale)
+      ? projectPath(locale, project.slug)
+      : null
   // Auteur nommé (D6) : le compte lié est prioritaire sur le texte libre.
   const author = authorProfile ?? (post.author?.trim() ? { name: post.author.trim() } : null)
 
@@ -122,17 +134,25 @@ export default async function ArticlePage({ params }: { params: Params }) {
 
   const galleryImages = toGalleryImages(post.gallery)
 
-  const crumbs = [
-    { label: t.nav.home, href: homePath(locale) },
-    { label: t.news.title, href: newsPath(locale) },
-    { label: post.title },
-  ]
+  const trail =
+    project && projectHref
+      ? [
+          { label: t.nav.home, href: homePath(locale) },
+          { label: t.nav.projects, href: projectsPath(locale) },
+          { label: project.name, href: projectHref },
+        ]
+      : [
+          { label: t.nav.home, href: homePath(locale) },
+          { label: t.news.title, href: newsPath(locale) },
+        ]
+  const crumbs = [...trail, { label: post.title }]
 
   const brief = (idSuffix: string) => (
     <ArticleBrief
       post={post}
       project={project}
       projectCount={projectCount}
+      projectHref={projectHref}
       locale={locale}
       idSuffix={idSuffix}
     />
@@ -160,11 +180,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
             author,
           }),
           breadcrumb(
-            [
-              { name: t.nav.home, path: homePath(locale) },
-              { name: t.news.title, path: newsPath(locale) },
-              { name: post.title, path },
-            ],
+            [...trail.map((c) => ({ name: c.label, path: c.href })), { name: post.title, path }],
             `${pageUrl}#breadcrumb`,
           ),
           articleEvent({ post, url: pageUrl, image: ogImage.url }),
@@ -184,7 +200,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
             <Breadcrumb items={crumbs} label={t.news.breadcrumb} />
             {project ? (
               <Link
-                href={newsPath(locale, { projet: project.slug })}
+                href={projectHref ?? newsPath(locale, { projet: project.slug })}
                 className="mt-[clamp(28px,3.5vw,44px)] inline-flex min-h-8 items-center rounded-sm bg-accent px-3 text-label font-semibold text-on-accent transition-colors hover:bg-accent-hover"
               >
                 {project.name}

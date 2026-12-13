@@ -3,7 +3,8 @@ import Link from 'next/link'
 import { ConsentSettingsButton } from '@/components/consent/ConsentSettingsButton'
 import { LtrLines } from '@/components/ui/LtrLines'
 import { format, getDictionary, localeMeta, type Locale } from '@/lib/i18n'
-import { homeAnchor, homePath, newsPath } from '@/lib/i18n/routes'
+import { homeAnchor, homePath, newsPath, projectsPath } from '@/lib/i18n/routes'
+import { PROJECT_PAGES_LIVE } from '@/lib/projects/pages'
 import type { SiteSetting } from '@/payload-types'
 
 import { Logo } from './Logo'
@@ -29,7 +30,10 @@ export function Footer({ locale, alternates, shownLocales, settings, sections }:
 
   const nav = [
     { href: homeAnchor(locale, 'association'), label: t.nav.association },
-    { href: homeAnchor(locale, 'projects'), label: t.nav.projects },
+    {
+      href: PROJECT_PAGES_LIVE ? projectsPath(locale) : homeAnchor(locale, 'projects'),
+      label: t.nav.projects,
+    },
     { href: newsPath(locale), label: t.nav.news },
     { href: homeAnchor(locale, 'partners'), label: t.nav.partners },
     { href: homeAnchor(locale, 'contact'), label: t.nav.contact },

@@ -1,13 +1,14 @@
 import Link from 'next/link'
 
 import { getDictionary, type Locale } from '@/lib/i18n'
-import { homeAnchor, homePath, newsPath } from '@/lib/i18n/routes'
+import { homeAnchor, homePath, newsPath, projectsPath } from '@/lib/i18n/routes'
+import { PROJECT_PAGES_LIVE } from '@/lib/projects/pages'
 import type { SiteSetting } from '@/payload-types'
 
 import { LanguageSelector } from './LanguageSelector'
 import { Logo } from './Logo'
 import { MobileMenu } from './MobileMenu'
-import type { Alternates, NavItem } from './types'
+import type { Alternates, CurrentSection, NavItem } from './types'
 
 type Props = {
   locale: Locale
@@ -15,7 +16,7 @@ type Props = {
   /** Langues publiques (D5). */
   shownLocales: Locale[]
   settings: SiteSetting
-  current?: 'news'
+  current?: CurrentSection
   /** Sections optionnelles de la landing réellement affichées (pas d’ancre vers une section absente). */
   sections: { partners: boolean }
 }
@@ -28,7 +29,12 @@ export function Header({ locale, alternates, shownLocales, settings, current, se
   const t = getDictionary(locale)
   const items: NavItem[] = [
     { key: 'association', href: homeAnchor(locale, 'association'), label: t.nav.association },
-    { key: 'projects', href: homeAnchor(locale, 'projects'), label: t.nav.projects },
+    {
+      key: 'projects',
+      href: PROJECT_PAGES_LIVE ? projectsPath(locale) : homeAnchor(locale, 'projects'),
+      label: t.nav.projects,
+      current: current === 'projects',
+    },
     { key: 'news', href: newsPath(locale), label: t.nav.news, current: current === 'news' },
     { key: 'partners', href: homeAnchor(locale, 'partners'), label: t.nav.partners },
     { key: 'contact', href: homeAnchor(locale, 'contact'), label: t.nav.contact },

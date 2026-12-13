@@ -115,6 +115,16 @@ const identityTab: Field[] = [
     admin: { description: 'TODO(AJM) : logos définitifs des projets.' },
   },
   { name: 'icon', type: 'select', label: 'Icône (si pas de logo)', options: projectIconOptions },
+  {
+    name: 'image',
+    type: 'upload',
+    relationTo: 'media',
+    label: 'Image du projet',
+    admin: {
+      description:
+        'Optionnel. Grande image sous le bandeau de la page projet ; légende et crédit viennent du média. Vide = aucune image.',
+    },
+  },
 ]
 
 const factsTab: Field[] = [

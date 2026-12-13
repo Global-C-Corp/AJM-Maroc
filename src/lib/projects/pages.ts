@@ -1,8 +1,8 @@
 /**
  * Publication des pages projet (`/projets/`, `/projets/<slug>/`).
  *
- * Les gabarits (D-06 Phase 2) attendent la maquette `docs/reference/projet-jewish-days.html`.
- * Tant que ce drapeau vaut `false`, aucune URL projet n’est publiée (sitemap, llms.txt, liens) :
- * on n’annonce pas une page qui répondrait 404. Il passe à `true` avec le commit des gabarits.
+ * Gabarits livrés (D-06 Phase 2, maquette `docs/reference/projet-jewish-days.html`). Repasser à
+ * `false` retire toutes les URL projet (routes en 404, sitemap, llms.txt, liens de navigation)
+ * sans toucher au contenu.
  */
-export const PROJECT_PAGES_LIVE = false
+export const PROJECT_PAGES_LIVE = true

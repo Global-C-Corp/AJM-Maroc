@@ -444,6 +444,10 @@ export interface Project {
       )
     | null;
   /**
+   * Optionnel. Grande image sous le bandeau de la page projet ; légende et crédit viennent du média. Vide = aucune image.
+   */
+  image?: (number | null) | Media;
+  /**
    * Chaque information doit pouvoir être sourcée. Vide = non affiché.
    */
   facts?: {
@@ -1025,6 +1029,7 @@ export interface ProjectsSelect<T extends boolean = true> {
   description?: T;
   logo?: T;
   icon?: T;
+  image?: T;
   facts?:
     | T
     | {
