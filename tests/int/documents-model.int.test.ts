@@ -178,6 +178,48 @@ describe.skipIf(!hasDb)('documents PDF : modèle', () => {
     )
   })
 
+  it('supprime un PDF retiré des pages même si une ancienne version d’article le cite', async () => {
+    const pdf = await createPdf(`version-${tag}.pdf`)
+    const project = await createProject({})
+    const post = await payload.create({
+      collection: 'posts',
+      locale: 'fr',
+      data: {
+        title: `Article versionné ${tag}`,
+        slug: `test-documents-version-${tag}`,
+        project: project.id,
+        status: 'draft',
+        attachments: [{ file: pdf.id, title: 'Titre', documentType: 'rapport', language: 'fr' }],
+      },
+      overrideAccess: true,
+      context,
+    })
+    created.push({ collection: 'posts', id: post.id })
+    // Le PDF est retiré de l’article : seule la version précédente le cite encore.
+    await payload.update({
+      collection: 'posts',
+      id: post.id,
+      data: { attachments: [] },
+      overrideAccess: true,
+      context,
+    })
+    await expect(
+      payload.delete({ collection: 'media', id: pdf.id, overrideAccess: true, context }),
+    ).resolves.toMatchObject({ id: pdf.id })
+    // Le champ reste obligatoire à l’enregistrement.
+    await expect(
+      payload.update({
+        collection: 'posts',
+        id: post.id,
+        data: {
+          attachments: [{ title: 'Sans fichier', documentType: 'rapport', language: 'fr' }],
+        } as never,
+        overrideAccess: true,
+        context,
+      }),
+    ).rejects.toThrow(/Fichier PDF/)
+  })
+
   it('garde l’ancien nom public quand le PDF est publié, pas sinon', async () => {
     const pdf = await createPdf(`renomme-${tag}-2016.pdf`)
     const before = pdf.publicFilename as string

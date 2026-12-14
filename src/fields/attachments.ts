@@ -48,6 +48,14 @@ export const attachments = ({ linkPost = false }: { linkPost?: boolean } = {}): 
       required: true,
       // Validé aussi côté serveur : le validateur par défaut applique `filterOptions`.
       filterOptions: { mimeType: { equals: PDF_MIME_TYPE } },
+      admin: {
+        // Toujours affiché. Une `condition` retire le NOT NULL de la colonne (adaptateur
+        // Postgres) sans retirer la validation « requis » : la clé étrangère `ON DELETE SET NULL`
+        // peut alors s’appliquer aux anciennes versions d’un article quand le PDF, déjà retiré
+        // de toutes les pages, est supprimé de la médiathèque. Sans cela, la suppression échoue
+        // (`_posts_v_version_attachments.file_id` NOT NULL).
+        condition: () => true,
+      },
     },
     {
       name: 'title',
