@@ -11,13 +11,12 @@ import { PressAndPartners } from '@/components/project/PressAndPartners'
 import { NextEditionBox, ProjectFactSheet } from '@/components/project/ProjectFactSheet'
 import { ProjectHero } from '@/components/project/ProjectHero'
 import { type NearbyProject, ProjectPosts } from '@/components/project/ProjectPosts'
-import { ProjectCta, UpdatedLine } from '@/components/project/ProjectCta'
+import { ProjectCta } from '@/components/project/ProjectCta'
 import { SourcesList } from '@/components/project/SourcesList'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { LanguageAvailability } from '@/components/ui/LanguageAvailability'
 import { absoluteUrl } from '@/lib/data/media'
 import {
-  getAuthorProfile,
   getPartnerNames,
   getPostList,
   getProjectBySlug,
@@ -140,13 +139,11 @@ export default async function ProjectPage({ params }: { params: Params }) {
   const partnerIds = (project.partners ?? [])
     .map((row) => relationId(row.partner))
     .filter((id): id is number => id !== null)
-  const responsibleId = relationId(project.responsible)
   const hasAttachments = (project.attachments?.length ?? 0) > 0
-  const [posts, press, partnerNames, responsible, untranslated] = await Promise.all([
+  const [posts, press, partnerNames, untranslated] = await Promise.all([
     getPostList(locale, project.id, 200),
     getProjectPress(locale, project.id),
     getPartnerNames(locale, partnerIds),
-    responsibleId !== null ? getAuthorProfile(locale, responsibleId) : Promise.resolve(null),
     hasAttachments && locale !== 'fr'
       ? getUntranslatedAttachmentRows('projects', project.id, locale)
       : Promise.resolve(null),
@@ -299,11 +296,6 @@ export default async function ProjectPage({ params }: { params: Params }) {
         locale={locale}
       />
       <ProjectCta project={project} locale={locale} />
-      <UpdatedLine
-        updatedAt={project.updatedAt}
-        responsible={responsible?.name ?? null}
-        locale={locale}
-      />
     </SiteShell>
   )
 }

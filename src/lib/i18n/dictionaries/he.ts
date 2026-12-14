@@ -131,7 +131,6 @@ const he: Dictionary = {
     navHeading: 'ניווט',
     legalHeading: 'מידע',
     manageCookies: 'ניהול עוגיות',
-    iconsCredit: 'סמלים: Streamline Flex Color, CC BY 4.0 (צבעים מותאמים)',
     rights: '© {year} AJM',
   },
   news: {
@@ -264,8 +263,6 @@ const he: Dictionary = {
     ctaLead: 'קבלו את החדשות האחרונות על {name}, או הציעו שותפות ל־AJM.',
     ctaNotify: 'קבלו עדכון בדוא״ל',
     ctaPartner: 'הציעו שותפות',
-    updated: 'העמוד עודכן ב־{date}',
-    responsible: 'אחראי/ת העמוד: {name}',
     seeProject: 'לעמוד הפרויקט',
     projectLink: 'פרויקט: {name}',
     discover: 'לגלות את הפרויקט',

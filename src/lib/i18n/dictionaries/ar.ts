@@ -131,7 +131,6 @@ const ar: Dictionary = {
     navHeading: 'التنقل',
     legalHeading: 'معلومات',
     manageCookies: 'إدارة ملفات تعريف الارتباط',
-    iconsCredit: 'الأيقونات: Streamline Flex Color، CC BY 4.0 (ألوان معدّلة)',
     rights: '© {year} AJM',
   },
   news: {
@@ -263,8 +262,6 @@ const ar: Dictionary = {
     ctaLead: 'توصّل بآخر أخبار {name}، أو اقترح شراكة على AJM.',
     ctaNotify: 'أعلمني عبر البريد الإلكتروني',
     ctaPartner: 'اقتراح شراكة',
-    updated: 'آخر تحديث للصفحة في {date}',
-    responsible: 'المسؤول عن الصفحة: {name}',
     seeProject: 'صفحة المشروع',
     projectLink: 'المشروع: {name}',
     discover: 'اكتشف المشروع',

@@ -134,7 +134,6 @@ const en: Dictionary = {
     navHeading: 'Navigation',
     legalHeading: 'Information',
     manageCookies: 'Manage cookies',
-    iconsCredit: 'Icons: Streamline Flex Color, CC BY 4.0 (colours adapted)',
     rights: '© {year} AJM',
   },
   news: {
@@ -267,8 +266,6 @@ const en: Dictionary = {
     ctaLead: 'Get the latest news about {name}, or propose a partnership to AJM.',
     ctaNotify: 'Get notified by email',
     ctaPartner: 'Propose a partnership',
-    updated: 'Page updated on {date}',
-    responsible: 'Page editor: {name}',
     seeProject: 'See the project page',
     projectLink: 'Project: {name}',
     discover: 'Discover the project',

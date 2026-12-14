@@ -70,7 +70,9 @@ ou session admin.
 
 Le plugin `@payloadcms/storage-vercel-blob` est actif dès que `BLOB_READ_WRITE_TOKEN` existe
 (upload direct client → Blob, adapté à la limite de taille des fonctions Vercel). Formats acceptés :
-JPEG, PNG, WebP, AVIF, GIF, MP4, WebM (SVG refusé : risque XSS). Taille max 25 Mo.
+JPEG, PNG, WebP, AVIF, GIF, MP4, WebM et PDF (SVG refusé : risque XSS). Taille max 25 Mo.
+Les PDF sont servis au public uniquement par `/documents/<nom public>.pdf`, jamais par l’URL
+Blob.
 
 ## 6. Cloudflare / DNS
 
@@ -81,6 +83,42 @@ JPEG, PNG, WebP, AVIF, GIF, MP4, WebM (SVG refusé : risque XSS). Taille max 25 
   `*.vercel.app` contourne Cloudflare ; protéger le déploiement (Vercel Deployment Protection)
   pour que cet en-tête ne puisse pas être forgé.
 - Une seule forme canonique (`www` ou apex), l’autre redirigée en 308 (TODO(AJM)).
+- État constaté le 14 décembre 2026 : proxy Cloudflare **actif** sur `ajm-maroc.org` (réponses
+  `server: cloudflare`, en-tête `cf-cache-status`) ; `www` redirige en 308 vers l’apex.
+
+### Cache Cloudflare (zone `ajm-maroc.org`)
+
+Le site fixe lui-même la durée de cache de chaque réponse (`Cache-Control`). Cloudflare doit la
+respecter :
+
+| Réglage (Caching → Configuration) | Valeur                       | API                          |
+| --------------------------------- | ---------------------------- | ---------------------------- |
+| Browser Cache TTL                 | **Respect Existing Headers** | `browser_cache_ttl` = `0`    |
+| Caching Level                     | Standard (inchangé)          | `cache_level` = `aggressive` |
+| Page Rules / Cache Rules          | aucune                       | —                            |
+
+- Changé le 14 décembre 2026 : Browser Cache TTL valait 4 heures (`14400`). Avec le niveau
+  Standard, une URL à extension statique (`.pdf`) est traitée comme un fichier statique et le
+  TTL de zone remplaçait le `max-age` du site : une 404 de `/documents/` et un PDF retiré ou
+  remplacé restaient 4 h dans le navigateur au lieu de 0 s et 5 min.
+- Ne pas ajouter de règle « Cache Everything » ni de Browser TTL sur les pages ou sur
+  `/documents/` : les pages et les PDF changent à la publication dans Payload.
+- Vérification : les en-têtes doivent être identiques via Cloudflare et en direct sur Vercel.
+
+  ```bash
+  for u in /documents/ajm-inexistant-2026.pdf / /projets/madem/; do
+    echo "$u"
+    curl -sI "https://ajm-maroc.org$u" | grep -i '^cache-control'
+    curl -sI "https://ajm-maroc.vercel.app$u" | grep -i '^cache-control'
+  done
+  ```
+
+  Attendu : `public, max-age=0` pour la 404 de document, `public, max-age=0, must-revalidate`
+  pour les pages ; `/_next/static/…` garde `public,max-age=31536000,immutable`.
+
+- Retrait urgent d’un PDF : le détacher ou dépublier la page dans Payload, puis purger l’URL
+  `https://ajm-maroc.org/documents/<nom>.pdf` dans Vercel (cache jusqu’à 1 h) et dans
+  Cloudflare (Caching → Configuration → Purge Cache → Custom Purge ; cache jusqu’à 5 min).
 
 ## 7. Sauvegardes et restauration (à définir avant la mise en production)
 
@@ -93,4 +131,6 @@ JPEG, PNG, WebP, AVIF, GIF, MP4, WebM (SVG refusé : risque XSS). Taille max 25 
 
 `/`, `/en`, `/ar`, `/he`, `/actualites`, un article, `/admin` (connexion), upload d’une image,
 `/sitemap.xml`, `/robots.txt` (indexation autorisée seulement en production), `/llms.txt`,
-balises canonical / hreflang / Open Graph, déclenchement du cron, formulaire de contact.
+balises canonical / hreflang / Open Graph, déclenchement du cron, formulaire de contact,
+`/documents/ajm-inexistant-2026.pdf` (404 texte, `X-Robots-Tag: noindex`), en-têtes de cache
+identiques via Cloudflare et `*.vercel.app` (§6).

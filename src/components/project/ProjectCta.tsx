@@ -1,6 +1,5 @@
 import { AJMButtonLink } from '@/components/ui/Button'
 import { AJMIcon } from '@/components/ui/Icon'
-import { formatDate, isoDate } from '@/lib/format'
 import { format, getDictionary, type Locale } from '@/lib/i18n'
 import { homePath } from '@/lib/i18n/routes'
 import { contactHref } from '@/lib/projects/view'
@@ -47,33 +46,5 @@ export function ProjectCta({
         </div>
       </div>
     </section>
-  )
-}
-
-/** Ligne de fin : date de mise à jour et responsable éditorial (s’il est renseigné). */
-export function UpdatedLine({
-  updatedAt,
-  responsible,
-  locale,
-}: {
-  updatedAt: string
-  responsible: string | null
-  locale: Locale
-}) {
-  const p = getDictionary(locale).projectPage
-  const date = formatDate(updatedAt, locale)
-  if (!date && !responsible) return null
-  return (
-    <p className="page-container border-b border-border py-[18px] text-label font-normal text-fg-muted">
-      {date ? (
-        <>
-          {p.updated.split('{date}')[0]}
-          <time dateTime={isoDate(updatedAt)}>{date}</time>
-          {p.updated.split('{date}')[1]}
-        </>
-      ) : null}
-      {date && responsible ? ' · ' : null}
-      {responsible ? format(p.responsible, { name: responsible }) : null}
-    </p>
   )
 }
