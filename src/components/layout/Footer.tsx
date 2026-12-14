@@ -150,15 +150,6 @@ export function Footer({ locale, alternates, shownLocales, settings, sections }:
           <span lang="fr">{format(t.footer.rights, { year })}</span>
           {/* TODO(AJM): « Mentions légales » et « Politique de confidentialité » quand les textes seront fournis. */}
           <ConsentSettingsButton label={t.footer.manageCookies} />
-          <a
-            href="https://www.streamlinehq.com/icons/flex"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="underline-offset-4 hover:text-white hover:underline sm:ms-auto"
-          >
-            {t.footer.iconsCredit}
-            <span className="visually-hidden"> {t.common.externalLink}</span>
-          </a>
         </div>
       </div>
     </footer>

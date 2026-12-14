@@ -196,7 +196,9 @@ s-maxage=3600, stale-while-revalidate=86400`. Exclue du proxy de locale et de la
   ne contient ni flèches ni chevrons : glyphes au trait dessinés localement. Les couleurs d’origine
   sont remplacées par des variables CSS (`--ic-ink`, `--ic-fill`, `--ic-paper`) pour suivre la
   palette AJM et les fonds bleus (`.icons-on-brand`) ; le script échoue si une couleur inattendue
-  apparaît. Crédit CC BY 4.0 « couleurs adaptées » dans le pied de page.
+  apparaît. Crédit CC BY 4.0 « couleurs adaptées » retiré du pied de page à la demande d’AJM
+  (14 décembre 2026) : la licence exige une attribution, à placer sur la page des mentions
+  légales ou une page de crédits (TODO(AJM)).
 - Refonte d’après les trois prototypes : en-tête et hero sur fond de marque, arcade et frise de
   portes en zellige (motifs SVG partagés, `src/components/brand/ZelligeDefs.tsx`, rendus une seule
   fois par page), cartes projet en fenêtre arquée, pied de page marine en quatre colonnes, menu
@@ -266,6 +268,8 @@ s-maxage=3600, stale-while-revalidate=86400`. Exclue du proxy de locale et de la
 - [ ] Réseaux sociaux officiels
 - [ ] CTA finaux s’ils diffèrent des prototypes
 - [ ] Mentions légales et politique de confidentialité (liens prévus dans le pied de page)
+- [ ] Crédit des icônes Streamline Flex Color (CC BY 4.0, « couleurs adaptées ») : à afficher
+      sur la page des mentions légales ou de crédits, retiré du pied de page
 - [ ] Fournisseur / modèle de traduction IA (`src/lib/translation/provider.ts`)
 - [ ] Fournisseur d’envoi du formulaire de contact (`src/lib/contact/delivery.ts`) et destinataire
 - [ ] IDs GTM / GA4 ; choix Basic ou Advanced Consent Mode

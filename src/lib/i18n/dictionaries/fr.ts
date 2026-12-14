@@ -140,7 +140,6 @@ const fr = {
     navHeading: 'Navigation',
     legalHeading: 'Informations',
     manageCookies: 'Gérer les cookies',
-    iconsCredit: 'Icônes : Streamline Flex Color, CC BY 4.0 (couleurs adaptées)',
     rights: '© {year} AJM',
   },
   news: {
@@ -275,8 +274,6 @@ const fr = {
     ctaLead: 'Recevez les prochaines actualités de {name}, ou proposez un partenariat à AJM.',
     ctaNotify: 'Être prévenu par e-mail',
     ctaPartner: 'Proposer un partenariat',
-    updated: 'Page mise à jour le {date}',
-    responsible: 'Responsable de la page : {name}',
     seeProject: 'Voir la page du projet',
     projectLink: 'Projet : {name}',
     discover: 'Découvrir le projet',
