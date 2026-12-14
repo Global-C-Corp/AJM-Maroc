@@ -18,6 +18,8 @@ export const cacheTags = {
   media: 'media',
   /** Profils publics d’auteur (nom, fonction) lus par les articles. */
   users: 'users',
+  /** Recherche des PDF publics de la route `/documents/<nom>`. */
+  documents: 'documents',
 } as const
 
 export type CacheTag = (typeof cacheTags)[keyof typeof cacheTags]

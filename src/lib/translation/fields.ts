@@ -17,6 +17,7 @@ export const translatableFields = {
     { path: 'seo.metaDescription', kind: 'plain' },
     { path: 'openGraph.ogTitle', kind: 'plain' },
     { path: 'openGraph.ogDescription', kind: 'plain' },
+    { path: 'attachments', kind: 'arrayText', subfields: ['title', 'description'] },
   ],
   projects: [
     { path: 'name', kind: 'plain' },
@@ -35,6 +36,7 @@ export const translatableFields = {
     { path: 'sources', kind: 'arrayText', subfields: ['title'] },
     { path: 'publications', kind: 'arrayText', subfields: ['title'] },
     { path: 'partners', kind: 'arrayText', subfields: ['role'] },
+    { path: 'attachments', kind: 'arrayText', subfields: ['title', 'description'] },
     { path: 'seo.metaTitle', kind: 'plain' },
     { path: 'seo.metaDescription', kind: 'plain' },
   ],

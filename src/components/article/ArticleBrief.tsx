@@ -20,6 +20,7 @@ export function ArticleBrief({
   project,
   projectCount,
   projectHref,
+  projectDocumentsHref,
   locale,
   idSuffix,
 }: {
@@ -29,6 +30,8 @@ export function ArticleBrief({
   projectCount: number
   /** Page du projet si elle est servie dans la langue (D-06), sinon actualités filtrées. */
   projectHref?: string | null
+  /** Section « Documents du projet » de la page projet (servie et avec au moins un PDF). */
+  projectDocumentsHref?: string | null
   locale: Locale
   /** Suffixe d’identifiant (l’encadré est rendu deux fois : colonne et flux mobile). */
   idSuffix: string
@@ -65,6 +68,17 @@ export function ArticleBrief({
                       : format(t.article.projectPosts, { n: projectCount })
                   }`
                 : null}
+              {projectDocumentsHref ? (
+                <Link
+                  href={projectDocumentsHref}
+                  className="mt-1.5 flex min-h-11 items-center gap-1.5 font-semibold text-brand-strong underline-offset-4 hover:underline"
+                >
+                  {format(t.documents.allProjectDocs, { name: project.name })}
+                  <span aria-hidden="true" className="directional-icon inline-block">
+                    →
+                  </span>
+                </Link>
+              ) : null}
             </>
           ),
         }

@@ -1,10 +1,15 @@
+import { documentDataAttributes } from '@/components/documents/DocumentCard'
 import { AJMIcon } from '@/components/ui/Icon'
+import { cx } from '@/lib/cx'
+import type { DocumentView } from '@/lib/documents/data'
 import { formatDateRange, formatMilestoneDate, isoDate, partialIsoDate } from '@/lib/format'
-import { getDictionary, type Locale } from '@/lib/i18n'
+import { format, getDictionary, type Locale } from '@/lib/i18n'
+import { localeMeta } from '@/lib/i18n/config'
 import {
   hasUpcomingMilestone,
   isExternalUrl,
   linkedPostPath,
+  relationId,
   safeHref,
   sortedMilestones,
 } from '@/lib/projects/view'
@@ -22,10 +27,16 @@ export function MilestonesTimeline({
   project,
   locale,
   now,
+  documents = [],
+  plain = false,
 }: {
   project: Project
   locale: Locale
   now: Date
+  /** Documents du projet : l’étape dont l’article est le `relatedPost` d’un document y mène. */
+  documents?: DocumentView[]
+  /** Fond blanc (la bande « Documents du projet », bleu pâle, précède la chronologie). */
+  plain?: boolean
 }) {
   const t = getDictionary(locale)
   const p = t.projectPage
@@ -36,12 +47,20 @@ export function MilestonesTimeline({
   const next = project.facts?.nextDate
   const nextWhen = formatDateRange(next?.start, next?.end, locale)
   const columns = milestones.length + (nextSlot ? 1 : 0)
+  const docLabel = (doc: DocumentView) =>
+    doc.sizeLabel
+      ? format(t.documents.timelineLink, { type: doc.typeLabel, size: doc.sizeLabel })
+      : format(t.documents.timelineLinkNoSize, { type: doc.typeLabel })
 
   return (
     <section
       id="editions"
       aria-labelledby="editions-title"
-      className="scroll-mt-6 bg-bg-subtle py-[clamp(52px,6vw,88px)]"
+      className={cx(
+        'scroll-mt-6 bg-bg-subtle py-[clamp(52px,6vw,88px)]',
+        // Le fond et l’anneau des pastilles suivent `--color-bg-subtle` : blancs ici.
+        plain && '[--color-bg-subtle:var(--color-bg)]',
+      )}
     >
       <div className="page-container">
         <h2
@@ -62,6 +81,9 @@ export function MilestonesTimeline({
             const post = linkedPostPath(m.post, locale)
             const source = post ? null : safeHref(m.sourceUrl)
             const external = isExternalUrl(source)
+            const postId = relationId(m.post as number | { id: number } | null | undefined)
+            const docs =
+              postId === null ? [] : documents.filter((doc) => doc.relatedPostId === postId)
             return (
               <li
                 key={m.id ?? index}
@@ -84,21 +106,45 @@ export function MilestonesTimeline({
                   ) : null}
                   <h3 className="text-card">{m.title}</h3>
                   {m.summary ? <p className="text-body-s">{m.summary}</p> : null}
-                  {post || source ? (
-                    <a
-                      href={(post ?? source)!}
-                      className={cardLink}
-                      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                    >
-                      {post ? p.readReport : p.seeSource}
-                      {external ? (
-                        <span className="visually-hidden"> {t.common.externalLink}</span>
+                  {post || source || docs.length ? (
+                    <span className="flex flex-wrap gap-x-[18px]">
+                      {post || source ? (
+                        <a
+                          href={(post ?? source)!}
+                          className={cardLink}
+                          {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                        >
+                          {post ? p.readReport : p.seeSource}
+                          {external ? (
+                            <span className="visually-hidden"> {t.common.externalLink}</span>
+                          ) : null}
+                          &nbsp;
+                          <span aria-hidden="true" className="directional-icon inline-block">
+                            →
+                          </span>
+                        </a>
                       ) : null}
-                      &nbsp;
-                      <span aria-hidden="true" className="directional-icon inline-block">
-                        →
-                      </span>
-                    </a>
+                      {docs.map((doc) => (
+                        <a
+                          key={doc.key}
+                          href={doc.url}
+                          type="application/pdf"
+                          hrefLang={doc.hreflang}
+                          {...documentDataAttributes(doc)}
+                          className={cx(cardLink, 'gap-1.5')}
+                        >
+                          <AJMIcon name="text-file" size={18} />
+                          <span
+                            lang={doc.titleLang ?? undefined}
+                            dir={doc.titleLang ? localeMeta[doc.titleLang].dir : undefined}
+                            className="visually-hidden"
+                          >
+                            {doc.title},{' '}
+                          </span>
+                          {docLabel(doc)}
+                        </a>
+                      ))}
+                    </span>
                   ) : null}
                 </article>
               </li>

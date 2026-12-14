@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { RichContent } from '@/components/article/RichContent'
+import { ProjectDocumentsSection } from '@/components/documents/DocumentsSection'
 import { SiteShell } from '@/components/layout/SiteShell'
 import { KeyFigures } from '@/components/project/KeyFigures'
 import { MilestonesTimeline } from '@/components/project/MilestonesTimeline'
@@ -23,15 +24,24 @@ import {
   getProjectIndexRefs,
   getProjectPress,
   getSiteSettings,
+  getUntranslatedAttachmentRows,
   type ProjectIndexRef,
 } from '@/lib/data/queries'
+import { getProjectDocuments } from '@/lib/documents/data'
 import { getDictionary, isLocale, type Locale } from '@/lib/i18n'
 import { publicLocales } from '@/lib/i18n/public'
 import { homePath, postPath, projectPath, projectsPath } from '@/lib/i18n/routes'
 import { PROJECT_PAGES_LIVE } from '@/lib/projects/pages'
 import { projectLocaleState, relationId } from '@/lib/projects/view'
 import { projectId } from '@/lib/seo/ids'
-import { breadcrumb, graph, itemList, projectEntity, webPage } from '@/lib/seo/jsonld'
+import {
+  breadcrumb,
+  documentNodes,
+  graph,
+  itemList,
+  projectEntity,
+  webPage,
+} from '@/lib/seo/jsonld'
 import { buildMetadata, ogImageFrom } from '@/lib/seo/metadata'
 import {
   projectIndexableLocales,
@@ -131,13 +141,29 @@ export default async function ProjectPage({ params }: { params: Params }) {
     .map((row) => relationId(row.partner))
     .filter((id): id is number => id !== null)
   const responsibleId = relationId(project.responsible)
-  const [posts, press, partnerNames, responsible] = await Promise.all([
+  const hasAttachments = (project.attachments?.length ?? 0) > 0
+  const [posts, press, partnerNames, responsible, untranslated] = await Promise.all([
     getPostList(locale, project.id, 200),
     getProjectPress(locale, project.id),
     getPartnerNames(locale, partnerIds),
     responsibleId !== null ? getAuthorProfile(locale, responsibleId) : Promise.resolve(null),
+    hasAttachments && locale !== 'fr'
+      ? getUntranslatedAttachmentRows('projects', project.id, locale)
+      : Promise.resolve(null),
   ])
+  const documents = getProjectDocuments(
+    project,
+    locale,
+    untranslated
+      ? {
+          titles: new Set(untranslated.titles),
+          descriptions: new Set(untranslated.descriptions),
+        }
+      : undefined,
+  )
 
+  // Documents PDF indexables : `subjectOf` de l’entité projet + nœuds `DigitalDocument`.
+  const structuredDocs = documentNodes(documents, project)
   const path = projectPath(locale, project.slug)
   const pageUrl = absoluteUrl(path)
   const alternates = Object.fromEntries(
@@ -162,7 +188,12 @@ export default async function ProjectPage({ params }: { params: Params }) {
   // 980 px. Sans texte ni sources, pas de colonne principale vide : les encadrés en grille.
   const boxes = (idSuffix: string) => (
     <>
-      <ProjectFactSheet project={project} locale={locale} idSuffix={idSuffix} />
+      <ProjectFactSheet
+        project={project}
+        locale={locale}
+        idSuffix={idSuffix}
+        documentCount={documents.length}
+      />
       <NextEditionBox project={project} locale={locale} idSuffix={idSuffix} />
       <LanguageAvailability
         locale={locale}
@@ -189,7 +220,8 @@ export default async function ProjectPage({ params }: { params: Params }) {
             breadcrumbId: `${pageUrl}#breadcrumb`,
             dateModified: project.updatedAt,
           }),
-          projectEntity({ project, locale, url: pageUrl }),
+          projectEntity({ project, locale, url: pageUrl, subjectOf: structuredDocs.ids }),
+          structuredDocs.nodes,
           breadcrumb(
             [
               { name: t.nav.home, path: homePath(locale) },
@@ -209,7 +241,13 @@ export default async function ProjectPage({ params }: { params: Params }) {
       />
 
       <article aria-labelledby="project-title">
-        <ProjectHero project={project} crumbs={crumbs} editions={editions} locale={locale} />
+        <ProjectHero
+          project={project}
+          crumbs={crumbs}
+          editions={editions}
+          documentCount={documents.length}
+          locale={locale}
+        />
 
         {hasMain ? (
           <div className="page-container grid gap-x-[clamp(32px,5vw,80px)] pt-[clamp(36px,4vw,56px)] pb-[clamp(52px,6vw,88px)] min-[981px]:grid-cols-[minmax(0,1fr)_320px]">
@@ -237,7 +275,14 @@ export default async function ProjectPage({ params }: { params: Params }) {
           </aside>
         )}
 
-        <MilestonesTimeline project={project} locale={locale} now={now} />
+        <ProjectDocumentsSection docs={documents} locale={locale} />
+        <MilestonesTimeline
+          project={project}
+          locale={locale}
+          now={now}
+          documents={documents}
+          plain={documents.length > 0}
+        />
         <KeyFigures project={project} locale={locale} />
       </article>
 

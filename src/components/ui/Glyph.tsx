@@ -17,6 +17,7 @@ type GlyphName =
   | 'pause'
   | 'play'
   | 'globe'
+  | 'download'
 
 const paths: Record<GlyphName, string> = {
   'arrow-right': 'M5 12h14M13 6l6 6-6 6',
@@ -30,6 +31,7 @@ const paths: Record<GlyphName, string> = {
   check: 'M5 12.5l4.5 4.5L19 7.5',
   pause: 'M9 6v12M15 6v12',
   play: 'M8 5.5v13l10-6.5z',
+  download: 'M12 4v11M7 10l5 5 5-5M5 16.5V20h14v-3.5',
   globe:
     'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c2.5 2.4 3.6 5.4 3.6 9s-1.1 6.6-3.6 9c-2.5-2.4-3.6-5.4-3.6-9S9.5 5.4 12 3z',
 }
