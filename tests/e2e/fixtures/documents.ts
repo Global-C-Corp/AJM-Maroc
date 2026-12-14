@@ -10,7 +10,9 @@
  * - madem : 2 documents (A lié à l’article 1, B lié à l’article 3) ; vignette sur A seulement ;
  *   les étapes 2018 et 2016 de la chronologie pointent vers ces articles (liens PDF des étapes) ;
  * - article 2 : 3 documents joints directement (A, B, C) ;
- * - projet sans document : `projets-educatifs` (inchangé).
+ * - projet sans document : `projets-educatifs` (inchangé) ;
+ * - avec `E2E_ADMIN_PASSWORD` : compte rédacteur `E2E_ADMIN_EMAIL` pour les tests de l’admin
+ *   (mot de passe fourni par l’environnement, jamais écrit dans le dépôt), supprimé au teardown.
  */
 import sharp from 'sharp'
 import { getPayload, type Payload } from 'payload'
@@ -32,6 +34,8 @@ export const FIXTURES = {
   b: `${FIXTURE_PREFIX}programme-2016.pdf`,
   c: `${FIXTURE_PREFIX}rapport-2019.pdf`,
 } as const
+
+export const E2E_ADMIN_EMAIL = 'e2e-documents@example.test'
 
 const context = { skipTranslation: true }
 const mode = process.argv.at(-1)
@@ -101,6 +105,12 @@ async function teardown(payload: Payload) {
   for (const doc of media.docs) {
     await payload.delete({ collection: 'media', id: doc.id, overrideAccess: true, context })
   }
+  await payload.delete({
+    collection: 'users',
+    where: { email: { equals: E2E_ADMIN_EMAIL } },
+    overrideAccess: true,
+    context,
+  })
 }
 
 async function createPdf(payload: Payload, publicFilename: string, targetBytes: number, data = {}) {
@@ -198,8 +208,18 @@ async function setup(payload: Payload) {
     overrideAccess: true,
     context,
   })
+  const password = process.env.E2E_ADMIN_PASSWORD
+  if (password) {
+    await payload.create({
+      collection: 'users',
+      data: { email: E2E_ADMIN_EMAIL, password, name: 'Rédacteur e2e', role: 'editor' },
+      overrideAccess: true,
+      context,
+    })
+  }
   payload.logger.info(
-    `[fixtures documents] madem : A, B ; articles ${posts.map((p) => p.slug).join(', ')}`,
+    `[fixtures documents] madem : A, B ; articles ${posts.map((p) => p.slug).join(', ')}` +
+      (password ? ` ; compte ${E2E_ADMIN_EMAIL}` : ''),
   )
 }
 
