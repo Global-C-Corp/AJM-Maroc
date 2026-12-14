@@ -1,12 +1,15 @@
 # Notes d’implémentation
 
-État au 9 décembre 2026. Référence : `docs/specs/01 → 13` et `CLAUDE.md`.
+État au 14 décembre 2026. Référence : `docs/specs/01 → 13` et `CLAUDE.md`.
 
 ## 1. Stack retenue (versions stables au moment de l’implémentation)
 
 Next.js 16.4 (App Router, Turbopack) · React 19.2 · Payload 3.95 (`@payloadcms/db-postgres`,
 `storage-vercel-blob`, `richtext-lexical`) · Tailwind CSS 4 · Base UI 1.9 · Zod 4 ·
 Vitest 4 · Playwright 1.63 · icônes `@iconify-json/streamline-flex-color`.
+Documents PDF : `pdfjs-dist` 6.5 (vignette dans l’admin uniquement), `@vercel/blob` 2.3.1 et
+`@payloadcms/plugin-cloud-storage` 3.95.0 (adaptateur Blob) ; `pdf-lib` en dépendance de
+développement (PDF de test générés par le code).
 
 ## 2. État par périmètre
 
@@ -24,6 +27,7 @@ Vitest 4 · Playwright 1.63 · icônes `@iconify-json/streamline-flex-color`.
 | Consentement + GTM / GA4 (Consent Mode v2)                                                                   | ✅ (IDs : TODO)                         |
 | Formulaire de contact                                                                                        | ✅ côté site — envoi : TODO fournisseur |
 | Content Graph interne (squelette)                                                                            | ✅                                      |
+| Documents PDF : médiathèque, `/documents/[filename]`, pages projet et article, JSON-LD `DigitalDocument`     | ✅ (documents réels : AJM)              |
 | Déploiement Vercel / Neon / Blob / Cloudflare                                                                | ⏳ non réalisé (voir `DEPLOYMENT.md`)   |
 
 ## 3. Décisions techniques
@@ -85,6 +89,52 @@ Vitest 4 · Playwright 1.63 · icônes `@iconify-json/streamline-flex-color`.
 - Redirections du proxy : toujours vers la même origine (`//evil.com` → chemin local).
 - JSON-LD `NGO` : téléphone et e-mail lus dans les Réglages du site, faits de la mission en repli ;
   adresse issue de la mission (texte libre dans les Réglages, non structurable).
+
+### Documents PDF (plan `docs/plans/documents-pdf.md`)
+
+- **Médiathèque** : `Media` accepte `application/pdf` (25 Mo au plus). Champs propres aux PDF,
+  affichés seulement pour un PDF : nom public (`publicFilename`, `a-z0-9-` + `.pdf`, 80 caractères,
+  unique), anciens noms (`previousPublicFilenames`, pour les 301), visibilité (`index`, `noindex`,
+  `canonical-to-page` + page canonique), vignette (image), générateur de vignette et panneau
+  « Utilisé dans ». Le texte alternatif reste obligatoire pour les images, sans objet pour un PDF.
+- **Pièces jointes** : champ partagé `attachments` (`src/fields/attachments.ts`) sur Projets (12 au
+  plus) et Publications (5 au plus), onglet « Documents ». Titre et description localisés dès la
+  création ; type, date, langue du fichier et publication liée (`relatedPost`) communs à toutes les
+  langues. Le champ `file` porte une `admin.condition` toujours vraie : l’adaptateur Postgres ne
+  pose alors pas de NOT NULL (sinon une ancienne version d’article bloquait la suppression d’un
+  PDF retiré des pages) ; la validation « requis » reste active (migration
+  `20261214_124720_documents_pdf_file_nullable`).
+- **« Utilisé dans » plutôt qu’un champ join** : un join polymorphe sur `attachments.file`
+  échoue sous Postgres (« Polymorphic join collection "projects" has no "attachments_file"
+  column »). Un champ UI serveur liste les pages qui citent le PDF ; la suppression d’un PDF encore
+  joint est refusée avec cette liste (« Ce fichier est joint à : … »).
+- **Vignette** : générée dans le navigateur de l’éditeur (pdfjs, page 1), jamais côté serveur ;
+  pdfjs n’entre dans aucun bundle public. Une vignette générée (`-vignette`) est supprimée avec son
+  PDF si plus rien ne la référence.
+- **Route `/documents/[filename]`** : seule URL publique d’un PDF (jamais l’URL Blob ni
+  `/api/media/file/…`). Flux sans mise en mémoire, `Range` (206 / 416), `inline`, ancien nom → 301,
+  nom invalide → 404, barre finale → 308. `X-Robots-Tag: noindex` pour un PDF non indexable,
+  en-tête `Link rel=canonical` pour `canonical-to-page`. `Cache-Control: public, max-age=300,
+s-maxage=3600, stale-while-revalidate=86400`. Exclue du proxy de locale et de la CSP des pages.
+  Next 16 retire `Content-Length` des réponses de route : réponses en `chunked` (taille affichée
+  sur la page avant le téléchargement).
+- **Stockage** : adaptateur Vercel Blob (`clientUploads`, sans suffixe aléatoire, sans préfixe)
+  activé seulement si `BLOB_READ_WRITE_TOKEN` est défini ; sinon fichiers locaux `media/`.
+  Le contrôle d’accès Payload n’est pas désactivé.
+- **Pages** : section `#documents` sur la page projet (avant la chronologie, fait « n documents
+  PDF » dans le bandeau, ligne de fiche, lien PDF sur l’étape liée) ; carte « Document joint »
+  dans le bandeau d’article, liste `#documents-joints` à partir de 2 documents, lien « Tous les
+  documents du projet » dans l’encadré. Server Components uniquement. « Lié à » n’affiche qu’une
+  publication publiée et disponible dans la langue de la page. Titre ou description non traduits :
+  repli français avec `lang="fr"`. Couverture CSS (zellige, année) quand aucune vignette n’existe.
+- **SEO** : nœuds `DigitalDocument` (`@id` = URL publique) pour les PDF indexables, reliés par
+  `subjectOf` au projet et à l’événement de l’article ; aucun PDF dans le sitemap ni `llms.txt`.
+- **Cache** : tag `documents`, `CACHE_VERSION = 'd07-1'`.
+- **Fixtures de test** : `tests/e2e/fixtures/documents.ts` (`setup` / `teardown`, base locale
+  uniquement) crée trois PDF générés par le code et les joint à madem et à trois articles de
+  démonstration. Compte rédacteur e2e créé seulement si `E2E_ADMIN_PASSWORD` est défini dans
+  l’environnement. Les tests e2e de l’admin exigent un serveur à l’URL de `NEXT_PUBLIC_SITE_URL`
+  (protection CSRF de Payload sur le cookie de session).
 
 ### Traduction
 
@@ -181,6 +231,13 @@ Vitest 4 · Playwright 1.63 · icônes `@iconify-json/streamline-flex-color`.
   `public/og-default.png` typographique (`scripts/generate-og-default.ts`). Pas de favicon.
 - Données de démonstration (`pnpm seed -- --demo`) : titres préfixés « [Démo] », refusées en
   production.
+- **Documents PDF** : aucun document réel en base (aucun n’a été inventé). Écarts au brief :
+  pas de mode sombre (règle du projet) ; `Content-Length` absent des réponses PDF (Next 16) ;
+  champ UI « Utilisé dans » au lieu d’un join ; CSP des pages non appliquée à `/documents/` ; pas
+  de limitation de débit en base sur `/documents/` (cache CDN) ; `/api/media/file/…` reste lisible
+  publiquement (accès `Media` inchangé) ; chronologie sur fond blanc quand la section documents la
+  précède ; lien PDF de la chronologie avec le titre en texte masqué ; libellés AR / HE à relire ;
+  tests sur Preview Vercel non réalisés (pas de jeton).
 
 ## 5. TODO(AJM) — informations à fournir (rien n’a été inventé)
 
@@ -203,6 +260,10 @@ Vitest 4 · Playwright 1.63 · icônes `@iconify-json/streamline-flex-color`.
 - [ ] Validation de la liste des types d’action et des catégories de partenaires
 - [ ] Glossaire de traduction (institutions, toponymes, termes judéo-marocains)
 - [ ] Politique pour les traductions corrigées à la main (voir §3)
+- [ ] Documents PDF réels et leurs métadonnées (titre, type, date, langue). Connus : brochures
+      MADEM juin 2016 et juin 2018 ; Le Maroc en Mouvement (Montréal 2017, Séville 2018, Londres
+      2019, Alméria 2019). Toute autre brochure : à confirmer par AJM.
+- [ ] Cloudflare devant `/documents/` : DNS seul ou proxy (cache, `Range`)
 
 ## 6. Validation effectuée (local)
 
