@@ -4,6 +4,7 @@ import { cx } from '@/lib/cx'
 import type { DocumentView } from '@/lib/documents/data'
 import { plural } from '@/lib/documents/format'
 import { format, getDictionary, type Locale } from '@/lib/i18n'
+import { localeMeta } from '@/lib/i18n/config'
 
 import { DocumentCover } from './DocumentCover'
 import { DocumentMeta, documentDataAttributes, documentIds, DownloadLink } from './DocumentCard'
@@ -78,6 +79,7 @@ export function HeroDocumentCard({
         <p
           id={ids.title}
           lang={doc.titleLang ?? undefined}
+          dir={doc.titleLang ? localeMeta[doc.titleLang].dir : undefined}
           className="mt-1.5 font-heading text-xl leading-[1.22] font-semibold text-fg max-[520px]:text-lg"
         >
           {doc.title}

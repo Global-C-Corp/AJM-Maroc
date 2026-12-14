@@ -9,6 +9,7 @@ import { getPayload, type Payload } from 'payload'
 
 import config from '@payload-config'
 
+import { assertDisposableDatabase } from '../helpers/db'
 import { makeTestPdf } from '../helpers/pdf'
 
 vi.mock('server-only', () => ({}))
@@ -17,7 +18,8 @@ vi.mock('next/cache', () => ({
   revalidateTag: () => undefined,
 }))
 
-const hasDb = Boolean(process.env.DATABASE_URL) && !process.env.BLOB_READ_WRITE_TOKEN
+const hasDb = Boolean(process.env.DATABASE_URL)
+if (hasDb) assertDisposableDatabase('Tests documents (route)')
 const context = { skipTranslation: true, skipRevalidate: true }
 const tag = `r${Date.now().toString(36)}`
 
@@ -35,6 +37,8 @@ describe.skipIf(!hasDb)('route /documents/[filename]', () => {
   let smallSize = 0
   let largeSize = 0
   let projectSlug = ''
+  let projectId = 0
+  let baseRows: ReturnType<typeof row>[] = []
 
   const call = (method: 'GET' | 'HEAD', path: string, headers: Record<string, string> = {}) => {
     const request = new NextRequest(new URL(path, 'https://ajm-maroc.org'), { method, headers })
@@ -99,17 +103,12 @@ describe.skipIf(!hasDb)('route /documents/[filename]', () => {
       searchVisibility: 'canonical-to-page',
       canonicalPage: { relationTo: 'projects', value: project.id },
     })
+    projectId = project.id
+    baseRows = [row(small.doc.id), row(large.doc.id), row(noindex.doc.id), row(canonical.doc.id)]
     await payload.update({
       collection: 'projects',
       id: project.id,
-      data: {
-        attachments: [
-          row(small.doc.id),
-          row(large.doc.id),
-          row(noindex.doc.id),
-          row(canonical.doc.id),
-        ],
-      },
+      data: { attachments: baseRows },
       overrideAccess: true,
       context,
     })
@@ -188,6 +187,39 @@ describe.skipIf(!hasDb)('route /documents/[filename]', () => {
     })
     expect(res.status).toBe(416)
     expect(res.headers.get('content-range')).toBe(`bytes */${largeSize}`)
+    // Jamais en cache partagé : une 416 mise en cache casserait les requêtes suivantes.
+    expect(res.headers.get('cache-control')).toBe('no-store')
+  })
+
+  it('206 : cache navigateur seulement ; plage inversée → 200, fichier entier', async () => {
+    const partial = await call('GET', `/documents/${names.large}`, { Range: 'bytes=0-99' })
+    expect(partial.headers.get('cache-control')).toBe('private, max-age=300')
+    await partial.body?.cancel()
+    const full = await call('GET', `/documents/${names.small.replace('petit', 'petit-v2')}`, {
+      Range: 'bytes=50-10',
+    })
+    expect(full.status).toBe(200)
+    expect(full.headers.get('cache-control')).toMatch(/^public, /)
+    expect((await full.arrayBuffer()).byteLength).toBe(smallSize)
+  })
+
+  it('If-None-Match évalué avant Range : 304 même pour une plage insatisfiable', async () => {
+    const first = await call('HEAD', `/documents/${names.large}`)
+    const res = await call('GET', `/documents/${names.large}`, {
+      'If-None-Match': first.headers.get('etag') ?? '',
+      Range: `bytes=${largeSize + 10}-`,
+    })
+    expect(res.status).toBe(304)
+  })
+
+  it('If-Range périmé : fichier entier au lieu de la plage', async () => {
+    const res = await call('GET', `/documents/${names.large}`, {
+      Range: 'bytes=0-99',
+      'If-Range': '"ancienne-version"',
+    })
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-length')).toBe(String(largeSize))
+    await res.body?.cancel()
   })
 
   it('If-None-Match identique → 304', async () => {
@@ -224,6 +256,37 @@ describe.skipIf(!hasDb)('route /documents/[filename]', () => {
     const target = await call('GET', `/documents/ajm-route-${tag}-petit-v2-2018.pdf`)
     expect(target.status).toBe(200)
     expect((await target.arrayBuffer()).byteLength).toBe(smallSize)
+  })
+
+  it('ancien nom d’un PDF retiré des pages publiées → 404, nom actuel jamais révélé', async () => {
+    const { doc } = await createPdf(`ajm-route-${tag}-retire.pdf`)
+    await payload.update({
+      collection: 'projects',
+      id: projectId,
+      data: { attachments: [...baseRows, row(doc.id)] },
+      overrideAccess: true,
+      context,
+    })
+    await payload.update({
+      collection: 'media',
+      id: doc.id,
+      data: { publicFilename: `ajm-route-${tag}-retire-v2.pdf` },
+      overrideAccess: true,
+      context,
+    })
+    expect((await call('HEAD', `/documents/ajm-route-${tag}-retire.pdf`)).status).toBe(301)
+
+    await payload.update({
+      collection: 'projects',
+      id: projectId,
+      data: { attachments: baseRows },
+      overrideAccess: true,
+      context,
+    })
+    const old = await call('GET', `/documents/ajm-route-${tag}-retire.pdf`)
+    expect(old.status).toBe(404)
+    expect(old.headers.get('location')).toBeNull()
+    expect((await call('GET', `/documents/ajm-route-${tag}-retire-v2.pdf`)).status).toBe(404)
   })
 
   it('noindex → X-Robots-Tag ; canonical-to-page → en-tête Link', async () => {

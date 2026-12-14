@@ -200,12 +200,14 @@ test.describe('article', () => {
     expect(shift).toBeLessThan(0.01)
   })
 
-  test('RTL : article arabe en dir=rtl, titre de repli en lang=fr', async ({ page }) => {
+  test('RTL : article arabe en dir=rtl, titre de repli en lang=fr dir=ltr', async ({ page }) => {
     const response = await page.goto(`/ar${POST_THREE}`)
     expect(response?.status()).toBe(200)
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
     const title = page.locator('header aside [id$="-t"]')
     await expect(title).toHaveAttribute('lang', 'fr')
+    // Isolé en LTR : ponctuation et parenthèses du titre français à leur place.
+    await expect(title).toHaveAttribute('dir', 'ltr')
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     )

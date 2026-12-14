@@ -8,22 +8,19 @@ import {
   type PayloadRequest,
 } from 'payload'
 
-import { toPublicFilename } from '@/lib/documents/filename'
+import { publicFilenameStem, toPublicFilename } from '@/lib/documents/filename'
 import { isPdfMime, PDF_MAX_BYTES, PDF_TOO_LARGE_MESSAGE } from '@/lib/documents/options'
 import { deleteRefusalMessage, findDocumentUses } from '@/lib/documents/usage'
 import { relationId } from '@/lib/projects/view'
 
-/** Suffixe des vignettes générées dans l’admin (`<nom public>-vignette.webp`). */
-export const GENERATED_THUMBNAIL_PATTERN = /-vignette(?:-\d+)?\.(?:webp|jpe?g)$/
-
 type NameRow = { id?: string | null; name?: string | null }
 
-/** Noms publics (actuels et anciens) déjà pris par un autre média et proches de `base`. */
-async function takenPublicFilenames(req: PayloadRequest, base: string, selfId?: number | string) {
+/** Noms publics (actuels et anciens) déjà pris par un autre média et contenant `stem`. */
+async function takenPublicFilenames(req: PayloadRequest, stem: string, selfId?: number | string) {
   const { docs } = await req.payload.find({
     collection: 'media',
     where: {
-      or: [{ publicFilename: { like: base } }, { 'previousPublicFilenames.name': { like: base } }],
+      or: [{ publicFilename: { like: stem } }, { 'previousPublicFilenames.name': { like: stem } }],
     },
     select: { publicFilename: true, previousPublicFilenames: true },
     depth: 0,
@@ -64,9 +61,7 @@ export const pdfBeforeValidate: CollectionBeforeValidateHook = async ({
   const current = data.publicFilename ?? originalDoc?.publicFilename
   if (!current) {
     const original = req.file?.name || data.filename || originalDoc?.filename || ''
-    const draft = toPublicFilename(original)
-    const base = draft.replace(/\.pdf$/, '')
-    const taken = await takenPublicFilenames(req, base, originalDoc?.id)
+    const taken = await takenPublicFilenames(req, publicFilenameStem(original), originalDoc?.id)
     data.publicFilename = toPublicFilename(original, (name) => taken.has(name))
   }
   return data
@@ -113,21 +108,26 @@ export const mediaBeforeDelete: CollectionBeforeDeleteHook = async ({ id, req })
 }
 
 /**
- * Supprime une vignette générée (nom en `-vignette`) si plus aucun média ne la référence.
- * Une image choisie à la main n’est jamais supprimée. Échec journalisé, jamais bloquant.
+ * Supprime la vignette générée pour ce PDF (marqueur `generatedFor` = id du PDF), si plus aucun
+ * autre média ne la prend pour vignette. Une image choisie à la main (sans marqueur, ou
+ * générée pour un autre PDF) n’est jamais supprimée. Échec journalisé, jamais bloquant.
  */
-async function deleteGeneratedThumbnail(req: PayloadRequest, thumbnailId: number) {
+async function deleteGeneratedThumbnail(
+  req: PayloadRequest,
+  thumbnailId: number,
+  pdfId: number | string,
+) {
   try {
-    const thumbnail = await req.payload.findByID({
+    const thumbnail = (await req.payload.findByID({
       collection: 'media',
       id: thumbnailId,
       depth: 0,
-      select: { filename: true },
+      select: { generatedFor: true },
       overrideAccess: true,
       disableErrors: true,
       req,
-    })
-    if (!thumbnail?.filename || !GENERATED_THUMBNAIL_PATTERN.test(thumbnail.filename)) return
+    })) as { generatedFor?: number | null } | null
+    if (!thumbnail?.generatedFor || String(thumbnail.generatedFor) !== String(pdfId)) return
     const { totalDocs } = await req.payload.count({
       collection: 'media',
       where: { thumbnail: { equals: thumbnailId } },
@@ -145,7 +145,7 @@ async function deleteGeneratedThumbnail(req: PayloadRequest, thumbnailId: number
 /** Après suppression d’un PDF : sa vignette générée part avec lui. */
 export const pdfThumbnailCleanup: CollectionAfterDeleteHook = async ({ doc, req }) => {
   const thumbnailId = relationId(doc?.thumbnail)
-  if (thumbnailId) await deleteGeneratedThumbnail(req, thumbnailId)
+  if (thumbnailId && doc?.id) await deleteGeneratedThumbnail(req, thumbnailId, doc.id)
   return doc
 }
 
@@ -157,6 +157,6 @@ export const pdfThumbnailReplaced: CollectionAfterChangeHook = async ({
 }) => {
   const before = relationId(previousDoc?.thumbnail)
   const after = relationId(doc?.thumbnail)
-  if (before && before !== after) await deleteGeneratedThumbnail(req, before)
+  if (before && before !== after) await deleteGeneratedThumbnail(req, before, doc.id)
   return doc
 }

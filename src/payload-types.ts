@@ -369,6 +369,7 @@ export interface Media {
    * Générée depuis la page 1 du PDF. Remplaçable par une autre image.
    */
   thumbnail?: (number | null) | Media;
+  generatedFor?: number | null;
   translationSourceHash?: string | null;
   translationSourceUpdatedAt?: string | null;
   /**
@@ -1346,6 +1347,7 @@ export interface MediaSelect<T extends boolean = true> {
   searchVisibility?: T;
   canonicalPage?: T;
   thumbnail?: T;
+  generatedFor?: T;
   translationSourceHash?: T;
   translationSourceUpdatedAt?: T;
   requestTranslation?: T;

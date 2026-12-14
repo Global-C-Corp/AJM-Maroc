@@ -19,12 +19,10 @@ import { getPayload, type Payload } from 'payload'
 
 import config from '@payload-config'
 
+import { assertDisposableDatabase } from '../../helpers/db'
 import { makeTestPdf } from '../../helpers/pdf'
 
-const url = process.env.DATABASE_URL ?? ''
-if (!/@(localhost|127\.0\.0\.1)(:\d+)?\//.test(url)) {
-  throw new Error('Fixtures documents : base locale uniquement (DATABASE_URL sur localhost).')
-}
+assertDisposableDatabase('Fixtures documents')
 
 export const FIXTURE_PREFIX = 'ajm-fixture-e2e-'
 export const FIXTURES = {
@@ -70,14 +68,42 @@ function milestonesWith(
   return (milestones ?? []).map((m) => ({ ...m, post: postFor(m.date.slice(0, 4), m.post) }))
 }
 
+/** Médias des fixtures : PDF (nom public) et vignettes (nom de fichier), PDF d’abord. */
+async function fixtureMedia(payload: Payload) {
+  const { docs } = await payload.find({
+    collection: 'media',
+    where: {
+      or: [{ publicFilename: { like: FIXTURE_PREFIX } }, { filename: { like: FIXTURE_PREFIX } }],
+    },
+    select: { publicFilename: true },
+    depth: 0,
+    limit: 0,
+    pagination: false,
+    overrideAccess: true,
+  })
+  return docs.sort((a, b) => Number(Boolean(b.publicFilename)) - Number(Boolean(a.publicFilename)))
+}
+
+/** Retire seulement les lignes qui joignent un PDF des fixtures (les autres restent). */
+function withoutFixtureRows(rows: unknown, ids: Set<number>) {
+  return ((rows ?? []) as Array<{ file?: unknown }>).filter((row) => {
+    const file =
+      typeof row.file === 'object' && row.file ? (row.file as { id: number }).id : row.file
+    return typeof file !== 'number' || !ids.has(file)
+  })
+}
+
 async function teardown(payload: Payload) {
   const { project, posts } = await madem(payload)
   const fixturePosts = new Set(posts.map((post) => post.id))
+  const media = await fixtureMedia(payload)
+  const ids = new Set(media.map((doc) => doc.id))
   await payload.update({
     collection: 'projects',
     id: project.id,
     data: {
-      attachments: [],
+      attachments: withoutFixtureRows(project.attachments, ids),
+      // La mise en place a relié l’étape 2018 à un article de démonstration : lien retiré.
       milestones: milestonesWith(project.milestones, (_, current) =>
         typeof current === 'number' && fixturePosts.has(current) ? null : current,
       ),
@@ -89,21 +115,16 @@ async function teardown(payload: Payload) {
     await payload.update({
       collection: 'posts',
       id: post.id,
-      data: { attachments: [] },
+      data: { attachments: withoutFixtureRows(post.attachments, ids) } as never,
       overrideAccess: true,
       context,
     })
   }
-  const media = await payload.find({
-    collection: 'media',
-    where: { publicFilename: { like: FIXTURE_PREFIX } },
-    depth: 0,
-    limit: 0,
-    pagination: false,
-    overrideAccess: true,
-  })
-  for (const doc of media.docs) {
-    await payload.delete({ collection: 'media', id: doc.id, overrideAccess: true, context })
+  for (const doc of media) {
+    await payload
+      .delete({ collection: 'media', id: doc.id, overrideAccess: true, context })
+      // Vignette déjà supprimée avec son PDF.
+      .catch(() => undefined)
   }
   await payload.delete({
     collection: 'users',
@@ -155,6 +176,14 @@ async function setup(payload: Payload) {
   })
 
   const a = await createPdf(payload, FIXTURES.a, 50_000, { thumbnail: thumbnail.id })
+  // Marquée comme vignette générée de A : supprimée avec A au démontage.
+  await payload.update({
+    collection: 'media',
+    id: thumbnail.id,
+    data: { generatedFor: a.id },
+    overrideAccess: true,
+    context,
+  })
   const b = await createPdf(payload, FIXTURES.b, 6_000_000)
   const c = await createPdf(payload, FIXTURES.c, 50_000, { searchVisibility: 'noindex' })
 

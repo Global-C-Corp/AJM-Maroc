@@ -3,6 +3,7 @@ import type { Payload } from 'payload'
 import { absoluteUrl } from '@/lib/data/media'
 import { postPath, projectPath } from '@/lib/i18n/routes'
 import { isPdfMime, type SearchVisibility } from '@/lib/documents/options'
+import { PROJECT_PAGES_LIVE } from '@/lib/projects/pages'
 import type { Media, Post, Project } from '@/payload-types'
 
 /** Données nécessaires pour servir un PDF public (sérialisables : mises en cache). */
@@ -63,7 +64,9 @@ async function canonicalUrl(payload: Payload, media: Pick<Media, 'canonicalPage'
       overrideAccess: true,
       disableErrors: true,
     })) as Pick<Project, 'slug' | 'active'> | null
-    return project?.slug && project.active !== false
+    // Page projet servie seulement si les pages projet sont en ligne et le projet actif :
+    // jamais d’en-tête canonique vers une 404.
+    return PROJECT_PAGES_LIVE && project?.slug && project.active === true
       ? absoluteUrl(projectPath('fr', project.slug))
       : null
   }
@@ -98,8 +101,13 @@ export async function findPublicDocument(payload: Payload, name: string): Promis
       where: { 'previousPublicFilenames.name': { equals: name } },
       select: { publicFilename: true, mimeType: true },
     })
-    const current = previous.docs[0]?.publicFilename
-    return current && current !== name && isPdfMime(previous.docs[0]?.mimeType)
+    const target = previous.docs[0]
+    const current = target?.publicFilename
+    // 301 seulement vers un PDF servi : un ancien nom ne révèle pas le nom d’un PDF retiré.
+    return current &&
+      current !== name &&
+      isPdfMime(target.mimeType) &&
+      (await isAttachedToPublishedPage(payload, target.id))
       ? { status: 'moved', to: current }
       : { status: 'missing' }
   }

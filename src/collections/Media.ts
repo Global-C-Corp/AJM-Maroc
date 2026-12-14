@@ -1,6 +1,6 @@
 import { APIError, type CollectionConfig, type Field } from 'payload'
 
-import { anyone, authenticated } from '@/access'
+import { anyone, authenticated, authenticatedField } from '@/access'
 import { translationFields } from '@/fields/translationStatus'
 import {
   mediaBeforeDelete,
@@ -172,6 +172,16 @@ const pdfFields: Field[] = [
         Cell: '/components/admin/DocumentUsage#DocumentUsageCell',
       },
     },
+  },
+  {
+    // Image : id du PDF dont elle est la vignette générée (écrit par le générateur de l’admin).
+    // Seule une image marquée ainsi est supprimée avec son PDF ; une image choisie à la main ne
+    // l’est jamais. Entier sans clé étrangère : le marqueur survit à la suppression du PDF
+    // jusqu’au hook `afterDelete`.
+    name: 'generatedFor',
+    type: 'number',
+    access: { read: authenticatedField },
+    admin: { hidden: true },
   },
 ]
 

@@ -149,6 +149,8 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   
   DROP INDEX "media_public_filename_idx";
   DROP INDEX "media_thumbnail_idx";
+  -- Retour arrière avec des données : un PDF n’a pas de texte alternatif (NULL).
+  UPDATE "media_locales" SET "alt" = '' WHERE "alt" IS NULL;
   ALTER TABLE "media_locales" ALTER COLUMN "alt" SET NOT NULL;
   ALTER TABLE "media" DROP COLUMN "public_filename";
   ALTER TABLE "media" DROP COLUMN "search_visibility";

@@ -4,6 +4,7 @@ import { cx } from '@/lib/cx'
 import type { DocumentView } from '@/lib/documents/data'
 import { formatDateRange, formatMilestoneDate, isoDate, partialIsoDate } from '@/lib/format'
 import { format, getDictionary, type Locale } from '@/lib/i18n'
+import { localeMeta } from '@/lib/i18n/config'
 import {
   hasUpcomingMilestone,
   isExternalUrl,
@@ -133,7 +134,11 @@ export function MilestonesTimeline({
                           className={cx(cardLink, 'gap-1.5')}
                         >
                           <AJMIcon name="text-file" size={18} />
-                          <span lang={doc.titleLang ?? undefined} className="visually-hidden">
+                          <span
+                            lang={doc.titleLang ?? undefined}
+                            dir={doc.titleLang ? localeMeta[doc.titleLang].dir : undefined}
+                            className="visually-hidden"
+                          >
                             {doc.title},{' '}
                           </span>
                           {docLabel(doc)}

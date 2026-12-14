@@ -109,15 +109,25 @@ développement (PDF de test générés par le code).
   column »). Un champ UI serveur liste les pages qui citent le PDF ; la suppression d’un PDF encore
   joint est refusée avec cette liste (« Ce fichier est joint à : … »).
 - **Vignette** : générée dans le navigateur de l’éditeur (pdfjs, page 1), jamais côté serveur ;
-  pdfjs n’entre dans aucun bundle public. Une vignette générée (`-vignette`) est supprimée avec son
-  PDF si plus rien ne la référence.
+  pdfjs n’entre dans aucun bundle public. L’image importée porte le marqueur caché `generatedFor`
+  (id du PDF, entier sans clé étrangère ; migration `20261214_131417_documents_pdf_generated_thumbnail`).
+  Seule une image marquée pour ce PDF, et vignette d’aucun autre média, est supprimée avec le PDF
+  ou à son remplacement ; une image choisie à la main ne l’est jamais, quel que soit son nom.
 - **Route `/documents/[filename]`** : seule URL publique d’un PDF (jamais l’URL Blob ni
   `/api/media/file/…`). Flux sans mise en mémoire, `Range` (206 / 416), `inline`, ancien nom → 301,
-  nom invalide → 404, barre finale → 308. `X-Robots-Tag: noindex` pour un PDF non indexable,
-  en-tête `Link rel=canonical` pour `canonical-to-page`. `Cache-Control: public, max-age=300,
+  nom invalide → 404, barre finale → 308. Un ancien nom ne redirige que vers un PDF encore servi
+  (sinon 404 : le nom actuel d’un PDF retiré n’est pas révélé). Ordre RFC 9110 : `If-None-Match`
+  (304) avant `Range` ; `If-Range` périmé → fichier entier ; plage validée ici puis transmise au
+  stockage sous la forme `bytes=début-fin` (Blob et disque répondent pareil). 416 en `no-store`,
+  206 en `private, max-age=300` (jamais stockées par un CDN partagé). Un nom introuvable ne crée
+  pas d’entrée de cache. `X-Robots-Tag: noindex` pour un PDF non indexable,
+  en-tête `Link rel=canonical` pour `canonical-to-page` (seulement vers une page servie : article
+  publié, ou projet actif avec `PROJECT_PAGES_LIVE`). `Cache-Control: public, max-age=300,
 s-maxage=3600, stale-while-revalidate=86400`. Exclue du proxy de locale et de la CSP des pages.
   Next 16 retire `Content-Length` des réponses de route : réponses en `chunked` (taille affichée
-  sur la page avant le téléchargement).
+  sur la page avant le téléchargement). Retrait urgent d’un PDF : détacher ou dépublier invalide
+  le cache Next ; le CDN peut servir la copie jusqu’à 1 h (`s-maxage`) : purger l’URL
+  `/documents/<nom>` dans Vercel (et Cloudflare si proxy).
 - **Stockage** : adaptateur Vercel Blob (`clientUploads`, sans suffixe aléatoire, sans préfixe)
   activé seulement si `BLOB_READ_WRITE_TOKEN` est défini ; sinon fichiers locaux `media/`.
   Le contrôle d’accès Payload n’est pas désactivé.
@@ -129,9 +139,13 @@ s-maxage=3600, stale-while-revalidate=86400`. Exclue du proxy de locale et de la
   repli français avec `lang="fr"`. Couverture CSS (zellige, année) quand aucune vignette n’existe.
 - **SEO** : nœuds `DigitalDocument` (`@id` = URL publique) pour les PDF indexables, reliés par
   `subjectOf` au projet et à l’événement de l’article ; aucun PDF dans le sitemap ni `llms.txt`.
-- **Cache** : tag `documents`, `CACHE_VERSION = 'd07-1'`.
+- **Cache** : tag `documents`, `CACHE_VERSION = 'd07-1'` (pages), clé `d07-2` (route).
+- **Tests qui écrivent en base** (intégration documents, fixtures) : garde
+  `tests/helpers/db.ts`, échec si la base n’est pas locale (sauf `TEST_DATABASE_DISPOSABLE=1`
+  pour une branche Neon de test), si `VERCEL_ENV=production` ou si `BLOB_READ_WRITE_TOKEN` est
+  défini. Les autres tests d’intégration (antérieurs) exigent `TRANSLATION_PROVIDER=pseudo`.
 - **Fixtures de test** : `tests/e2e/fixtures/documents.ts` (`setup` / `teardown`, base locale
-  uniquement) crée trois PDF générés par le code et les joint à madem et à trois articles de
+  ou branche jetable) crée trois PDF générés par le code et les joint à madem et à trois articles de
   démonstration. Compte rédacteur e2e créé seulement si `E2E_ADMIN_PASSWORD` est défini dans
   l’environnement. Les tests e2e de l’admin exigent un serveur à l’URL de `NEXT_PUBLIC_SITE_URL`
   (protection CSRF de Payload sur le cookie de session).
@@ -237,7 +251,11 @@ s-maxage=3600, stale-while-revalidate=86400`. Exclue du proxy de locale et de la
   de limitation de débit en base sur `/documents/` (cache CDN) ; `/api/media/file/…` reste lisible
   publiquement (accès `Media` inchangé) ; chronologie sur fond blanc quand la section documents la
   précède ; lien PDF de la chronologie avec le titre en texte masqué ; libellés AR / HE à relire ;
-  tests sur Preview Vercel non réalisés (pas de jeton).
+  tests sur Preview Vercel non réalisés (pas de jeton). Admin : un PDF s’affiche « [Untitled] » dans le
+  fil d’Ariane (`useAsTitle: 'alt'`, sans texte alternatif pour un PDF) ; la colonne « Utilisé
+  dans » fait deux requêtes par ligne. Le titre et la description d’un document joint font
+  partie du texte source : joindre un PDF ou modifier ces textes marque les traductions EN / AR / HE « obsolètes » (relecture à refaire,
+  politique D-06, à confirmer par AJM).
 
 ## 5. TODO(AJM) — informations à fournir (rien n’a été inventé)
 

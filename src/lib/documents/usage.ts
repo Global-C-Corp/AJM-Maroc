@@ -38,7 +38,7 @@ export async function findDocumentUses({ payload, mediaId, req }: Args): Promise
       collection: 'projects' as const,
       id: doc.id,
       title: doc.name,
-      published: doc.active !== false,
+      published: doc.active === true,
     })),
     ...posts.docs.map((doc) => ({
       collection: 'posts' as const,

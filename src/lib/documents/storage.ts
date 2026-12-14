@@ -7,26 +7,28 @@ import { buildStoragePathData } from '@payloadcms/plugin-cloud-storage/utilities
 import { BlobNotFoundError, head } from '@vercel/blob'
 import type { Payload } from 'payload'
 
-import { contentRange, parseRange } from './range'
+import { type ByteRange, contentRange } from './range'
 
-/** Corps et métadonnées d’un fichier stocké, prêts pour la réponse HTTP. */
+/** Métadonnées d’un fichier stocké ; le corps n’est ouvert qu’à la demande (`open`). */
 export type StoredFile = {
-  status: 200 | 206 | 416
-  body: ReadableStream<Uint8Array> | null
   size: number
-  contentLength: number | null
-  contentRange: string | null
   etag: string | null
   lastModified: Date | null
+  /**
+   * Ouvre le corps en flux : plage déjà validée par `parseRange` (jamais insatisfiable), ou
+   * fichier entier. `partial` est faux si le stockage a renvoyé le fichier entier.
+   */
+  open: (range: ByteRange | null) => Promise<StoredBody>
 }
 
-type OpenArgs = {
-  payload: Payload
-  filename: string
-  range: string | null
-  /** `HEAD` : métadonnées seulement, aucun corps lu. */
-  headOnly: boolean
+export type StoredBody = {
+  body: ReadableStream<Uint8Array>
+  partial: boolean
+  contentLength: number | null
+  contentRange: string | null
 }
+
+type StatArgs = { payload: Payload; filename: string }
 
 /**
  * Même condition que l’adaptateur `vercelBlobStorage` (`enabled`) : avec un jeton, les fichiers
@@ -34,16 +36,18 @@ type OpenArgs = {
  */
 export const usesBlobStorage = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN)
 
-/** Ouvre le fichier stocké d’un média, ou `null` s’il n’existe pas dans le stockage. */
-export function openStoredFile(args: OpenArgs): Promise<StoredFile | null> {
-  return usesBlobStorage() ? openBlob(args) : openLocal(args)
+/** Métadonnées du fichier stocké d’un média, ou `null` s’il n’existe pas dans le stockage. */
+export function statStoredFile(args: StatArgs): Promise<StoredFile | null> {
+  return usesBlobStorage() ? statBlob(args) : statLocal(args)
 }
 
 /**
  * Vercel Blob : chemin calculé comme l’adaptateur installé (`buildStoragePathData`, sans
- * préfixe de collection ni préfixe composite), URL obtenue par `head()`, corps en flux.
+ * préfixe de collection ni préfixe composite), métadonnées par `head()`, corps en flux.
+ * La plage transmise au blob est celle déjà validée ici (`bytes=début-fin`), jamais l’en-tête
+ * brut du client : mêmes réponses qu’en local.
  */
-async function openBlob({ filename, range, headOnly }: OpenArgs): Promise<StoredFile | null> {
+async function statBlob({ filename }: StatArgs): Promise<StoredFile | null> {
   const token = process.env.BLOB_READ_WRITE_TOKEN
   const { storageFilePath } = buildStoragePathData({
     collectionPrefix: '',
@@ -58,53 +62,38 @@ async function openBlob({ filename, range, headOnly }: OpenArgs): Promise<Stored
     if (err instanceof BlobNotFoundError) return null
     throw err
   }
-  const base = {
-    size: meta.size,
-    etag: meta.etag ? `"${meta.etag.replace(/^W\/|"/g, '')}"` : null,
-    lastModified: meta.uploadedAt,
-  }
-  if (headOnly) {
-    return { ...base, status: 200, body: null, contentLength: meta.size, contentRange: null }
-  }
+  const size = meta.size
 
-  // Le paramètre `uploadedAt` contourne le cache CDN du blob après remplacement du fichier
-  // (même procédé que le gestionnaire statique de l’adaptateur).
-  const response = await fetch(`${meta.url}?${meta.uploadedAt.toISOString()}`, {
-    headers: range ? { Range: range } : {},
-    cache: 'no-store',
-  })
-  if (response.status === 416) {
-    await response.body?.cancel()
+  const open = async (range: ByteRange | null): Promise<StoredBody> => {
+    // Le paramètre `uploadedAt` contourne le cache CDN du blob après remplacement du fichier
+    // (même procédé que le gestionnaire statique de l’adaptateur).
+    const response = await fetch(`${meta.url}?${meta.uploadedAt.toISOString()}`, {
+      headers: range ? { Range: `bytes=${range.start}-${range.end}` } : {},
+      cache: 'no-store',
+    })
+    const partial = Boolean(range) && response.status === 206
+    if (!response.body || (response.status !== 200 && !partial)) {
+      await response.body?.cancel()
+      throw new Error(`[documents] lecture du blob impossible (${response.status})`)
+    }
     return {
-      ...base,
-      status: 416,
-      body: null,
-      contentLength: null,
-      contentRange: `bytes */${meta.size}`,
+      body: response.body,
+      partial,
+      contentLength: partial && range ? range.end - range.start + 1 : size,
+      contentRange: partial && range ? contentRange(range, size) : null,
     }
   }
-  if (!response.ok || !response.body) {
-    await response.body?.cancel()
-    throw new Error(`[documents] lecture du blob impossible (${response.status})`)
-  }
-  const partial = response.status === 206
-  const length = response.headers.get('content-length')
+
   return {
-    ...base,
-    status: partial ? 206 : 200,
-    body: response.body,
-    contentLength: length ? Number(length) : partial ? null : meta.size,
-    contentRange: partial ? response.headers.get('content-range') : null,
+    size,
+    etag: meta.etag ? `"${meta.etag.replace(/^W\/|"/g, '')}"` : null,
+    lastModified: meta.uploadedAt,
+    open,
   }
 }
 
 /** Disque local (sans jeton Blob) : lecture en flux, plage d’octets gérée ici. */
-async function openLocal({
-  payload,
-  filename,
-  range,
-  headOnly,
-}: OpenArgs): Promise<StoredFile | null> {
+async function statLocal({ payload, filename }: StatArgs): Promise<StoredFile | null> {
   const upload = payload.collections.media.config.upload
   const staticDir = path.resolve(
     typeof upload === 'object' && upload.staticDir ? upload.staticDir : 'media',
@@ -120,35 +109,18 @@ async function openLocal({
   }
   if (!info.isFile()) return null
   const size = info.size
-  const base = {
+
+  const open = async (range: ByteRange | null): Promise<StoredBody> => ({
+    body: Readable.toWeb(createReadStream(file, range ?? {})) as ReadableStream<Uint8Array>,
+    partial: Boolean(range),
+    contentLength: range ? range.end - range.start + 1 : size,
+    contentRange: range ? contentRange(range, size) : null,
+  })
+
+  return {
     size,
     etag: `"${size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`,
     lastModified: info.mtime,
+    open,
   }
-
-  const parsed = parseRange(range, size)
-  if (parsed === 'unsatisfiable') {
-    return {
-      ...base,
-      status: 416,
-      body: null,
-      contentLength: null,
-      contentRange: `bytes */${size}`,
-    }
-  }
-  if (headOnly) {
-    return { ...base, status: 200, body: null, contentLength: size, contentRange: null }
-  }
-  const stream = (opts: { start?: number; end?: number }) =>
-    Readable.toWeb(createReadStream(file, opts)) as ReadableStream<Uint8Array>
-  if (parsed) {
-    return {
-      ...base,
-      status: 206,
-      body: stream(parsed),
-      contentLength: parsed.end - parsed.start + 1,
-      contentRange: contentRange(parsed, size),
-    }
-  }
-  return { ...base, status: 200, body: stream({}), contentLength: size, contentRange: null }
 }

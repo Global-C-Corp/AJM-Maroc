@@ -5,6 +5,7 @@ import { Glyph } from '@/components/ui/Glyph'
 import { cx } from '@/lib/cx'
 import type { DocumentView } from '@/lib/documents/data'
 import { getDictionary, type Locale } from '@/lib/i18n'
+import { localeMeta } from '@/lib/i18n/config'
 
 import { DocumentCover } from './DocumentCover'
 
@@ -133,6 +134,7 @@ export function DocumentCard({
         <Heading
           id={ids.title}
           lang={doc.titleLang ?? undefined}
+          dir={doc.titleLang ? localeMeta[doc.titleLang].dir : undefined}
           className={cx(
             'mt-1 font-semibold',
             full
@@ -145,6 +147,7 @@ export function DocumentCard({
         {doc.description ? (
           <p
             lang={doc.descriptionLang ?? undefined}
+            dir={doc.descriptionLang ? localeMeta[doc.descriptionLang].dir : undefined}
             className="mt-1.5 max-w-[60ch] text-base leading-normal text-fg-muted"
           >
             {doc.description}

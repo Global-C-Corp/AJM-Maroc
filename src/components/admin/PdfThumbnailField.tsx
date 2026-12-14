@@ -33,6 +33,8 @@ function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality: number) 
 /** Rend la page 1 du PDF en image (WebP, repli JPEG si le navigateur refuse le WebP). */
 async function renderFirstPage(pdfData: ArrayBuffer): Promise<Blob> {
   const pdfjs = await loadPdfjs()
+  // pdfjs 6 n’évalue plus de code (ancienne option `isEvalSupported` supprimée) ; aucun script
+  // du PDF n’est exécuté hors de la visionneuse complète.
   const task = pdfjs.getDocument({ data: new Uint8Array(pdfData) })
   try {
     const pdf = await task.promise
@@ -81,7 +83,10 @@ export function PdfThumbnailField() {
 
       const form = new FormData()
       form.append('file', new File([image], `${base}-vignette.${extension}`, { type: image.type }))
-      form.append('_payload', JSON.stringify({ alt: `Page de couverture : ${publicFilename}` }))
+      form.append(
+        '_payload',
+        JSON.stringify({ alt: `Page de couverture : ${publicFilename}`, generatedFor: Number(id) }),
+      )
       const created = await fetch('/api/media?locale=fr', {
         method: 'POST',
         body: form,
@@ -96,7 +101,11 @@ export function PdfThumbnailField() {
         body: JSON.stringify({ thumbnail: doc.id }),
         credentials: 'include',
       })
-      if (!linked.ok) throw new Error(`liaison de la vignette refusée (${linked.status})`)
+      if (!linked.ok) {
+        // Image importée mais non reliée : supprimée pour ne pas laisser d’orphelin.
+        await fetch(`/api/media/${doc.id}`, { method: 'DELETE', credentials: 'include' })
+        throw new Error(`liaison de la vignette refusée (${linked.status})`)
+      }
       // Déjà enregistré : la valeur est reportée dans le formulaire sans le marquer modifié.
       setValue(doc.id, true)
       setStatus({ kind: 'done', message: 'Vignette générée depuis la page 1 et reliée.' })

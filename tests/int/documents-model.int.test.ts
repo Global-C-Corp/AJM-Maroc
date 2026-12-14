@@ -10,9 +10,11 @@ import sharp from 'sharp'
 import config from '@payload-config'
 import { PDF_TOO_LARGE_MESSAGE } from '@/lib/documents/options'
 
+import { assertDisposableDatabase } from '../helpers/db'
 import { makeTestPdf } from '../helpers/pdf'
 
 const hasDb = Boolean(process.env.DATABASE_URL)
+if (hasDb) assertDisposableDatabase('Tests documents (modèle)')
 const context = { skipTranslation: true, skipRevalidate: true }
 const tag = `t${Date.now().toString(36)}`
 
@@ -255,8 +257,16 @@ describe.skipIf(!hasDb)('documents PDF : modèle', () => {
 
   it('supprime la vignette générée avec son PDF, jamais une image choisie à la main', async () => {
     const generated = await createImage(`ajm-vignette-${tag}-vignette.webp`, { alt: 'Vignette' })
-    const manual = await createImage(`photo-${tag}.webp`, { alt: 'Photo' })
+    // Nom en « -vignette » mais image choisie à la main (sans marqueur) : jamais supprimée.
+    const manual = await createImage(`expo-${tag}-vignette.webp`, { alt: 'Photo' })
     const withGenerated = await createPdf(`avec-vignette-${tag}.pdf`, { thumbnail: generated.id })
+    await payload.update({
+      collection: 'media',
+      id: generated.id,
+      data: { generatedFor: withGenerated.id },
+      overrideAccess: true,
+      context,
+    })
     const withManual = await createPdf(`avec-photo-${tag}.pdf`, { thumbnail: manual.id })
 
     await payload.delete({
@@ -274,5 +284,45 @@ describe.skipIf(!hasDb)('documents PDF : modèle', () => {
       overrideAccess: true,
     })
     expect(left.docs.map((d) => d.id)).toEqual([manual.id])
+  })
+
+  it('vignette remplacée : l’ancienne vignette générée est supprimée, une image choisie reste', async () => {
+    const first = await createImage(`ajm-regen-${tag}-vignette.webp`, { alt: 'Vignette' })
+    const pdf = await createPdf(`regeneree-${tag}.pdf`, { thumbnail: first.id })
+    await payload.update({
+      collection: 'media',
+      id: first.id,
+      data: { generatedFor: pdf.id },
+      overrideAccess: true,
+      context,
+    })
+    const chosen = await createImage(`affiche-${tag}.webp`, { alt: 'Affiche' })
+    const second = await createImage(`ajm-regen-${tag}-vignette-2.webp`, { alt: 'Vignette' })
+
+    // Générée → choisie à la main : la vignette générée part.
+    await payload.update({
+      collection: 'media',
+      id: pdf.id,
+      data: { thumbnail: chosen.id },
+      overrideAccess: true,
+      context,
+    })
+    // Choisie à la main → nouvelle vignette : l’image choisie reste.
+    await payload.update({
+      collection: 'media',
+      id: pdf.id,
+      data: { thumbnail: second.id },
+      overrideAccess: true,
+      context,
+    })
+
+    const left = await payload.find({
+      collection: 'media',
+      where: { id: { in: [first.id, chosen.id, second.id] } },
+      depth: 0,
+      sort: 'id',
+      overrideAccess: true,
+    })
+    expect(left.docs.map((d) => d.id)).toEqual([chosen.id, second.id])
   })
 })

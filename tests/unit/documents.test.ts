@@ -4,6 +4,7 @@ import {
   hasYearSegment,
   isValidPublicFilename,
   PUBLIC_FILENAME_MAX,
+  publicFilenameStem,
   toPublicFilename,
 } from '@/lib/documents/filename'
 import { parseRange } from '@/lib/documents/range'
@@ -40,6 +41,28 @@ describe('toPublicFilename', () => {
     expect(name.length).toBeLessThanOrEqual(PUBLIC_FILENAME_MAX)
     expect(name.endsWith('-2.pdf')).toBe(true)
     expect(isValidPublicFilename(name)).toBe(true)
+  })
+})
+
+describe('publicFilenameStem', () => {
+  it('est contenu dans tous les candidats, même quand la base longue est tronquée', () => {
+    const original = `${'programme officiel du festival '.repeat(4)}2018.pdf`
+    const stem = publicFilenameStem(original)
+    const candidates = ['', '-2', '-10', '-999'].map((suffix) => {
+      let n = 0
+      const target = suffix ? Number(suffix.slice(1)) : 1
+      return toPublicFilename(original, () => ++n < target)
+    })
+    for (const candidate of candidates) {
+      expect(candidate.length).toBeLessThanOrEqual(PUBLIC_FILENAME_MAX)
+      expect(candidate.startsWith(stem)).toBe(true)
+    }
+    expect(candidates[1]).toMatch(/-2\.pdf$/)
+    expect(candidates[3]).toMatch(/-999\.pdf$/)
+  })
+
+  it('nom court : la base entière', () => {
+    expect(publicFilenameStem('Brochure MADEM 2018.pdf')).toBe('ajm-brochure-madem-2018')
   })
 })
 

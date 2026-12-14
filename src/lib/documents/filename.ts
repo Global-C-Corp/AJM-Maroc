@@ -57,3 +57,17 @@ export function toPublicFilename(
   for (let n = 2; n < 1000 && isTaken(candidate); n++) candidate = build(base, `-${n}`)
   return candidate
 }
+
+/** Suffixe le plus long essayé par `toPublicFilename` (`-999`). */
+const LONGEST_SUFFIX = '-999'
+
+/**
+ * Début commun à tous les candidats de `toPublicFilename` pour ce nom d’origine (avec ou sans
+ * suffixe `-n`) : sert à chercher en base les noms déjà pris, même quand la base est tronquée.
+ */
+export function publicFilenameStem(original: string): string {
+  return build(normalizeBase(original), LONGEST_SUFFIX).slice(
+    0,
+    -(LONGEST_SUFFIX.length + EXTENSION.length),
+  )
+}
