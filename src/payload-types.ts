@@ -178,7 +178,7 @@ export interface Post {
    */
   attachments?:
     | {
-        file: number | Media;
+        file?: (number | null) | Media;
         /**
          * Titre d’origine du document. Traduit par langue.
          */
@@ -578,7 +578,7 @@ export interface Project {
    */
   attachments?:
     | {
-        file: number | Media;
+        file?: (number | null) | Media;
         /**
          * Titre d’origine du document. Traduit par langue.
          */

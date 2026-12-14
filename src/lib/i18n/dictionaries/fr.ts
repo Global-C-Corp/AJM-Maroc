@@ -2,6 +2,7 @@
  * Libellés d’interface (FR — langue source).
  * Le texte institutionnel et le titre du hero ne sont PAS ici : voir `src/content/institutional.ts`.
  */
+import type { PluralForms } from '@/lib/documents/format'
 import { systemLabels } from '../system'
 
 const fr = {
@@ -290,6 +291,36 @@ const fr = {
     publication: 'Publication',
     announcement: 'Annonce',
     other: 'Action',
+  },
+  documents: {
+    projectTitle: 'Documents du projet',
+    projectLead:
+      'Brochures et programmes publiés par AJM pour ce projet. Cette page résume l’essentiel ; chaque PDF garde le détail.',
+    projectFoot:
+      'Documents servis depuis ajm-maroc.org. Taille et langue indiquées avant le téléchargement.',
+    attachedOne: 'Document joint',
+    attachedMany: 'Documents joints',
+    download: 'Télécharger',
+    relatedTo: 'Lié à',
+    allProjectDocs: 'Tous les documents du projet {name}',
+    count: { one: '{n} document PDF', other: '{n} documents PDF' } as PluralForms,
+    factLabel: 'Documents',
+    factValue: { one: '{n} PDF à télécharger', other: '{n} PDF à télécharger' } as PluralForms,
+    seeAll: { one: 'Voir le document', other: 'Voir les {n} documents' } as PluralForms,
+    heroLabel: 'Document joint',
+    heroType: '{type} · PDF',
+    pdf: 'PDF',
+    timelineLink: '{type} (PDF, {size})',
+    timelineLinkNoSize: '{type} (PDF)',
+    undated: 'Sans date',
+  },
+  documentTypes: {
+    brochure: 'Brochure',
+    programme: 'Programme',
+    rapport: 'Rapport',
+    invitation: 'Invitation',
+    presse: 'Dossier de presse',
+    autre: 'Autre',
   },
   media: {
     play: 'Lire la vidéo',

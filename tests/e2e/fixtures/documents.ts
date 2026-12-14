@@ -8,6 +8,7 @@
  * Ils sont joints au projet `madem` et à ses articles de démonstration, puis retirés au
  * `teardown` (les tableaux `attachments` doivent être vides avant `setup`).
  * - madem : 2 documents (A lié à l’article 1, B lié à l’article 3) ; vignette sur A seulement ;
+ *   les étapes 2018 et 2016 de la chronologie pointent vers ces articles (liens PDF des étapes) ;
  * - article 2 : 3 documents joints directement (A, B, C) ;
  * - projet sans document : `projets-educatifs` (inchangé).
  */
@@ -57,12 +58,26 @@ async function madem(payload: Payload) {
   return { project, posts: posts.docs }
 }
 
+/** Étapes de la chronologie : `post` mis à jour selon l’année de l’étape (autres champs gardés). */
+function milestonesWith(
+  milestones: Array<{ date: string; post?: unknown }> | null | undefined,
+  postFor: (year: string, current: unknown) => unknown,
+) {
+  return (milestones ?? []).map((m) => ({ ...m, post: postFor(m.date.slice(0, 4), m.post) }))
+}
+
 async function teardown(payload: Payload) {
   const { project, posts } = await madem(payload)
+  const fixturePosts = new Set(posts.map((post) => post.id))
   await payload.update({
     collection: 'projects',
     id: project.id,
-    data: { attachments: [] },
+    data: {
+      attachments: [],
+      milestones: milestonesWith(project.milestones, (_, current) =>
+        typeof current === 'number' && fixturePosts.has(current) ? null : current,
+      ),
+    } as never,
     overrideAccess: true,
     context,
   })
@@ -162,7 +177,10 @@ async function setup(payload: Payload) {
           relatedPost: posts[2].id,
         }),
       ],
-    },
+      milestones: milestonesWith(project.milestones, (year, current) =>
+        year === '2018' ? posts[0].id : year === '2016' ? posts[2].id : current,
+      ),
+    } as never,
     overrideAccess: true,
     context,
   })

@@ -15,7 +15,7 @@ import { getPayloadClient } from './payload'
  * données (ex. renommage de slugs en SQL, sans hook ni `revalidateTag`) rend les entrées
  * existantes invalides — le cache de données peut survivre à un déploiement.
  */
-const CACHE_VERSION = 'd06-3'
+const CACHE_VERSION = 'd07-1'
 
 /**
  * Archive paginée (D11) : la page 1 montre 1 carte mise en avant + 9 cartes (3 × 3), les pages
@@ -510,6 +510,74 @@ export const getProjectBySlug = unstable_cache(
   },
   ['project-by-slug', CACHE_VERSION],
   { tags: [cacheTags.projects, cacheTags.posts, cacheTags.media] },
+)
+
+/**
+ * Pièces jointes du projet d’un article (carte « Document joint » et liste de l’article) : le
+ * projet doit être actif. Profondeur 2 : média, vignette et article lié peuplés.
+ */
+export const getProjectAttachments = unstable_cache(
+  async (
+    locale: Locale,
+    id: number,
+  ): Promise<Pick<Project, 'id' | 'slug' | 'attachments'> | null> => {
+    const payload = await getPayloadClient()
+    const { docs } = await payload.find({
+      collection: 'projects',
+      locale,
+      fallbackLocale: 'fr',
+      where: { and: [{ active: { equals: true } }, { id: { equals: id } }] },
+      limit: 1,
+      depth: 2,
+      select: { slug: true, attachments: true },
+      populate: {
+        posts: { title: true, slug: true, status: true, translations: true, publishedAt: true },
+      },
+      overrideAccess: false,
+    })
+    const project = docs[0]
+    return project ? { id: project.id, slug: project.slug, attachments: project.attachments } : null
+  },
+  ['project-attachments', CACHE_VERSION],
+  { tags: [cacheTags.projects, cacheTags.posts, cacheTags.media, cacheTags.documents] },
+)
+
+/**
+ * Lignes `attachments` sans titre ou description dans `locale` (lecture sans repli) : le texte
+ * affiché vient alors du français et porte `lang="fr"`.
+ */
+export const getUntranslatedAttachmentRows = unstable_cache(
+  async (
+    collection: 'projects' | 'posts',
+    id: number,
+    locale: Locale,
+  ): Promise<{ titles: string[]; descriptions: string[] }> => {
+    const empty = { titles: [], descriptions: [] }
+    if (locale === 'fr') return empty
+    const payload = await getPayloadClient()
+    const doc = await payload
+      .findByID({
+        collection,
+        id,
+        locale,
+        fallbackLocale: false,
+        depth: 0,
+        select: { attachments: true },
+        overrideAccess: false,
+      })
+      .catch(() => null)
+    const rows = (doc?.attachments ?? []) as Array<{
+      id?: string | null
+      title?: string | null
+      description?: string | null
+    }>
+    return {
+      titles: rows.filter((r) => r.id && !r.title?.trim()).map((r) => r.id as string),
+      descriptions: rows.filter((r) => r.id && !r.description?.trim()).map((r) => r.id as string),
+    }
+  },
+  ['untranslated-attachments', CACHE_VERSION],
+  { tags: [cacheTags.projects, cacheTags.posts, cacheTags.documents] },
 )
 
 export type PartnerName = { id: number; name: string; url: string | null }

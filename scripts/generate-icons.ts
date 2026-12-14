@@ -51,6 +51,7 @@ export const ICON_NAMES = [
   'screwdriver-wrench',
   'shield-1',
   'theater-mask',
+  'text-file',
   'tickets',
   'user-collaborate-group',
   'warning-diamond',

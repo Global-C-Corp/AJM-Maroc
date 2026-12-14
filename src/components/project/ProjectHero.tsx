@@ -3,6 +3,7 @@ import { AJMIcon } from '@/components/ui/Icon'
 import { MediaImage } from '@/components/ui/MediaImage'
 import { toImage } from '@/lib/data/media'
 import { cx } from '@/lib/cx'
+import { plural } from '@/lib/documents/format'
 import { formatMonth, isoDate, listSeparator } from '@/lib/format'
 import { format, getDictionary, type Locale } from '@/lib/i18n'
 import { projectCities, projectFamilyLabel } from '@/lib/projects/view'
@@ -17,12 +18,15 @@ export function ProjectHero({
   project,
   crumbs,
   editions,
+  documentCount = 0,
   locale,
 }: {
   project: Project
   crumbs: Crumb[]
   /** Nombre d’éditions publiées (séries d’événements), sinon `null`. */
   editions: number | null
+  /** Documents PDF publiés sur la page (fait « {n} documents PDF » si > 0). */
+  documentCount?: number
   locale: Locale
 }) {
   const t = getDictionary(locale)
@@ -62,6 +66,17 @@ export function ProjectHero({
           key: 'editions',
           icon: 'tickets' as const,
           content: editions === 1 ? p.editionsOne : format(p.editionsCount, { n: editions }),
+        }
+      : null,
+    documentCount > 0
+      ? {
+          key: 'documents',
+          icon: 'text-file' as const,
+          content: (
+            <a href="#documents" className="text-white underline underline-offset-4">
+              {plural(t.documents.count, documentCount, locale)}
+            </a>
+          ),
         }
       : null,
   ].filter((fact) => fact !== null)

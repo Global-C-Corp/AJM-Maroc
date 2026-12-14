@@ -8,6 +8,11 @@ import { Attribution } from '@/components/article/Attribution'
 import { Gallery } from '@/components/article/Gallery'
 import { RelatedPosts } from '@/components/article/RelatedPosts'
 import { galleryLabels, RichContent } from '@/components/article/RichContent'
+import {
+  ARTICLE_DOCUMENTS_ID,
+  ArticleDocumentsSection,
+} from '@/components/documents/DocumentsSection'
+import { HeroDocumentCard } from '@/components/documents/HeroDocumentCard'
 import { Breadcrumb } from '@/components/layout/Breadcrumb'
 import { SiteShell } from '@/components/layout/SiteShell'
 import { JsonLd } from '@/components/seo/JsonLd'
@@ -20,10 +25,13 @@ import {
   getAuthorProfile,
   getNewsStats,
   getPostBySlug,
+  getProjectAttachments,
   getProjectIndexRefs,
   getRelatedPosts,
   getSiteSettings,
+  getUntranslatedAttachmentRows,
 } from '@/lib/data/queries'
+import { getPostDocuments, getProjectDocuments } from '@/lib/documents/data'
 import { formatDate, formatDateRange, isoDate, listSeparator } from '@/lib/format'
 import { cx } from '@/lib/cx'
 import { getDictionary, isLocale, localeMeta, type Locale } from '@/lib/i18n'
@@ -108,7 +116,17 @@ export default async function ArticlePage({ params }: { params: Params }) {
   const relatedIds = (post.relatedPosts ?? []).map((r) => (typeof r === 'object' ? r.id : r))
 
   const authorUserId = typeof post.authorUser === 'object' ? post.authorUser?.id : post.authorUser
-  const [settings, related, stats, authorProfile, projectRefs] = await Promise.all([
+  const translated = locale !== 'fr'
+  const [
+    settings,
+    related,
+    stats,
+    authorProfile,
+    projectRefs,
+    projectAttachments,
+    untranslatedPost,
+    untranslatedProject,
+  ] = await Promise.all([
     getSiteSettings(locale),
     getRelatedPosts(locale, post.id, project?.id ?? null, relatedIds, 3),
     getNewsStats(locale),
@@ -116,6 +134,14 @@ export default async function ArticlePage({ params }: { params: Params }) {
       ? getAuthorProfile(locale, authorUserId)
       : Promise.resolve(null),
     PROJECT_PAGES_LIVE && project ? getProjectIndexRefs() : Promise.resolve([]),
+    // Projet actif seulement : ses PDF liés à cet article (`relatedPost`) s’affichent aussi ici.
+    project ? getProjectAttachments(locale, project.id) : Promise.resolve(null),
+    translated && post.attachments?.length
+      ? getUntranslatedAttachmentRows('posts', post.id, locale)
+      : Promise.resolve(null),
+    translated && project
+      ? getUntranslatedAttachmentRows('projects', project.id, locale)
+      : Promise.resolve(null),
   ])
   // Page du projet servie dans la langue (D-06, §5.3) : fil d’Ariane et liens projet y mènent.
   const projectRef = project ? projectRefs.find((r) => r.id === project.id) : undefined
@@ -124,6 +150,20 @@ export default async function ArticlePage({ params }: { params: Params }) {
     projectRef &&
     projectLocaleState(projectRef, publicLocales()).available.includes(locale)
       ? projectPath(locale, project.slug)
+      : null
+  // Documents : ceux de l’article, puis ceux du projet liés à lui (un seul fichier, aucun doublon).
+  const untranslated = {
+    titles: new Set([...(untranslatedPost?.titles ?? []), ...(untranslatedProject?.titles ?? [])]),
+    descriptions: new Set([
+      ...(untranslatedPost?.descriptions ?? []),
+      ...(untranslatedProject?.descriptions ?? []),
+    ]),
+  }
+  const documents = getPostDocuments(post, projectAttachments, locale, untranslated)
+  // « Tous les documents du projet » : page projet servie dans la langue, avec au moins un PDF.
+  const projectDocumentsHref =
+    projectHref && projectAttachments && getProjectDocuments(projectAttachments, locale).length
+      ? `${projectHref}#documents`
       : null
   // Auteur nommé (D6) : le compte lié est prioritaire sur le texte libre.
   const author = authorProfile ?? (post.author?.trim() ? { name: post.author.trim() } : null)
@@ -164,6 +204,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
       project={project}
       projectCount={projectCount}
       projectHref={projectHref}
+      projectDocumentsHref={projectDocumentsHref}
       locale={locale}
       idSuffix={idSuffix}
     />
@@ -208,89 +249,107 @@ export default async function ArticlePage({ params }: { params: Params }) {
               hasFeatured ? 'pb-[clamp(120px,14vw,190px)]' : 'pb-[clamp(44px,5vw,72px)]',
             )}
           >
-            <Breadcrumb items={crumbs} label={t.news.breadcrumb} />
-            {project ? (
-              <Link
-                href={projectHref ?? newsPath(locale, { projet: project.slug })}
-                className="mt-[clamp(28px,3.5vw,44px)] inline-flex min-h-8 items-center rounded-sm bg-accent px-3 text-label font-semibold text-on-accent transition-colors hover:bg-accent-hover"
-              >
-                {project.name}
-              </Link>
-            ) : null}
-            <h1
-              className={cx(
-                'max-w-[20ch] text-article text-white',
-                project ? 'mt-5' : 'mt-[clamp(28px,3.5vw,44px)]',
-              )}
+            <div
+              className={
+                documents.length > 0
+                  ? 'grid items-end gap-x-14 gap-y-7 min-[1000px]:grid-cols-[minmax(0,1fr)_400px]'
+                  : undefined
+              }
             >
-              {post.title}
-            </h1>
-            {eventDates || post.location || published ? (
-              <dl className="icons-on-brand mt-7 flex flex-wrap gap-x-7 gap-y-2.5 text-base">
-                {eventDates ? (
-                  <div className="flex items-center gap-2">
-                    <dt>
-                      <AJMIcon name="blank-calendar" size={22} label={t.article.dates} />
-                    </dt>
-                    <dd>
-                      <time dateTime={isoDate(post.eventStart)}>{eventDates}</time>
-                    </dd>
-                  </div>
+              <div className="min-w-0">
+                <Breadcrumb items={crumbs} label={t.news.breadcrumb} />
+                {project ? (
+                  <Link
+                    href={projectHref ?? newsPath(locale, { projet: project.slug })}
+                    className="mt-[clamp(28px,3.5vw,44px)] inline-flex min-h-8 items-center rounded-sm bg-accent px-3 text-label font-semibold text-on-accent transition-colors hover:bg-accent-hover"
+                  >
+                    {project.name}
+                  </Link>
                 ) : null}
-                {post.location ? (
-                  <div className="flex items-center gap-2">
-                    <dt>
-                      <AJMIcon name="location-pin-3" size={22} label={t.article.location} />
-                    </dt>
-                    <dd>{post.location}</dd>
-                  </div>
+                <h1
+                  className={cx(
+                    'max-w-[20ch] text-article text-white',
+                    project ? 'mt-5' : 'mt-[clamp(28px,3.5vw,44px)]',
+                  )}
+                >
+                  {post.title}
+                </h1>
+                {eventDates || post.location || published ? (
+                  <dl className="icons-on-brand mt-7 flex flex-wrap gap-x-7 gap-y-2.5 text-base">
+                    {eventDates ? (
+                      <div className="flex items-center gap-2">
+                        <dt>
+                          <AJMIcon name="blank-calendar" size={22} label={t.article.dates} />
+                        </dt>
+                        <dd>
+                          <time dateTime={isoDate(post.eventStart)}>{eventDates}</time>
+                        </dd>
+                      </div>
+                    ) : null}
+                    {post.location ? (
+                      <div className="flex items-center gap-2">
+                        <dt>
+                          <AJMIcon name="location-pin-3" size={22} label={t.article.location} />
+                        </dt>
+                        <dd>{post.location}</dd>
+                      </div>
+                    ) : null}
+                    {published ? (
+                      <div className="flex items-center gap-2">
+                        <dt className="flex items-center gap-2">
+                          <AJMIcon name="news-paper" size={22} />
+                          {t.article.published}
+                        </dt>
+                        <dd>
+                          <time dateTime={isoDate(post.publishedAt)}>{published}</time>
+                        </dd>
+                      </div>
+                    ) : null}
+                  </dl>
                 ) : null}
-                {published ? (
-                  <div className="flex items-center gap-2">
-                    <dt className="flex items-center gap-2">
-                      <AJMIcon name="news-paper" size={22} />
-                      {t.article.published}
-                    </dt>
-                    <dd>
-                      <time dateTime={isoDate(post.publishedAt)}>{published}</time>
-                    </dd>
-                  </div>
+                {otherLocales.length ? (
+                  <p className="mt-5 text-body-s text-on-brand-muted">
+                    {t.language.alsoAvailable}{' '}
+                    {otherLocales.map((code, i) => (
+                      <span key={code}>
+                        {i > 0 ? listSeparator(locale) : null}
+                        <Link
+                          href={postPath(code, post.slug)}
+                          hrefLang={localeMeta[code].hreflang}
+                          lang={code}
+                          dir={localeMeta[code].dir}
+                          className="font-semibold text-white underline underline-offset-[3px]"
+                        >
+                          {localeMeta[code].nativeName}
+                        </Link>
+                      </span>
+                    ))}
+                  </p>
                 ) : null}
-              </dl>
-            ) : null}
-            {otherLocales.length ? (
-              <p className="mt-5 text-body-s text-on-brand-muted">
-                {t.language.alsoAvailable}{' '}
-                {otherLocales.map((code, i) => (
-                  <span key={code}>
-                    {i > 0 ? listSeparator(locale) : null}
+                {machineTranslated ? (
+                  <p className="icons-on-brand mt-5 flex max-w-3xl flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-white/12 px-4 py-3 text-body-s">
+                    <AJMIcon name="dictionary-language-book" size={20} />
+                    <span>{t.article.machineTranslated}</span>
                     <Link
-                      href={postPath(code, post.slug)}
-                      hrefLang={localeMeta[code].hreflang}
-                      lang={code}
-                      dir={localeMeta[code].dir}
+                      href={postPath('fr', post.slug)}
+                      hrefLang="fr"
                       className="font-semibold text-white underline underline-offset-[3px]"
                     >
-                      {localeMeta[code].nativeName}
+                      {t.article.readOriginal}
+                      <span className="visually-hidden"> ({localeMeta.fr.nativeName})</span>
                     </Link>
-                  </span>
-                ))}
-              </p>
-            ) : null}
-            {machineTranslated ? (
-              <p className="icons-on-brand mt-5 flex max-w-3xl flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-white/12 px-4 py-3 text-body-s">
-                <AJMIcon name="dictionary-language-book" size={20} />
-                <span>{t.article.machineTranslated}</span>
-                <Link
-                  href={postPath('fr', post.slug)}
-                  hrefLang="fr"
-                  className="font-semibold text-white underline underline-offset-[3px]"
-                >
-                  {t.article.readOriginal}
-                  <span className="visually-hidden"> ({localeMeta.fr.nativeName})</span>
-                </Link>
-              </p>
-            ) : null}
+                  </p>
+                ) : null}
+              </div>
+              {documents[0] ? (
+                <HeroDocumentCard
+                  doc={documents[0]}
+                  total={documents.length}
+                  listId={ARTICLE_DOCUMENTS_ID}
+                  locale={locale}
+                />
+              ) : null}
+            </div>
           </div>
         </header>
 
@@ -340,6 +399,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
                 <Gallery images={galleryImages} labels={galleryLabels(locale)} />
               </section>
             ) : null}
+            <ArticleDocumentsSection docs={documents} locale={locale} />
             <Attribution post={post} publisher={publisher} author={author} locale={locale} />
           </div>
           <aside className="hidden min-[981px]:block">

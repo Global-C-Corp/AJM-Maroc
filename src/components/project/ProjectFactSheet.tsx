@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { AJMIcon } from '@/components/ui/Icon'
+import { plural } from '@/lib/documents/format'
 import { formatDateRange, formatMonth, formatYear, isoDate, listSeparator } from '@/lib/format'
 import { format, getDictionary, type Locale } from '@/lib/i18n'
 import {
@@ -24,10 +25,13 @@ export function ProjectFactSheet({
   project,
   locale,
   idSuffix,
+  documentCount = 0,
 }: {
   project: Project
   locale: Locale
   idSuffix: string
+  /** Documents PDF publiés sur la page (ligne « Documents » si > 0). */
+  documentCount?: number
 }) {
   const t = getDictionary(locale)
   const p = t.projectPage
@@ -90,6 +94,16 @@ export function ProjectFactSheet({
         }
       : null,
     publications ? { label: p.publicationsLabel, value: publications } : null,
+    documentCount > 0
+      ? {
+          label: t.documents.factLabel,
+          value: (
+            <a href="#documents" className={linkClass}>
+              {plural(t.documents.factValue, documentCount, locale)}
+            </a>
+          ),
+        }
+      : null,
   ]
   const visible = rows.filter((row) => row !== null)
   if (!visible.length) return null
