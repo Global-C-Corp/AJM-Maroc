@@ -281,7 +281,8 @@ s-maxage=3600, stale-while-revalidate=86400`. Exclue du proxy de locale et de la
 - [ ] Documents PDF réels et leurs métadonnées (titre, type, date, langue). Connus : brochures
       MADEM juin 2016 et juin 2018 ; Le Maroc en Mouvement (Montréal 2017, Séville 2018, Londres
       2019, Alméria 2019). Toute autre brochure : à confirmer par AJM.
-- [ ] Cloudflare devant `/documents/` : DNS seul ou proxy (cache, `Range`)
+- [x] Cloudflare devant `/documents/` : proxy actif, Browser Cache TTL « Respect Existing
+      Headers » depuis le 14 décembre 2026 (`docs/DEPLOYMENT.md` §6)
 
 ## 6. Validation effectuée (local)
 
