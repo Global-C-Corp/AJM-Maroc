@@ -39,7 +39,7 @@ import { publicLocales } from '@/lib/i18n/public'
 import { homePath, newsPath, postPath, projectPath, projectsPath } from '@/lib/i18n/routes'
 import { PROJECT_PAGES_LIVE } from '@/lib/projects/pages'
 import { projectLocaleState } from '@/lib/projects/view'
-import { article, articleEvent, breadcrumb, graph, webPage } from '@/lib/seo/jsonld'
+import { article, articleEvent, breadcrumb, documentNodes, graph, webPage } from '@/lib/seo/jsonld'
 import { buildMetadata, ogImageFrom } from '@/lib/seo/metadata'
 import type { Project } from '@/payload-types'
 
@@ -160,6 +160,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
     ]),
   }
   const documents = getPostDocuments(post, projectAttachments, locale, untranslated)
+  const structuredDocs = documentNodes(documents, project)
   // « Tous les documents du projet » : page projet servie dans la langue, avec au moins un PDF.
   const projectDocumentsHref =
     projectHref && projectAttachments && getProjectDocuments(projectAttachments, locale).length
@@ -235,7 +236,10 @@ export default async function ArticlePage({ params }: { params: Params }) {
             [...trail.map((c) => ({ name: c.label, path: c.href })), { name: post.title, path }],
             `${pageUrl}#breadcrumb`,
           ),
-          articleEvent({ post, url: pageUrl, image: ogImage.url }),
+          // Même `@id` que sur la page projet ; lien depuis l’`Event` d’édition, jamais depuis
+          // l’`Article`.
+          articleEvent({ post, url: pageUrl, image: ogImage.url, subjectOf: structuredDocs.ids }),
+          structuredDocs.nodes,
         )}
       />
 

@@ -1,11 +1,12 @@
 import { availableLocales } from '@/lib/data/availability'
+import type { DocumentView } from '@/lib/documents/data'
 import { absoluteUrl, toImage } from '@/lib/data/media'
 import { partialIsoDate } from '@/lib/format'
 import { localeMeta, type Locale } from '@/lib/i18n/config'
 import { postPath } from '@/lib/i18n/routes'
 import type { Post, Project, SiteSetting } from '@/payload-types'
 
-import { ORG_ID, WEBSITE_ID, projectId } from './ids'
+import { ORG_ID, WEBSITE_ID, documentUrl, projectId } from './ids'
 
 /**
  * Données structurées (D-06 §6.2). Builders purs : aucune requête, aucun effet de bord.
@@ -218,6 +219,8 @@ export function projectEntity(args: {
   locale: Locale
   /** URL absolue de la page projet dans la langue courante. */
   url: string
+  /** `@id` des documents PDF du projet (`DigitalDocument`), quel que soit `schemaType`. */
+  subjectOf?: string[]
 }): JsonLdNode[] {
   const { project, locale, url } = args
   const id = projectId(project.slug)
@@ -225,7 +228,8 @@ export function projectEntity(args: {
   const places = (project.facts?.places ?? []).map(place)
   const logo = toImage(project.logo)
   const logoUrl = logo && !logo.isVideo ? absoluteUrl(logo.src) : undefined
-  const common = { '@id': id, name: project.name, description, url }
+  const subjectOf = (args.subjectOf ?? []).map(ref)
+  const common = { '@id': id, name: project.name, description, url, subjectOf }
 
   let entity: JsonLdNode
   switch (project.schemaType) {
@@ -356,7 +360,13 @@ export function article(args: {
  * date de début et un lieu physique (lieu ou ville). `superEvent` si le projet est une
  * `EventSeries`. Aucun résultat enrichi n’est promis.
  */
-export function articleEvent(args: { post: Post; url: string; image: string }) {
+export function articleEvent(args: {
+  post: Post
+  url: string
+  image: string
+  /** `@id` des documents PDF de l’édition (`DigitalDocument`). */
+  subjectOf?: string[]
+}) {
   const { post } = args
   const venue = text(post.location)
   const city = text(post.eventCity)
@@ -389,5 +399,46 @@ export function articleEvent(args: { post: Post; url: string; image: string }) {
       project?.schemaType === 'EventSeries' && project.slug
         ? ref(projectId(project.slug))
         : undefined,
+    subjectOf: (args.subjectOf ?? []).map(ref),
   })
+}
+
+/* -------------------------------------------------------------------------------------------- */
+/* Documents PDF                                                                                 */
+/* -------------------------------------------------------------------------------------------- */
+
+/**
+ * `DigitalDocument` d’un PDF publié (`@id` = URL publique, identique sur la page projet et sur
+ * les articles). Relie le document au projet et à l’organisation ; aucun résultat enrichi n’est
+ * attendu de ce balisage. Document « non indexable » : aucun nœud.
+ */
+export function digitalDocument(
+  doc: DocumentView,
+  project: { slug: string } | null,
+): JsonLdNode | null {
+  if (doc.searchVisibility === 'noindex') return null
+  const id = documentUrl(doc.publicFilename)
+  return compact({
+    '@type': 'DigitalDocument',
+    '@id': id,
+    url: id,
+    name: doc.title,
+    description: text(doc.description),
+    encodingFormat: 'application/pdf',
+    inLanguage: localeMeta[doc.language].hreflang,
+    datePublished: doc.dateISO ?? undefined,
+    about: project?.slug ? ref(projectId(project.slug)) : undefined,
+    publisher: ref(ORG_ID()),
+  })
+}
+
+/** Nœuds `DigitalDocument` des documents indexables et leurs `@id` (pour `subjectOf`). */
+export function documentNodes(
+  docs: DocumentView[],
+  project: { slug: string } | null,
+): { nodes: JsonLdNode[]; ids: string[] } {
+  const nodes = docs
+    .map((doc) => digitalDocument(doc, project))
+    .filter((node): node is JsonLdNode => node !== null)
+  return { nodes, ids: nodes.map((node) => node['@id'] as string) }
 }

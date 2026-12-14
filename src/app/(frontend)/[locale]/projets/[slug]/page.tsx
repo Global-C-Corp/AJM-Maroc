@@ -34,7 +34,14 @@ import { homePath, postPath, projectPath, projectsPath } from '@/lib/i18n/routes
 import { PROJECT_PAGES_LIVE } from '@/lib/projects/pages'
 import { projectLocaleState, relationId } from '@/lib/projects/view'
 import { projectId } from '@/lib/seo/ids'
-import { breadcrumb, graph, itemList, projectEntity, webPage } from '@/lib/seo/jsonld'
+import {
+  breadcrumb,
+  documentNodes,
+  graph,
+  itemList,
+  projectEntity,
+  webPage,
+} from '@/lib/seo/jsonld'
 import { buildMetadata, ogImageFrom } from '@/lib/seo/metadata'
 import {
   projectIndexableLocales,
@@ -155,6 +162,8 @@ export default async function ProjectPage({ params }: { params: Params }) {
       : undefined,
   )
 
+  // Documents PDF indexables : `subjectOf` de l’entité projet + nœuds `DigitalDocument`.
+  const structuredDocs = documentNodes(documents, project)
   const path = projectPath(locale, project.slug)
   const pageUrl = absoluteUrl(path)
   const alternates = Object.fromEntries(
@@ -211,7 +220,8 @@ export default async function ProjectPage({ params }: { params: Params }) {
             breadcrumbId: `${pageUrl}#breadcrumb`,
             dateModified: project.updatedAt,
           }),
-          projectEntity({ project, locale, url: pageUrl }),
+          projectEntity({ project, locale, url: pageUrl, subjectOf: structuredDocs.ids }),
+          structuredDocs.nodes,
           breadcrumb(
             [
               { name: t.nav.home, path: homePath(locale) },

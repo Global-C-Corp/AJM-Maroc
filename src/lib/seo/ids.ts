@@ -16,3 +16,7 @@ export const WEBSITE_ID = (): string => `${getSiteUrl()}/#website`
 
 export const projectId = (slug: string): string =>
   `${getSiteUrl()}${projectPath('fr', slug)}#projet`
+
+/** `@id` (et URL) d’un document PDF : son adresse publique, la même sur toutes les pages. */
+export const documentUrl = (publicFilename: string): string =>
+  `${getSiteUrl()}/documents/${publicFilename}`

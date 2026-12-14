@@ -383,3 +383,101 @@ describe('interdits', () => {
     expect(source).not.toMatch(/'FAQPage'|"FAQPage"|'HowTo'|"HowTo"/)
   })
 })
+
+describe('documents PDF (DigitalDocument)', () => {
+  const doc = (overrides: Record<string, unknown> = {}) =>
+    ({
+      key: 'doc-7',
+      mediaId: 7,
+      url: '/documents/ajm-madem-voyage-etude-2018.pdf',
+      publicFilename: 'ajm-madem-voyage-etude-2018.pdf',
+      title: 'Voyage d’étude 2018',
+      titleLang: null,
+      description: '  Programme   jour par jour. ',
+      descriptionLang: null,
+      documentType: 'brochure',
+      typeLabel: 'Brochure',
+      filesize: 3_200_000,
+      sizeLabel: '3,2 Mo',
+      language: 'fr',
+      languageLabel: 'Français',
+      hreflang: 'fr',
+      dateLabel: 'Juin 2018',
+      dateISO: '2018-06',
+      year: '2018',
+      related: null,
+      relatedPostId: null,
+      projectSlug: 'madem',
+      thumbnail: null,
+      searchVisibility: 'index',
+      ...overrides,
+    }) as import('@/lib/documents/data').DocumentView
+
+  it('@id = URL publique, lié au projet et à l’organisation', async () => {
+    const { digitalDocument } = await load()
+    const { documentUrl } = await import('@/lib/seo/ids')
+    expect(documentUrl('ajm-x.pdf')).toBe('https://ajm-maroc.org/documents/ajm-x.pdf')
+    expect(digitalDocument(doc(), { slug: 'madem' })).toEqual({
+      '@type': 'DigitalDocument',
+      '@id': 'https://ajm-maroc.org/documents/ajm-madem-voyage-etude-2018.pdf',
+      url: 'https://ajm-maroc.org/documents/ajm-madem-voyage-etude-2018.pdf',
+      name: 'Voyage d’étude 2018',
+      description: 'Programme jour par jour.',
+      encodingFormat: 'application/pdf',
+      inLanguage: 'fr',
+      datePublished: '2018-06',
+      about: { '@id': 'https://ajm-maroc.org/projets/madem/#projet' },
+      publisher: { '@id': 'https://ajm-maroc.org/#organization' },
+    })
+  })
+
+  it('omet description et date vides ; aucun nœud pour un document noindex', async () => {
+    const { digitalDocument, documentNodes } = await load()
+    const node = digitalDocument(doc({ description: null, dateISO: null }), null)
+    expect(node).not.toHaveProperty('description')
+    expect(node).not.toHaveProperty('datePublished')
+    expect(node).not.toHaveProperty('about')
+    expect(Object.values(node ?? {})).not.toContain(undefined)
+    expect(digitalDocument(doc({ searchVisibility: 'noindex' }), null)).toBeNull()
+    const { nodes, ids } = documentNodes(
+      [doc(), doc({ publicFilename: 'ajm-c.pdf', searchVisibility: 'noindex' })],
+      { slug: 'madem' },
+    )
+    expect(nodes).toHaveLength(1)
+    expect(ids).toEqual(['https://ajm-maroc.org/documents/ajm-madem-voyage-etude-2018.pdf'])
+  })
+
+  it('subjectOf sur l’entité projet (tout schemaType) et sur l’Event d’édition', async () => {
+    const { projectEntity, articleEvent, article } = await load()
+    const ids = ['https://ajm-maroc.org/documents/ajm-x.pdf']
+    for (const schemaType of ['Project', 'EventSeries', 'Course'] as const) {
+      const [entity] = projectEntity({
+        project: project({ schemaType }),
+        locale: 'fr',
+        url: 'https://ajm-maroc.org/projets/jewish-days/',
+        subjectOf: ids,
+      })
+      expect(entity.subjectOf).toEqual([{ '@id': ids[0] }])
+    }
+    const [plain] = projectEntity({
+      project: project(),
+      locale: 'fr',
+      url: 'https://ajm-maroc.org/projets/jewish-days/',
+    })
+    expect(plain).not.toHaveProperty('subjectOf')
+    const event = articleEvent({
+      post: post({ isEvent: true, eventStart: '2022-03-05T12:00:00.000Z', location: 'Tanger' }),
+      url: 'https://ajm-maroc.org/actualites/jewish-days-tanger/',
+      image: 'https://ajm-maroc.org/og.png',
+      subjectOf: ids,
+    })
+    expect(event?.subjectOf).toEqual([{ '@id': ids[0] }])
+    const node = article({
+      post: post(),
+      locale: 'fr',
+      url: 'https://ajm-maroc.org/actualites/jewish-days-tanger/',
+      image: 'https://ajm-maroc.org/og.png',
+    })
+    expect(JSON.stringify(node)).not.toContain('/documents/')
+  })
+})
