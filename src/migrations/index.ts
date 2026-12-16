@@ -8,6 +8,7 @@ import * as migration_20261213_022539_milestone_date_precision from './20261213_
 import * as migration_20261213_175153_documents_pdf from './20261213_175153_documents_pdf'
 import * as migration_20261214_124720_documents_pdf_file_nullable from './20261214_124720_documents_pdf_file_nullable'
 import * as migration_20261214_131417_documents_pdf_generated_thumbnail from './20261214_131417_documents_pdf_generated_thumbnail'
+import * as migration_20261216_010000_institutional_home_copy from './20261216_010000_institutional_home_copy'
 
 export const migrations = [
   {
@@ -59,5 +60,10 @@ export const migrations = [
     up: migration_20261214_131417_documents_pdf_generated_thumbnail.up,
     down: migration_20261214_131417_documents_pdf_generated_thumbnail.down,
     name: '20261214_131417_documents_pdf_generated_thumbnail',
+  },
+  {
+    up: migration_20261216_010000_institutional_home_copy.up,
+    down: migration_20261216_010000_institutional_home_copy.down,
+    name: '20261216_010000_institutional_home_copy',
   },
 ]

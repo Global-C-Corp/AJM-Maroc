@@ -86,7 +86,7 @@ export const getProjects = unstable_cache(
       logo: typeof p.logo === 'object' ? (p.logo ?? null) : null,
     }))
   },
-  ['projects', CACHE_VERSION],
+  ['projects', CACHE_VERSION, 'institutional-copy-v1'],
   { tags: [cacheTags.projects, cacheTags.media] },
 )
 

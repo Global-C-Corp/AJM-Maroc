@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { NewsCard } from '@/components/news/NewsCard'
+import { fallbackAttrs, latestNewsIntro, pickLocalized } from '@/content/institutional'
 import type { PostCard } from '@/lib/data/queries'
 import { format, getDictionary, type Locale } from '@/lib/i18n'
 import { homeSections, newsPath } from '@/lib/i18n/routes'
@@ -17,6 +18,7 @@ export function LatestPosts({
 }) {
   if (!posts.length) return null
   const t = getDictionary(locale)
+  const intro = pickLocalized(latestNewsIntro, locale)
   const [first, ...rest] = posts
   return (
     <section
@@ -39,6 +41,9 @@ export function LatestPosts({
             </span>
           </Link>
         </div>
+        <p className="mt-3 max-w-[62ch] text-fg-muted" {...fallbackAttrs(intro, locale)}>
+          {intro.text}
+        </p>
         <ul className="mt-9 grid grid-cols-1 gap-x-8 gap-y-7 min-[901px]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] min-[901px]:grid-rows-[auto_1fr]">
           <li className="min-[901px]:row-span-2">
             <NewsCard post={first} locale={locale} large priority />

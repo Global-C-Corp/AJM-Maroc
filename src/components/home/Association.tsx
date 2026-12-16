@@ -10,7 +10,7 @@ import {
 import { getDictionary, type Locale } from '@/lib/i18n'
 import { homeSections } from '@/lib/i18n/routes'
 
-/** « L’association » : texte institutionnel exact (09_CONTENT.md), axes. */
+/** « L’association » : texte institutionnel validé (09_CONTENT.md), axes. */
 export function Association({ locale }: { locale: Locale }) {
   const t = getDictionary(locale)
   const heading = pickLocalized(associationHeading, locale)
