@@ -103,7 +103,7 @@ Aucune montée de version majeure n’est prévue.
 ### 1.9 Fichiers de référence
 
 - `docs/reference/projet-jewish-days.html` : **absent** (bloquant phase 2, voir §3).
-- `docs/migration/wordpress-export.csv` : **absent** (bloquant phase 4 pour les 17 URL EN).
+- Inventaire historique : phase 4 implémentée ; fixture minimale `tests/fixtures/legacy-permalinks.json`.
 - Aucun autre CSV/HTML dans le dépôt.
 
 ---
@@ -140,9 +140,7 @@ Chaque décision a une recommandation. **Feu vert = j’applique les recommandat
 
 1. **`docs/reference/projet-jewish-days.html`** (maquette page projet). Sans elle, la phase 2 ne
    démarre pas (règle §5). Les phases 1, 3 (hors rendu), 4 (FR + archives) et 5 peuvent avancer.
-2. **`docs/migration/wordpress-export.csv`**. Sans lui, les 17 URL EN ne sont pas créées (les 18 FR,
-   les 410 connus — IDs 3302, 4354, 3256 — et les archives WP le sont). Pour 3302/4354, le slug EN est
-   lu dans le CSV : sans CSV, ces deux 410 attendent aussi.
+2. **Inventaire des permaliens historiques** : résolu (35 entrées dans `tests/fixtures/legacy-permalinks.json`). Les redirections et les trois 410 sont conservés.
 3. **Validation des décisions D1–D19** (ou contre-ordre).
 
 ---

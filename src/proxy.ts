@@ -54,7 +54,7 @@ const notFound = (request: NextRequest, locale: Locale = defaultLocale) =>
  *   langue non publique      → 404 (D5)
  *   archive ?page=N          → 301 vers /…/page/N/ ; /…/page/1/ → 301 vers l’archive (D11)
  *   archive ?projet=<slug>   → réécriture vers la route interne `filtre/<slug>` (D12, noindex)
- *   anciennes URL WordPress  → 301 vers l’URL finale, ou 410 (D-06 §7) — avant tout le reste,
+ *   anciens permaliens publics  → 301 vers l’URL finale, ou 410 (D-06 §7) — avant tout le reste,
  *                              pour qu’aucune redirection ne s’enchaîne (barre finale comprise)
  * L’admin Payload, l’API, les PDF publics (`/documents/`) et les fichiers statiques sont exclus
  * (matcher) : ni réécriture de langue, ni barre finale.

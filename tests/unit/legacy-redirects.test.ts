@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 
 import { NextRequest } from 'next/server'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { toInternalPath } from '@/lib/i18n/routes'
 import { legacyEnglishPosts, legacyFrenchPosts, matchLegacy } from '@/lib/seo/legacy-redirects'
@@ -9,46 +9,18 @@ import { proxy } from '@/proxy'
 
 afterEach(() => vi.unstubAllEnvs())
 
-/** Lecteur CSV RFC 4180 (champs entre guillemets multi-lignes, `""` échappé). */
-function parseCsv(text: string): Record<string, string>[] {
-  const rows: string[][] = []
-  let row: string[] = []
-  let field = ''
-  let quoted = false
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i]
-    if (quoted) {
-      if (c === '"' && text[i + 1] === '"') {
-        field += '"'
-        i++
-      } else if (c === '"') quoted = false
-      else field += c
-    } else if (c === '"') quoted = true
-    else if (c === ',') {
-      row.push(field)
-      field = ''
-    } else if (c === '\n' || c === '\r') {
-      if (c === '\r' && text[i + 1] === '\n') i++
-      row.push(field)
-      rows.push(row)
-      row = []
-      field = ''
-    } else field += c
-  }
-  if (field || row.length) rows.push([...row, field])
-  const [header, ...data] = rows.filter((r) => r.some(Boolean))
-  return data.map((r) => Object.fromEntries(header!.map((h, i) => [h, r[i] ?? ''])))
+/** Inventaire figé : métadonnées de routage uniquement, sans contenu éditorial. */
+type LegacyPermalink = {
+  id: number
+  date: string
+  path: string
+  empty: boolean
+  english: boolean
+  target: string | null
 }
+const exportRows = JSON.parse(readFileSync('tests/fixtures/legacy-permalinks.json', 'utf8')) as LegacyPermalink[]
 
-const exportRows = parseCsv(readFileSync('docs/migration/wordpress-export.csv', 'utf8')).map(
-  (r) => ({
-    id: Number(r.ID),
-    date: r.Date!.slice(0, 10),
-    path: new URL(r.Permalink!).pathname,
-    empty: r.Content!.trim() === '',
-    english: new URL(r.Permalink!).pathname.startsWith('/en/'),
-  }),
-)
+beforeEach(() => vi.stubEnv('PUBLIC_LOCALES', 'fr,en'))
 
 const run = (path: string) => proxy(new NextRequest(new URL(path, 'https://ajm-maroc.org')))
 const location = (res: Response) => {
@@ -56,7 +28,7 @@ const location = (res: Response) => {
   return value ? new URL(value).pathname + new URL(value).search : null
 }
 
-describe('export WordPress', () => {
+describe('inventaire des permaliens historiques', () => {
   it('35 articles : 18 FR, 17 EN, tous présents dans la table', () => {
     expect(exportRows).toHaveLength(35)
     expect(exportRows.filter((r) => !r.english)).toHaveLength(18)
@@ -80,6 +52,9 @@ describe('chaque ancienne URL : statut et destination (§7)', () => {
 
   it.each(exportRows.map((r) => [r.path, r] as const))('%s', (path, row) => {
     const match = matchLegacy(path)
+    // Cible figée, indépendante de la table de routage au moment du test.
+    expect(match?.status).toBe(row.target === null ? 410 : 301)
+    if (match?.status === 301) expect(match.location).toBe(row.target)
     if (!row.english) {
       expect(match).toEqual({
         status: 301,
@@ -127,7 +102,7 @@ describe('chaque ancienne URL : statut et destination (§7)', () => {
   })
 })
 
-describe('archives WordPress (§7.3)', () => {
+describe('archives historiques (§7.3)', () => {
   it.each([
     '/category/non-classe/',
     '/category/actualites/page/2/',
@@ -189,14 +164,14 @@ describe('proxy', () => {
     expect(await res.text()).toContain('lang="en"')
   })
 
-  it('archive WordPress → 301 vers /actualites/ (requête abandonnée)', () => {
+  it('archive historique → 301 vers /actualites/ (requête abandonnée)', () => {
     const res = run('/category/non-classe/?paged=2')
     expect(res.status).toBe(301)
     expect(location(res)).toBe('/actualites/')
   })
 })
 
-describe('compléments de migration WordPress', () => {
+describe('compléments de migration', () => {
   it.each([
     ['/en/our-activities/', '/en/news/'],
     ['/EN/OUR-ACTIVITIES', '/en/news/'],
@@ -255,11 +230,11 @@ describe('compléments de migration WordPress', () => {
     '/en/news/noche-de-mimona/embed/',
     '/ar/actualites/exemple/feed/',
     '/he/projets/exemple/feed/',
-  ])('%s : aucune redirection WordPress non justifiée', (path) => {
+  ])('%s : aucune redirection historique non justifiée', (path) => {
     expect(matchLegacy(path)).toBeNull()
   })
 
-  it('ID inconnu : aucune redirection WordPress', () => {
+  it('ID inconnu : aucune redirection historique', () => {
     for (const path of ['/', '/fr/', '/en/']) {
       expect(matchLegacy(path, new URLSearchParams({ p: '999999' }))).toBeNull()
     }
