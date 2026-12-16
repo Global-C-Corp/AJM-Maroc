@@ -4,22 +4,42 @@
 
 Ne pas reformuler ce texte sans nouvelle instruction AJM.
 
-> L’association « les Amis du Judaïsme Marocain A.J.M. » à but non lucratif, a été créée en 2016 par un groupe de citoyens marocains juifs et musulmans animés par le devoir de mémoire envers une communauté juive marocaine deux fois millénaire, aujourd’hui pratiquement disparue sur le territoire national. Cette association œuvre pour la péservation du patrimoine juif marocain matériel et immatériel. Elle s’attache à faire connaître aux marocains d’aujourd’hui, au Maroc comme à l’étranger, la culture judéo-marocaine et sa place dans l’histoire nationale. La promotion de l’image d’un Maroc moderne, multiculturel, tolérant est aussi l’un de ses objectifs.
+> Les Amis du Judaïsme Marocain (AJM) est une association à but non lucratif, fondée en 2016 à l’initiative de citoyens marocains juifs et musulmans.
+>
+> Son objet associatif porte sur la préservation du patrimoine juif marocain, matériel et immatériel, la diffusion des connaissances relatives à la culture judéo-marocaine et la transmission de ses différentes expressions historiques et culturelles.
+>
+> L’AJM développe, à l’échelle nationale et internationale, des programmes culturels, éducatifs, scientifiques et patrimoniaux, en collaboration avec des acteurs institutionnels, académiques et associatifs.
 
 ## Titre Hero
 
 ```text
-Préservation et promotion du patrimoine Judéo-Marocain
+Préservation, valorisation et transmission du patrimoine judéo-marocain
 ```
 
 ## CTA de travail
 
 ```text
-Découvrir les projets
-Voir les actualités
+Découvrir nos projets
+Nos actualités
 ```
 
-Ces CTA sont cohérents avec les prototypes ; ils peuvent être modifiés ultérieurement par AJM.
+Rédaction française validée pour la page d’accueil. Les traductions restent à valider.
+
+## Accroche du Hero
+
+Créée en 2016, l’AJM œuvre à la sauvegarde du patrimoine juif marocain, au développement de la connaissance de la culture judéo-marocaine et à la reconnaissance de sa place dans l’histoire et l’identité nationale.
+
+## Présentation de l’association
+
+Une association engagée dans la valorisation du judaïsme marocain
+
+### Axes d’intervention
+
+- **Patrimoine matériel :** Sauvegarde, réhabilitation et valorisation des sites, édifices et biens patrimoniaux liés à la présence juive au Maroc.
+- **Patrimoine immatériel :** Documentation et valorisation des pratiques culturelles, traditions, langues et expressions artistiques du judaïsme marocain.
+- **Transmission :** Développement de programmes éducatifs, pédagogiques et culturels destinés à différents publics.
+- **Recherche et publications :** Contribution à la production et à la diffusion de connaissances sur l’histoire et la culture judéo-marocaines.
+- **Relations internationales :** Développement de partenariats et de coopérations avec les institutions et organisations nationales et internationales.
 
 ---
 
@@ -29,67 +49,67 @@ Ces CTA sont cohérents avec les prototypes ; ils peuvent être modifiés ultér
 
 **Slug de travail :** `madem`
 
-> L’association organise régulièrement des voyages d’étude pour une vingtaine de jeunes juifs d’origine marocaine résidant à l’étranger et soucieux de connaître le pays de leurs ancêtres sous ses différents aspects, politique, économique, social, culturel et religieux.
+> Organisation de voyages d’étude destinés aux jeunes juifs d’origine marocaine résidant à l’étranger, afin de leur permettre d’appréhender les réalités politiques, économiques, sociales, culturelles et religieuses du Maroc contemporain.
 
 ## 2. Le Maroc en Mouvement
 
 **Slug de travail :** `maroc-en-mouvement`
 
-> L’association organise régulièrement auprès des Marocains du monde et des citoyens des pays d’accueil, des réunions d’information sur le Maroc actuel avec ses réalités et ses défis.
+> Organisation de rencontres, de conférences et de réunions d’information à l’international, consacrées aux évolutions, aux enjeux et aux perspectives de développement du Maroc.
 
 ## 3. Jewish Days
 
 **Slug de travail :** `jewish-days`
 
-> L’Association organise annuellement dans différentes villes du Royaume les « Jewish days », ensemble d’activités culturelles (conférences, visites de lieux de culte, projections de films, concerts, spectacles, expositions...) pour promouvoir la culture judéo-marocaine.
+> Programmation annuelle de manifestations culturelles dans différentes villes du Royaume, associant conférences, expositions, concerts, projections et visites de sites patrimoniaux.
 
 ## 4. Relations internationales
 
 **Slug de travail :** `relations-internationales`
 
-> L’association entretient, à travers le monde, d’étroites relations avec ses propres membres, avec d’autres associations, des bibliothèques, des musées, des organisations philanthropiques, ayant le même intérêt que le sien pour le judaïsme marocain.
+> Développement d’un réseau de relations avec les associations, les musées, les bibliothèques et les organisations philanthropiques partageant un intérêt pour le judaïsme marocain.
 
 ## 5. Coopération académique internationale
 
 **Slug de travail :** `cooperation-academique-internationale`
 
-> L'association s'implique dans des conventions de coopération internationales avec des organisations académiques (universités, instituts, laboratoires, etc.) afin d'ancrer son objet social dans une démarche académique pérenne.
+> Établissement de conventions de coopération avec des universités, des instituts et des laboratoires de recherche, en vue d’inscrire les missions de l’association dans une démarche scientifique pérenne.
 
 ## 6. Coopération pour projets éducatifs
 
 **Slug de travail :** `cooperation-projets-educatifs`
 
-> L’association collabore avec le Ministère de l’Education Nationale au Maroc pour l’introduction d’éléments de la culture judéo-marocaine dans les programmes officiels du Ministère.
+> Contribution à l’intégration de la culture judéo-marocaine dans les programmes scolaires, en collaboration avec le ministère de l’Éducation nationale, et organisation d’activités pédagogiques et de séminaires de formation.
 
 ## 7. Édition
 
 **Slug de travail :** `edition`
 
-> L’association participe à l’édition d’ouvrages, de médias visuels et audio-visuels.
+> Participation à la production et à la diffusion de publications, de ressources documentaires, de supports cartographiques et de contenus audiovisuels consacrés au judaïsme marocain.
 
 ## 8. Réhabilitation
 
 **Slug de travail :** `rehabilitation`
 
-> L’association promeut et anime de nombreux projets de réhabilitation de lieux de présence juive au Maroc.
+> Initiation, promotion et accompagnement de projets de réhabilitation et de valorisation des lieux historiques de présence juive au Maroc.
 
 ## 9. Production de spectacles
 
 **Slug de travail :** `production-spectacles`
 
-> L’Association produit des spectacles grand public (pièces de théâtre, comédies musicales, concerts) et conférences en relation avec son objet social.
+> Production et diffusion de créations théâtrales, musicales et artistiques en lien avec l’objet culturel de l’association, à destination du grand public.
 
 ## 10. Cours d’hébreu
 
 **Slug de travail :** `cours-hebreu`
 
-> L’association organise des cours d’hébreu interactifs en ligne, en partenariat avec l’École de Tourisme de l’Université de Haïfa.
+> Organisation de cours interactifs d’hébreu en ligne, en partenariat avec l’École de tourisme de l’Université de Haïfa.
 
 ## 11. Célébration des fêtes juives
 
 **Slug de travail :** `celebration-fetes-juives`
 
-> L’association accueille ses amis de toutes confessions à l’occasion des fêtes juives (Mimouna, Shabbat, Soukkot...).
+> Organisation de rencontres à l’occasion des fêtes et célébrations du calendrier juif, permettant aux publics de différentes confessions de découvrir leurs dimensions culturelles et traditionnelles.
 
 ---
 

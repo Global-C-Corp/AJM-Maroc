@@ -32,7 +32,7 @@ export function ProjectRail({
             <h2 id="projects-title" className="text-section">
               {format(t.projects.heading, { n: projects.length })}
             </h2>
-            <p className="mt-3 max-w-[56ch] text-fg-muted">{t.projects.intro}</p>
+            <p className="mt-3 max-w-[56ch] text-fg-muted">{format(t.projects.intro, { n: projects.length })}</p>
           </div>
           <RailControls
             targetId="project-rail"

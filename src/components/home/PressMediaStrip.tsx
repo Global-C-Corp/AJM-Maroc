@@ -1,3 +1,4 @@
+import { fallbackAttrs, pickLocalized, pressIntro } from '@/content/institutional'
 import { getDictionary, type Locale } from '@/lib/i18n'
 import { homeSections } from '@/lib/i18n/routes'
 import type { PressMedia } from '@/payload-types'
@@ -9,6 +10,7 @@ import { PressMediaItem } from './PressMediaItem'
 export function PressMediaStrip({ items, locale }: { items: PressMedia[]; locale: Locale }) {
   if (!items.length) return null
   const t = getDictionary(locale)
+  const intro = pickLocalized(pressIntro, locale)
   return (
     <section
       id={homeSections.press}
@@ -19,6 +21,9 @@ export function PressMediaStrip({ items, locale }: { items: PressMedia[]; locale
         <h2 id="press-title" className="text-section-s">
           {t.press.heading}
         </h2>
+        <p className="mt-3 max-w-[62ch] text-fg-muted" {...fallbackAttrs(intro, locale)}>
+          {intro.text}
+        </p>
         <div className="mt-6">
           <PressMarquee
             labels={{ pause: t.press.pause, play: t.press.play }}
