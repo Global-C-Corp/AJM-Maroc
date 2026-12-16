@@ -76,8 +76,14 @@ export function PartnerMarquee({ rows, rtl, labels }: {
     motion.addEventListener('change', measure, options)
     let raf = 0
     let previous = 0
+    // L'observateur déclenche le premier frame uniquement quand le défilé est visible.
+    let inView = false
     const frame = (now: number) => {
       raf = 0
+      if (!inView || document.hidden) {
+        previous = 0
+        return
+      }
       const dt = previous ? Math.min((now - previous) / 1000, 0.05) : 0
       previous = now
       rails.forEach((r) => {
@@ -91,12 +97,37 @@ export function PartnerMarquee({ rows, rtl, labels }: {
           apply(r)
         }
       })
-      if (motion.matches || rails.some((r) => r.tween)) raf = requestAnimationFrame(frame)
-      else previous = 0
+      if ((motion.matches && rails.some((r) => r.loop)) || rails.some((r) => r.tween)) {
+        raf = requestAnimationFrame(frame)
+      } else previous = 0
     }
-    const wake = () => { if (!raf) raf = requestAnimationFrame(frame) }
+    const wake = () => {
+      if (!raf && inView && !document.hidden &&
+        ((motion.matches && rails.some((r) => r.loop)) || rails.some((r) => r.tween))) {
+        raf = requestAnimationFrame(frame)
+      }
+    }
+    const sleep = () => {
+      cancelAnimationFrame(raf)
+      raf = 0
+      previous = 0
+      // Ne pas reprendre une transition expirée avec un saut de position.
+      rails.forEach((r) => { r.tween = null })
+    }
+    const visibility = new IntersectionObserver(([entry]) => {
+      inView = Boolean(entry?.isIntersecting)
+      if (inView && !document.hidden) wake()
+      else sleep()
+    })
+    visibility.observe(container)
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) sleep()
+      else wake()
+    }, options)
     motion.addEventListener('change', wake, options)
-    wake()
+    // Un redimensionnement peut rendre à nouveau une rangée assez longue pour boucler.
+    const animationResize = new ResizeObserver(wake)
+    rails.forEach((r) => animationResize.observe(r.el))
 
     rails.forEach((r) => {
       const { el } = r
@@ -170,7 +201,9 @@ export function PartnerMarquee({ rows, rtl, labels }: {
     return () => {
       controller.abort()
       observer.disconnect()
-      cancelAnimationFrame(raf)
+      animationResize.disconnect()
+      visibility.disconnect()
+      sleep()
       navigate.current = () => {}
     }
   }, [rows, rtl])

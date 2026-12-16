@@ -442,6 +442,7 @@
   .partner-rail-list { display: flex; gap: 16px; margin: 0; padding-inline-end: 16px; list-style: none; }
   .partner-rail-list[hidden] { display: none; }
   .partner-tile {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 12px;

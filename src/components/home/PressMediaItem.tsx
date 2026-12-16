@@ -39,7 +39,7 @@ export function PressMediaItem({
     </>
   )
   const classes =
-    'grid h-[72px] w-[180px] shrink-0 place-items-center rounded-md border border-border bg-surface transition-colors'
+    'relative grid h-[72px] w-[180px] shrink-0 place-items-center rounded-md border border-border bg-surface transition-colors'
   if (!item.url) {
     return (
       <div className={classes} title={details || undefined}>

@@ -1,0 +1,8 @@
+# Fiabilité de l'interface — PR 8
+
+- M1 : position relative sur les tuiles partenaires et presse, afin de contenir les libellés accessibles positionnés absolument.
+- M4 : app/global-error.tsx autonome, HTML complet, couleurs AJM, français de secours, rechargement et retour à l'accueil. Sans lecture CMS, styles hérités, police externe ou détails d'exception.
+- L2 : IntersectionObserver et visibilité du document arrêtent requestAnimationFrame hors écran/onglet masqué. Reprise sans accumulation de temps, nettoyage des observateurs, transitions annulées hors écran. Le glisser, les flèches, le mouvement réduit et RTL restent inchangés.
+- H2 : formulaire conditionné côté serveur par getContactDelivery, adresse e-mail réelle des réglages en repli (aucune adresse inventée). Le fournisseur log reste réservé au développement. L'API conserve le refus 503 si aucun fournisseur. Les liens projet continuent de pointer vers #contact ; le préremplissage n'est actif que si le formulaire est disponible. Un futur fournisseur réactive le formulaire au prochain rendu/rebuild. Aucun prestataire d'e-mail ni changement d'environnement.
+- Tests : unitaires de disponibilité du fournisseur, Playwright sur les libellés et le viewport, arrêt/reprise du défilé, comportement du CTA projet avec ou sans formulaire. Playwright nécessite un serveur seedé et n'est pas exécuté par la CI standard.
+- Avant fusion : vérifier CI et preview, tester mobile et desktop, confirmer email réel, vérifier la page globale en simulant une erreur de layout dans un environnement jetable (ne pas interrompre la base de production).

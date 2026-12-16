@@ -25,3 +25,20 @@ for (const width of [320, 360, 375, 390, 414, 480, 521, 768]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   })
 }
+
+test('marquee accessible labels are contained by their own tiles at 390px', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const escaped = await page.evaluate(() => {
+    const labels = document.querySelectorAll<HTMLElement>(
+      '.partner-tile .visually-hidden, #presse li a .visually-hidden, #presse li div .visually-hidden',
+    )
+    return Array.from(labels).filter((label) => {
+      const tile = label.closest('.partner-tile') ?? label.parentElement
+      if (!tile || !label.getClientRects().length) return false
+      return label.offsetParent !== tile
+    }).map((label) => label.textContent)
+  })
+  expect(escaped).toEqual([])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})
