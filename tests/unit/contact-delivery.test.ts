@@ -10,10 +10,13 @@ describe('contact delivery availability', () => {
     vi.stubEnv('CONTACT_DELIVERY', 'log')
     expect(getContactDelivery()).toBeNull()
   })
-  it.each(['', 'unknown', 'constructor', '__proto__'])('rejects unavailable provider %s', (name) => {
-    vi.stubEnv('CONTACT_DELIVERY', name)
-    expect(getContactDelivery()).toBeNull()
-  })
+  it.each(['', 'unknown', 'constructor', '__proto__'])(
+    'rejects unavailable provider %s',
+    (name) => {
+      vi.stubEnv('CONTACT_DELIVERY', name)
+      expect(getContactDelivery()).toBeNull()
+    },
+  )
   it('keeps the local development provider available', () => {
     vi.stubEnv('NODE_ENV', 'development')
     vi.stubEnv('CONTACT_DELIVERY', 'log')

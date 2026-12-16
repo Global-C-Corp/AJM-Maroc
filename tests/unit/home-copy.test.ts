@@ -12,7 +12,9 @@ import { format, getDictionary } from '@/lib/i18n'
 
 describe('rédaction institutionnelle de la page d’accueil', () => {
   it('affiche le titre validé et les trois paragraphes de présentation', () => {
-    expect(heroTitle.fr).toBe('Préservation, valorisation et transmission du patrimoine judéo-marocain')
+    expect(heroTitle.fr).toBe(
+      'Préservation, valorisation et transmission du patrimoine judéo-marocain',
+    )
     expect(heroLede.fr).not.toContain('millénaire')
     expect(institutionalParagraphs(institutionalText.fr)).toHaveLength(3)
     expect(pickLocalized(heroTitle, 'en')).toEqual({ text: heroTitle.fr, lang: 'fr' })

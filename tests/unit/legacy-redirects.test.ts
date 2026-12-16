@@ -18,7 +18,9 @@ type LegacyPermalink = {
   english: boolean
   target: string | null
 }
-const exportRows = JSON.parse(readFileSync('tests/fixtures/legacy-permalinks.json', 'utf8')) as LegacyPermalink[]
+const exportRows = JSON.parse(
+  readFileSync('tests/fixtures/legacy-permalinks.json', 'utf8'),
+) as LegacyPermalink[]
 
 beforeEach(() => vi.stubEnv('PUBLIC_LOCALES', 'fr,en'))
 

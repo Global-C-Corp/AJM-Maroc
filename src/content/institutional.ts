@@ -50,27 +50,37 @@ export const associationAxes: Array<{
   {
     icon: 'home-2',
     title: { fr: 'Patrimoine matériel' },
-    text: { fr: 'Sauvegarde, réhabilitation et valorisation des sites, édifices et biens patrimoniaux liés à la présence juive au Maroc.' },
+    text: {
+      fr: 'Sauvegarde, réhabilitation et valorisation des sites, édifices et biens patrimoniaux liés à la présence juive au Maroc.',
+    },
   },
   {
     icon: 'music-note-circle',
     title: { fr: 'Patrimoine immatériel' },
-    text: { fr: 'Documentation et valorisation des pratiques culturelles, traditions, langues et expressions artistiques du judaïsme marocain.' },
+    text: {
+      fr: 'Documentation et valorisation des pratiques culturelles, traditions, langues et expressions artistiques du judaïsme marocain.',
+    },
   },
   {
     icon: 'user-collaborate-group',
     title: { fr: 'Transmission' },
-    text: { fr: 'Développement de programmes éducatifs, pédagogiques et culturels destinés à différents publics.' },
+    text: {
+      fr: 'Développement de programmes éducatifs, pédagogiques et culturels destinés à différents publics.',
+    },
   },
   {
     icon: 'feather-pen',
     title: { fr: 'Recherche et publications' },
-    text: { fr: 'Contribution à la production et à la diffusion de connaissances sur l’histoire et la culture judéo-marocaines.' },
+    text: {
+      fr: 'Contribution à la production et à la diffusion de connaissances sur l’histoire et la culture judéo-marocaines.',
+    },
   },
   {
     icon: 'earth-1',
     title: { fr: 'Relations internationales' },
-    text: { fr: 'Développement de partenariats et de coopérations avec les institutions et organisations nationales et internationales.' },
+    text: {
+      fr: 'Développement de partenariats et de coopérations avec les institutions et organisations nationales et internationales.',
+    },
   },
 ]
 
