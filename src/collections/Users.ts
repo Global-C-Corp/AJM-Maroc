@@ -1,6 +1,6 @@
 import { APIError, type CollectionConfig } from 'payload'
 
-import { adminField, authenticated } from '@/access'
+import { adminField, adminOrSelf, administrators, authenticated } from '@/access'
 import { cacheTags, revalidateCollection, revalidateCollectionDelete } from '@/hooks/revalidate'
 import { consumeRateLimit, getClientIp, rateLimitRules, retryAfterSeconds } from '@/lib/rate-limit'
 
@@ -21,9 +21,9 @@ export const Users: CollectionConfig = {
   },
   access: {
     read: authenticated,
-    create: authenticated,
-    update: authenticated,
-    delete: authenticated,
+    create: administrators,
+    update: adminOrSelf,
+    delete: administrators,
     admin: ({ req }) => Boolean(req.user),
   },
   hooks: {

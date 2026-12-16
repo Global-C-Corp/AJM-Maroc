@@ -68,6 +68,8 @@ export default buildConfig({
   editor: richContentEditor,
   secret: process.env.PAYLOAD_SECRET || 'dev-only-insecure-secret',
   graphQL: { disable: true },
+  // Limite la population des relations, y compris les requêtes REST anonymes.
+  maxDepth: 3,
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL || '' },
