@@ -151,12 +151,12 @@ export function ContactForm({
   const errorList = fieldOrder.filter((f) => errors[f])
   const inputClass = (field: ContactField) =>
     cx(
-      'min-h-12 w-full rounded-md border bg-surface px-3 py-2.5 text-base leading-[1.4] text-fg transition-colors focus:border-brand-strong focus:outline-2 focus:outline-offset-0 focus:outline-brand-strong',
+      'min-h-12 w-full min-w-0 max-w-full rounded-md border bg-surface px-3 py-2.5 text-base leading-[1.4] text-fg transition-colors focus:border-brand-strong focus:outline-2 focus:outline-offset-0 focus:outline-brand-strong',
       errors[field] ? 'border-danger shadow-[0_0_0_1px_var(--color-danger)]' : 'border-border',
     )
 
   return (
-    <form action="/api/contact" method="post" noValidate onSubmit={onSubmit} className="grid gap-4">
+    <form action="/api/contact" method="post" noValidate onSubmit={onSubmit} className="grid min-w-0 grid-cols-1 gap-4">
       <input type="hidden" name="locale" value={locale} />
       {/* Pot de miel : invisible pour les humains, ignoré des technologies d’assistance. */}
       <div aria-hidden="true" className="absolute -z-10 size-0 overflow-hidden opacity-0">
@@ -186,7 +186,7 @@ export function ContactForm({
         </div>
       ) : null}
 
-      <div className="grid gap-4 min-[521px]:grid-cols-2">
+      <div className="grid min-w-0 grid-cols-1 gap-4 min-[521px]:grid-cols-2">
         <Field
           id="contact-name"
           label={labels.name}
@@ -233,7 +233,7 @@ export function ContactForm({
         required={labels.required}
         error={errorText('subject')}
       >
-        <div className="relative">
+        <div className="relative min-w-0">
           <select
             ref={subjectRef}
             id="contact-subject"
@@ -349,7 +349,7 @@ function Field({
   children: React.ReactNode
 }) {
   return (
-    <div className="grid gap-1.5">
+    <div className="grid min-w-0 grid-cols-1 gap-1.5">
       <label htmlFor={id} className="text-body-s font-medium">
         {label} <RequiredMark label={required} />
       </label>
