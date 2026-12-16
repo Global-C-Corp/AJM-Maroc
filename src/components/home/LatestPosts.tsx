@@ -39,7 +39,7 @@ export function LatestPosts({
             </span>
           </Link>
         </div>
-        <ul className="mt-9 grid gap-x-8 gap-y-7 min-[901px]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] min-[901px]:grid-rows-[auto_1fr]">
+        <ul className="mt-9 grid grid-cols-1 gap-x-8 gap-y-7 min-[901px]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] min-[901px]:grid-rows-[auto_1fr]">
           <li className="min-[901px]:row-span-2">
             <NewsCard post={first} locale={locale} large priority />
           </li>
