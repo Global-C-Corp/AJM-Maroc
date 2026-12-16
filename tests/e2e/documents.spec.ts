@@ -65,6 +65,13 @@ test.describe('page projet', () => {
     for (const href of hrefs) expect(href).toMatch(/^\/documents\/[a-z0-9-]+\.pdf$/)
 
     const first = section.locator('li').first()
+    // La liste reprend la vraie couverture du PDF A ; B conserve le repli décoratif.
+    const cover = first.locator('img')
+    await expect(cover).toHaveCount(1)
+    await expect(cover).toHaveAttribute('alt', '')
+    await cover.evaluate((img) => (img as HTMLImageElement).decode())
+    await expect(section.locator('li').nth(1).locator('img')).toHaveCount(0)
+    await expect(section.locator('li').nth(1).locator('[aria-hidden="true"] svg')).toBeAttached()
     expect(await metaParts(page, '#documents li:first-child [id$="-m"]')).toEqual([
       'PDF',
       '51 ko',
@@ -160,6 +167,7 @@ test.describe('article', () => {
     const list = page.locator('section#documents-joints')
     await expect(list.getByRole('heading', { level: 2 })).toHaveText('Documents joints')
     await expect(list.locator('li')).toHaveCount(3)
+    await expect(list.locator('li').first().locator('img')).toHaveCount(1)
   })
 
   test('sans vignette : couverture CSS, aucune image cassée', async ({ page }) => {
