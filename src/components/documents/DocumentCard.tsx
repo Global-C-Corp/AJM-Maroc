@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 
 import { buttonClasses } from '@/components/ui/Button'
@@ -122,11 +123,25 @@ export function DocumentCard({
         'max-[720px]:gap-x-4 max-[720px]:gap-y-3.5 max-[720px]:p-[18px]',
       )}
     >
-      <DocumentCover
-        documentType={doc.documentType}
-        year={doc.year}
-        className={cx('self-start', full ? 'w-[88px] max-[720px]:w-16' : 'w-16 max-[720px]:w-14')}
-      />
+      {doc.thumbnail ? (
+        <Image
+          src={doc.thumbnail.src}
+          width={doc.thumbnail.width}
+          height={doc.thumbnail.height}
+          alt=""
+          sizes={full ? '(max-width: 720px) 64px, 88px' : '(max-width: 720px) 56px, 64px'}
+          className={cx(
+            'block h-auto self-start rounded-[3px] bg-white shadow-[0_0_0_1px_rgb(17_34_90/0.08),0_6px_12px_rgb(17_34_90/0.16)]',
+            full ? 'w-[88px] max-[720px]:w-16' : 'w-16 max-[720px]:w-14',
+          )}
+        />
+      ) : (
+        <DocumentCover
+          documentType={doc.documentType}
+          year={doc.year}
+          className={cx('self-start', full ? 'w-[88px] max-[720px]:w-16' : 'w-16 max-[720px]:w-14')}
+        />
+      )}
       <div className="min-w-0">
         <p className="text-[0.8125rem] leading-snug font-semibold tracking-[0.06em] text-brand-strong uppercase">
           {doc.typeLabel}
