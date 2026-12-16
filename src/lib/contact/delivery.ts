@@ -29,7 +29,7 @@ const deliveries: Record<string, ContactDelivery> = { log: logDelivery }
 
 export function getContactDelivery(): ContactDelivery | null {
   const name = process.env.CONTACT_DELIVERY?.trim()
-  if (!name) return null
+  if (!name || !Object.hasOwn(deliveries, name)) return null
   const delivery = deliveries[name]
   if (!delivery) return null
   if (delivery.name === 'log' && process.env.NODE_ENV === 'production') return null

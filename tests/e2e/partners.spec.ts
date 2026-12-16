@@ -29,3 +29,31 @@ test('partners: reduced motion uses native scrolling without duplicates', async 
   await expect(section.getByRole('button', { name: 'Mettre le défilement en pause' })).toBeHidden()
   for (const copy of await section.locator('[data-partner-copy]').all()) await expect(copy).toBeHidden()
 })
+
+test('partner rail stops moving outside the viewport and resumes when visible', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'autoplay desktop uniquement')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const rail = page.locator('[data-partner-rail]').first()
+  test.skip((await rail.count()) === 0, 'aucun partenaire')
+  const offset = () => rail.evaluate((el) => el.scrollLeft)
+  await rail.scrollIntoViewIfNeeded()
+  await page.mouse.move(0, 0)
+  const list = rail.locator('[data-partner-list]')
+  test.skip(await list.evaluate((el) => el.scrollWidth <= (el.closest('[data-partner-rail]')?.clientWidth ?? 0)), 'liste trop courte')
+  const start = await offset()
+  await expect.poll(offset).not.toBe(start)
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  await expect.poll(() => rail.evaluate((el) => el.getBoundingClientRect().top >= window.innerHeight)).toBe(true)
+  const stable = await rail.evaluate(async (el) => {
+    // Laisser passer la notification IntersectionObserver puis mesurer sur 300 ms.
+    await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+    const before = el.scrollLeft
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    return Math.abs(el.scrollLeft - before) < 1
+  })
+  expect(stable).toBe(true)
+  await rail.scrollIntoViewIfNeeded()
+  const resumed = await offset()
+  await expect.poll(offset).not.toBe(resumed)
+})

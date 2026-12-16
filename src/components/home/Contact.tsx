@@ -1,5 +1,6 @@
 import { AJMIcon, type IconName } from '@/components/ui/Icon'
 import { LtrLines } from '@/components/ui/LtrLines'
+import { getContactDelivery } from '@/lib/contact/delivery'
 import { getDictionary, type Locale } from '@/lib/i18n'
 import { homeSections } from '@/lib/i18n/routes'
 import type { SiteSetting } from '@/payload-types'
@@ -19,6 +20,8 @@ export function Contact({
 }) {
   const t = getDictionary(locale)
   const c = settings.contact ?? {}
+  const formAvailable = Boolean(getContactDelivery())
+  const hasEmailFallback = !formAvailable && Boolean(c.email)
   const link = 'underline-offset-[3px] hover:underline'
   const rows: Array<{ icon: IconName; label: string; value: React.ReactNode } | null> = [
     c.officeAddress
@@ -77,9 +80,10 @@ export function Contact({
     <section
       id={homeSections.contact}
       aria-labelledby="contact-title"
+      data-contact-mode={formAvailable ? 'form' : 'direct'}
       className="on-brand bg-brand section-pad text-on-brand"
     >
-      <div className="page-container grid grid-cols-1 items-start gap-[clamp(32px,6vw,96px)] min-[861px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <div className={`page-container grid grid-cols-1 items-start gap-[clamp(32px,6vw,96px)] ${formAvailable || hasEmailFallback ? 'min-[861px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]' : ''}`}>
         <div>
           <h2 id="contact-title" className="text-section">
             {t.contact.heading}
@@ -102,16 +106,29 @@ export function Contact({
             </dl>
           ) : null}
         </div>
-        <div className="on-surface min-w-0 rounded-lg bg-surface p-[clamp(20px,3vw,32px)] text-fg">
-          <h3 className="visually-hidden">{t.contact.formHeading}</h3>
-          <ContactForm
-            locale={locale}
-            labels={t.contact}
-            email={c.email ?? ''}
-            projectNames={projectNames}
-            messagePrefix={t.projectPage.messagePrefix}
-          />
-        </div>
+        {formAvailable ? (
+          <div className="on-surface min-w-0 rounded-lg bg-surface p-[clamp(20px,3vw,32px)] text-fg">
+            <h3 className="visually-hidden">{t.contact.formHeading}</h3>
+            <ContactForm
+              locale={locale}
+              labels={t.contact}
+              email={c.email ?? ''}
+              projectNames={projectNames}
+              messagePrefix={t.projectPage.messagePrefix}
+            />
+          </div>
+        ) : hasEmailFallback ? (
+          <div className="on-surface min-w-0 rounded-lg bg-surface p-[clamp(20px,3vw,32px)] text-fg">
+            <h3 className="font-heading text-body-l font-bold">{t.contact.formHeading}</h3>
+            <a
+              href={`mailto:${c.email}`}
+              dir="ltr"
+              className="mt-4 inline-block max-w-full font-semibold text-brand-strong underline underline-offset-4 [overflow-wrap:anywhere]"
+            >
+              {c.email}
+            </a>
+          </div>
+        ) : null}
       </div>
     </section>
   )
