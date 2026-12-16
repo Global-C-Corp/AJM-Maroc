@@ -3,7 +3,6 @@ import {
   associationAxes,
   associationHeading,
   fallbackAttrs,
-  foundingYear,
   institutionalParagraphs,
   institutionalText,
   pickLocalized,
@@ -11,7 +10,7 @@ import {
 import { getDictionary, type Locale } from '@/lib/i18n'
 import { homeSections } from '@/lib/i18n/routes'
 
-/** « L’association » : texte institutionnel exact (09_CONTENT.md), année de création, axes. */
+/** « L’association » : texte institutionnel exact (09_CONTENT.md), axes. */
 export function Association({ locale }: { locale: Locale }) {
   const t = getDictionary(locale)
   const heading = pickLocalized(associationHeading, locale)
@@ -34,12 +33,6 @@ export function Association({ locale }: { locale: Locale }) {
               </p>
             ))}
           </div>
-          <p className="mt-8 flex items-baseline gap-3.5 border-t border-border pt-[22px]">
-            <b className="font-heading text-[3.5rem] leading-none font-bold text-brand-strong">
-              {foundingYear}
-            </b>
-            <span className="text-fg-muted">{t.association.foundedLabel}</span>
-          </p>
         </div>
         <ul aria-label={t.association.axesHeading}>
           {associationAxes.map((axis) => {
