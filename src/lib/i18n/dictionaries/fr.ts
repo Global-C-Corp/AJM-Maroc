@@ -74,6 +74,9 @@ const fr = {
     empty: 'Aucune publication pour le moment.',
   },
   partners: {
+    logos: 'Logos des partenaires',
+    previous: 'Partenaires précédents',
+    next: 'Partenaires suivants',
     categories: {
       institution: 'Institutions publiques',
       university: 'Universités',

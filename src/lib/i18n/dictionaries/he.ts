@@ -71,6 +71,9 @@ const he: Dictionary = {
     empty: 'אין עדיין פרסומים.',
   },
   partners: {
+    logos: 'סמלי השותפים',
+    previous: 'השותפים הקודמים',
+    next: 'השותפים הבאים',
     categories: {
       institution: 'מוסדות ציבוריים',
       university: 'אוניברסיטאות',
