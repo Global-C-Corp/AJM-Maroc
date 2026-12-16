@@ -97,6 +97,7 @@ const he: Dictionary = {
     phone: 'טלפון',
     email: 'דוא״ל',
     formHeading: 'כתבו ל-AJM',
+    deliveryPending: 'שליחת הודעות דרך הטופס עדיין אינה זמינה. אנא השתמשו בפרטי ההתקשרות שלנו.',
     name: 'שם',
     emailField: 'דוא״ל',
     subject: 'נושא',
