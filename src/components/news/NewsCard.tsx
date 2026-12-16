@@ -116,7 +116,7 @@ export function PostMeta({
       )}
     >
       {date ? (
-        <div className="inline-flex items-center gap-1.5">
+        <div className="inline-flex min-w-0 max-w-full items-center gap-1.5">
           <dt>
             <AJMIcon name="blank-calendar" size={16} label={date.label} />
           </dt>
@@ -126,11 +126,11 @@ export function PostMeta({
         </div>
       ) : null}
       {post.location ? (
-        <div className="inline-flex items-center gap-1.5">
+        <div className="inline-flex min-w-0 max-w-full items-center gap-1.5">
           <dt>
             <AJMIcon name="location-pin-3" size={16} label={t.article.location} />
           </dt>
-          <dd>{post.location}</dd>
+          <dd className="min-w-0 [overflow-wrap:anywhere]">{post.location}</dd>
         </div>
       ) : null}
     </dl>
@@ -177,7 +177,7 @@ export function NewsCard({
 
   if (layout === 'side') {
     return (
-      <article className="group relative grid content-start gap-4 min-[481px]:grid-cols-[minmax(0,200px)_minmax(0,1fr)]">
+      <article className="group relative grid min-w-0 grid-cols-1 content-start gap-4 min-[481px]:grid-cols-[minmax(0,200px)_minmax(0,1fr)]">
         <Thumb post={post} layout={layout} />
         <div>
           <PostMeta post={post} locale={locale} />
