@@ -79,7 +79,7 @@ export function Contact({
       aria-labelledby="contact-title"
       className="on-brand bg-brand section-pad text-on-brand"
     >
-      <div className="page-container grid items-start gap-[clamp(32px,6vw,96px)] min-[861px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+      <div className="page-container grid grid-cols-1 items-start gap-[clamp(32px,6vw,96px)] min-[861px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <div>
           <h2 id="contact-title" className="text-section">
             {t.contact.heading}
@@ -102,7 +102,7 @@ export function Contact({
             </dl>
           ) : null}
         </div>
-        <div className="on-surface rounded-lg bg-surface p-[clamp(20px,3vw,32px)] text-fg">
+        <div className="on-surface min-w-0 rounded-lg bg-surface p-[clamp(20px,3vw,32px)] text-fg">
           <h3 className="visually-hidden">{t.contact.formHeading}</h3>
           <ContactForm
             locale={locale}
