@@ -89,7 +89,8 @@ const fr = {
     heading: 'Partenaires',
   },
   social: {
-    intro: 'Retrouvez les communications, les publications et les annonces de l’association sur ses plateformes officielles.',
+    intro:
+      'Retrouvez les communications, les publications et les annonces de l’association sur ses plateformes officielles.',
     heading: 'Suivre l’activité de l’AJM',
     follow: 'Suivre l’AJM sur {network}',
   },

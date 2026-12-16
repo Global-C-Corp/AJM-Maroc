@@ -156,7 +156,13 @@ export function ContactForm({
     )
 
   return (
-    <form action="/api/contact" method="post" noValidate onSubmit={onSubmit} className="grid min-w-0 grid-cols-1 gap-4">
+    <form
+      action="/api/contact"
+      method="post"
+      noValidate
+      onSubmit={onSubmit}
+      className="grid min-w-0 grid-cols-1 gap-4"
+    >
       <input type="hidden" name="locale" value={locale} />
       {/* Pot de miel : invisible pour les humains, ignoré des technologies d’assistance. */}
       <div aria-hidden="true" className="absolute -z-10 size-0 overflow-hidden opacity-0">

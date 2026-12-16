@@ -245,7 +245,6 @@ describe.skipIf(!hasDb)('route /documents/[filename]', () => {
     count.mockRestore()
   })
 
-
   it('lecture anonyme : PDF publié peuplable, brouillon exclu de la médiathèque', async () => {
     const result = await payload.find({
       collection: 'media',
@@ -255,9 +254,16 @@ describe.skipIf(!hasDb)('route /documents/[filename]', () => {
     })
     expect(result.docs.map((doc) => doc.publicFilename)).toEqual([names.large])
     const project = await payload.findByID({
-      collection: 'projects', id: projectId, depth: 2, overrideAccess: false,
+      collection: 'projects',
+      id: projectId,
+      depth: 2,
+      overrideAccess: false,
     })
-    expect(project.attachments?.some((item) => typeof item.file === 'object' && item.file?.publicFilename === names.large)).toBe(true)
+    expect(
+      project.attachments?.some(
+        (item) => typeof item.file === 'object' && item.file?.publicFilename === names.large,
+      ),
+    ).toBe(true)
   })
 
   it('PDF joint seulement à un brouillon → 404', async () => {

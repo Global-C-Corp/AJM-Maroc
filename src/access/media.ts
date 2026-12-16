@@ -23,7 +23,11 @@ function publishedPdfIds(req: PayloadRequest): Promise<number[]> {
     } as const
     const [projects, posts] = await Promise.all([
       req.payload.find({ ...common, collection: 'projects', where: { active: { equals: true } } }),
-      req.payload.find({ ...common, collection: 'posts', where: { status: { equals: 'published' } } }),
+      req.payload.find({
+        ...common,
+        collection: 'posts',
+        where: { status: { equals: 'published' } },
+      }),
     ])
     const ids = new Set<number>()
     for (const doc of [...projects.docs, ...posts.docs]) {

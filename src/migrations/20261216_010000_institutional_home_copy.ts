@@ -24,7 +24,7 @@ const descriptions: ReadonlyArray<readonly [slug: string, previous: string, next
   ],
   [
     'cooperation-academique',
-    'L\'association s\'implique dans des conventions de coopération internationales avec des organisations académiques (universités, instituts, laboratoires, etc.) afin d\'ancrer son objet social dans une démarche académique pérenne.',
+    "L'association s'implique dans des conventions de coopération internationales avec des organisations académiques (universités, instituts, laboratoires, etc.) afin d'ancrer son objet social dans une démarche académique pérenne.",
     'Établissement de conventions de coopération avec des universités, des instituts et des laboratoires de recherche, en vue d’inscrire les missions de l’association dans une démarche scientifique pérenne.',
   ],
   [

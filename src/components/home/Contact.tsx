@@ -83,7 +83,9 @@ export function Contact({
       data-contact-mode={formAvailable ? 'form' : 'direct'}
       className="on-brand bg-brand section-pad text-on-brand"
     >
-      <div className={`page-container grid grid-cols-1 items-start gap-[clamp(32px,6vw,96px)] ${formAvailable || hasEmailFallback ? 'min-[861px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]' : ''}`}>
+      <div
+        className={`page-container grid grid-cols-1 items-start gap-[clamp(32px,6vw,96px)] ${formAvailable || hasEmailFallback ? 'min-[861px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]' : ''}`}
+      >
         <div>
           <h2 id="contact-title" className="text-section">
             {t.contact.heading}
@@ -123,7 +125,7 @@ export function Contact({
             <a
               href={`mailto:${c.email}`}
               dir="ltr"
-              className="mt-4 inline-block max-w-full font-semibold text-brand-strong underline underline-offset-4 [overflow-wrap:anywhere]"
+              className="mt-4 inline-block max-w-full font-semibold [overflow-wrap:anywhere] text-brand-strong underline underline-offset-4"
             >
               {c.email}
             </a>

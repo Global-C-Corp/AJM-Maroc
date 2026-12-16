@@ -146,7 +146,11 @@ export function matchLegacy(pathname: string, searchParams?: URLSearchParams): L
   // Anciennes pages et représentations historiques retrouvées dans les résultats de recherche.
   // Ne pas conserver les paramètres de pagination/filtrage obsolètes.
   if (path === '/en/our-activities/') {
-    return { status: 301, location: newsPath(isPublicLocale('en') ? 'en' : 'fr'), keepSearch: false }
+    return {
+      status: 301,
+      location: newsPath(isPublicLocale('en') ? 'en' : 'fr'),
+      keepSearch: false,
+    }
   }
   if (path === '/embed/' || path === '/en/embed/') {
     const locale = path.startsWith('/en/') && isPublicLocale('en') ? 'en' : 'fr'

@@ -116,7 +116,7 @@ export function PostMeta({
       )}
     >
       {date ? (
-        <div className="inline-flex min-w-0 max-w-full items-center gap-1.5">
+        <div className="inline-flex max-w-full min-w-0 items-center gap-1.5">
           <dt>
             <AJMIcon name="blank-calendar" size={16} label={date.label} />
           </dt>
@@ -126,7 +126,7 @@ export function PostMeta({
         </div>
       ) : null}
       {post.location ? (
-        <div className="inline-flex min-w-0 max-w-full items-center gap-1.5">
+        <div className="inline-flex max-w-full min-w-0 items-center gap-1.5">
           <dt>
             <AJMIcon name="location-pin-3" size={16} label={t.article.location} />
           </dt>
