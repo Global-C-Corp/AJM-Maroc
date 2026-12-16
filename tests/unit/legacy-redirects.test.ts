@@ -195,3 +195,73 @@ describe('proxy', () => {
     expect(location(res)).toBe('/actualites/')
   })
 })
+
+describe('compléments de migration WordPress', () => {
+  it.each([
+    ['/en/our-activities/', '/en/news/'],
+    ['/EN/OUR-ACTIVITIES', '/en/news/'],
+    ['/en/our-activities/?page=2&projet=test', '/en/news/'],
+    ['/embed/', '/'],
+    ['/embed?foo=bar', '/'],
+    ['/en/embed/', '/en/'],
+    ['/fr/noche-de-mimona', '/actualites/noche-de-mimona/'],
+    ['/fr/?p=2874', '/actualites/noche-de-mimona/'],
+    ['/en/?p=3243', '/en/news/noche-de-mimona/'],
+    ['/noche-de-mimona/embed/?utm_source=x', '/actualites/noche-de-mimona/?utm_source=x'],
+    ['/en/noche-de-mimona-2/embed/', '/en/news/noche-de-mimona/'],
+  ])('%s → 301 %s sans 308 intermédiaire', (path, target) => {
+    vi.stubEnv('PUBLIC_LOCALES', 'fr,en')
+    const res = run(path)
+    expect(res.status).toBe(301)
+    expect(location(res)).toBe(target)
+    expect(matchLegacy(new URL(target, 'https://ajm-maroc.org').pathname)).toBeNull()
+  })
+
+  it.each(exportRows.map((row) => [row.id, row.path] as const))(
+    'ID %s : lien court et embed cohérents avec le permalien',
+    (id, path) => {
+      vi.stubEnv('PUBLIC_LOCALES', 'fr,en')
+      const original = matchLegacy(path)
+      expect(original).not.toBeNull()
+      for (const prefix of ['/', '/fr/', '/en/']) {
+        const short = matchLegacy(prefix, new URLSearchParams({ p: String(id) }))
+        expect(short).toEqual(
+          original?.status === 301 ? { ...original, keepSearch: false } : original,
+        )
+      }
+      expect(matchLegacy(`${path}embed/`)).toEqual(original)
+    },
+  )
+
+  it('anglais non public : destination française', () => {
+    vi.stubEnv('PUBLIC_LOCALES', 'fr')
+    expect(location(run('/en/our-activities/'))).toBe('/actualites/')
+    expect(location(run('/en/embed/'))).toBe('/')
+    expect(location(run('/en/?p=3243'))).toBe('/actualites/noche-de-mimona/')
+  })
+
+  it('embed d’un article supprimé : 410 noindex', () => {
+    const res = run('/en/__trashed/embed/')
+    expect(res.status).toBe(410)
+    expect(res.headers.get('x-robots-tag')).toBe('noindex')
+  })
+
+  it.each([
+    '/inconnu/embed/',
+    '/en/inconnu/embed/',
+    '/en/our-activities/inconnu/',
+    '/conditions-generales-d-utilisation-cgu/',
+    '/actualites/noche-de-mimona/embed/',
+    '/en/news/noche-de-mimona/embed/',
+    '/ar/actualites/exemple/feed/',
+    '/he/projets/exemple/feed/',
+  ])('%s : aucune redirection WordPress non justifiée', (path) => {
+    expect(matchLegacy(path)).toBeNull()
+  })
+
+  it('ID inconnu : aucune redirection WordPress', () => {
+    for (const path of ['/', '/fr/', '/en/']) {
+      expect(matchLegacy(path, new URLSearchParams({ p: '999999' }))).toBeNull()
+    }
+  })
+})

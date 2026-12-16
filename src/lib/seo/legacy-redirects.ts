@@ -1,5 +1,5 @@
 import { isPublicLocale } from '@/lib/i18n/public'
-import { newsPath, newsSegment, postPath, projectsSegment } from '@/lib/i18n/routes'
+import { homePath, newsPath, newsSegment, postPath, projectsSegment } from '@/lib/i18n/routes'
 
 /**
  * Anciennes URL WordPress (D-06 §7). Table versionnée, une entrée par ancienne URL, sans chaîne :
@@ -133,18 +133,34 @@ function isLegacyArchive(segments: string[]): boolean {
  */
 export function matchLegacy(pathname: string, searchParams?: URLSearchParams): LegacyMatch | null {
   const lower = pathname.toLowerCase()
-  const path = lower.endsWith('/') ? lower : `${lower}/`
+  const normalized = lower.endsWith('/') ? lower : `${lower}/`
+  // Le préfixe FR est un alias : traiter les anciennes URL avant le 308 du proxy.
+  const path = normalized.startsWith('/fr/') ? normalized.slice(3) : normalized
 
-  // Liens courts WordPress : `/?p=<ID>`.
-  if (path === '/') {
+  // Liens courts WordPress (y compris les variantes localisées) : seuls les ID connus.
+  if (path === '/' || path === '/en/') {
     const p = searchParams?.get('p')
     return p && /^\d+$/.test(p) ? postMatch(Number(p), false) : null
   }
 
-  const id = byPath.get(path)
+  // Anciennes pages et représentations WordPress retrouvées dans les résultats de recherche.
+  // Ne pas conserver les paramètres de pagination/filtrage obsolètes.
+  if (path === '/en/our-activities/') {
+    return { status: 301, location: newsPath(isPublicLocale('en') ? 'en' : 'fr'), keepSearch: false }
+  }
+  if (path === '/embed/' || path === '/en/embed/') {
+    const locale = path.startsWith('/en/') && isPublicLocale('en') ? 'en' : 'fr'
+    return { status: 301, location: homePath(locale), keepSearch: false }
+  }
+
+  // Un embed d'article n'est résolu que si son permalien est dans l'inventaire.
+  const postPermalink = path.endsWith('/embed/') ? path.slice(0, -'embed/'.length) : path
+  const id = byPath.get(postPermalink)
   if (id !== undefined) return postMatch(id, true)
 
   const segments = path.split('/').filter(Boolean)
+  // Aucune ancienne route WordPress AR/HE : laisser les routes modernes au proxy.
+  if (segments[0] === 'ar' || segments[0] === 'he') return null
   const english = segments[0] === 'en'
   if (isLegacyArchive(english ? segments.slice(1) : segments)) {
     const location = english && isPublicLocale('en') ? newsPath('en') : newsPath('fr')
