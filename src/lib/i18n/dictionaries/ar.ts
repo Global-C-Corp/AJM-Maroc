@@ -70,6 +70,9 @@ const ar: Dictionary = {
     empty: 'لا توجد منشورات حاليًا.',
   },
   partners: {
+    logos: 'شعارات الشركاء',
+    previous: 'الشركاء السابقون',
+    next: 'الشركاء التاليون',
     categories: {
       institution: 'المؤسسات العمومية',
       university: 'الجامعات',

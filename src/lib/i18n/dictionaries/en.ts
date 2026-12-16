@@ -71,6 +71,9 @@ const en: Dictionary = {
     empty: 'No publications yet.',
   },
   partners: {
+    logos: 'Partner logos',
+    previous: 'Previous partners',
+    next: 'Next partners',
     categories: {
       institution: 'Public institutions',
       university: 'Universities',
