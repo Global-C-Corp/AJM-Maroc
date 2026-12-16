@@ -99,6 +99,8 @@ const en: Dictionary = {
     phone: 'Phone',
     email: 'Email',
     formHeading: 'Write to AJM',
+    deliveryPending:
+      'Sending through this form is not yet available. Please use our contact details instead.',
     name: 'Name',
     emailField: 'Email',
     subject: 'Subject',

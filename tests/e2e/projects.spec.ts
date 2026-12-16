@@ -81,14 +81,9 @@ test('page projet : le CTA pré-remplit le formulaire de contact (D15)', async (
   await page.locator('#participer').getByRole('link', { name: 'Proposer un partenariat' }).click()
   await expect(page).toHaveURL(/\/\?sujet=partnership&projet=jewish-days#contact$/)
   const contact = page.locator('#contact')
-  if ((await contact.getAttribute('data-contact-mode')) === 'form') {
-    await expect(page.locator('#contact-subject')).toHaveValue('partnership')
-    await expect(page.locator('#contact-message')).toHaveValue(/^Projet : Jewish Days/)
-  } else {
-    await expect(contact).toHaveAttribute('data-contact-mode', 'direct')
-    await expect(contact.locator('form')).toHaveCount(0)
-    await expect(contact.locator('a[href^="mailto:"]').first()).toBeVisible()
-  }
+  await expect(contact.locator('form')).toBeVisible()
+  await expect(page.locator('#contact-subject')).toHaveValue('partnership')
+  await expect(page.locator('#contact-message')).toHaveValue(/^Projet : Jewish Days/)
 })
 
 test('langue non relue ou projet inconnu → 404', async ({ page }) => {

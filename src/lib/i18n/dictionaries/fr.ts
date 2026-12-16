@@ -103,6 +103,8 @@ const fr = {
     phone: 'Téléphone',
     email: 'E-mail',
     formHeading: 'Écrire à l’AJM',
+    deliveryPending:
+      'L’envoi via ce formulaire n’est pas encore disponible. Utilisez nos coordonnées pour nous contacter.',
     name: 'Nom et prénom',
     emailField: 'Adresse électronique',
     subject: 'Objet de la demande',
