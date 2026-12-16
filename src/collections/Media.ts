@@ -1,6 +1,7 @@
 import { APIError, type CollectionConfig, type Field } from 'payload'
 
-import { anyone, authenticated, authenticatedField } from '@/access'
+import { authenticated, authenticatedField } from '@/access'
+import { publicMediaRead } from '@/access/media'
 import { translationFields } from '@/fields/translationStatus'
 import {
   mediaBeforeDelete,
@@ -194,7 +195,7 @@ export const Media: CollectionConfig = {
     defaultColumns: ['filename', 'alt', 'publicFilename', 'mimeType', 'filesize', 'usage'],
   },
   access: {
-    read: anyone,
+    read: publicMediaRead,
     create: authenticated,
     update: authenticated,
     delete: authenticated,

@@ -245,6 +245,21 @@ describe.skipIf(!hasDb)('route /documents/[filename]', () => {
     count.mockRestore()
   })
 
+
+  it('lecture anonyme : PDF publié peuplable, brouillon exclu de la médiathèque', async () => {
+    const result = await payload.find({
+      collection: 'media',
+      where: { publicFilename: { in: [names.large, names.draft] } },
+      depth: 0,
+      overrideAccess: false,
+    })
+    expect(result.docs.map((doc) => doc.publicFilename)).toEqual([names.large])
+    const project = await payload.findByID({
+      collection: 'projects', id: projectId, depth: 2, overrideAccess: false,
+    })
+    expect(project.attachments?.some((item) => typeof item.file === 'object' && item.file?.publicFilename === names.large)).toBe(true)
+  })
+
   it('PDF joint seulement à un brouillon → 404', async () => {
     expect((await call('GET', `/documents/${names.draft}`)).status).toBe(404)
   })

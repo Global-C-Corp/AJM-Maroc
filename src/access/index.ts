@@ -20,3 +20,14 @@ export function isAdminUser(user: unknown): boolean {
 }
 
 export const adminField: FieldAccess = ({ req }) => isAdminUser(req.user)
+
+/** Gestion des comptes : administrateur uniquement. */
+export const administrators: Access = ({ req }) => isAdminUser(req.user)
+
+/** Un rédacteur ne peut modifier que son propre compte, y compris via une requête en masse. */
+export const adminOrSelf: Access = ({ req, id }) => {
+  if (isAdminUser(req.user)) return true
+  if (!req.user) return false
+  if (id !== undefined && id !== null) return String(id) === String(req.user.id)
+  return { id: { equals: req.user.id } }
+}
