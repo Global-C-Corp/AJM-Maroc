@@ -1,0 +1,282 @@
+[
+  {
+    "id": 1973,
+    "date": "2022-03-06",
+    "path": "/2021-2022-cooperation-universitaire-internationale/",
+    "empty": false,
+    "english": false,
+    "target": "/actualites/2021-2022-cooperation-universitaire-internationale/"
+  },
+  {
+    "id": 1987,
+    "date": "2022-03-06",
+    "path": "/2021-partenariat-avec-le-ministere-de-leducation-nationale-au-maroc/",
+    "empty": false,
+    "english": false,
+    "target": "/actualites/2021-partenariat-avec-le-ministere-de-leducation-nationale-au-maroc/"
+  },
+  {
+    "id": 1992,
+    "date": "2022-03-06",
+    "path": "/2019-le-maroc-en-mouvement-almeria/",
+    "empty": false,
+    "english": false,
+    "target": "/actualites/2019-le-maroc-en-mouvement-almeria/"
+  },
+  {
+    "id": 2001,
+    "date": "2022-03-06",
+    "path": "/2019-le-maroc-en-mouvement-londres/",
+    "empty": false,
+    "english": false,
+    "target": "/actualites/2019-le-maroc-en-mouvement-londres/"
+  },
+  {
+    "id": 2008,
+    "date": "2022-03-06",
+    "path": "/2018-le-maroc-en-mouvement-seville/",
+    "empty": false,
+    "english": false,
+    "target": "/actualites/2018-le-maroc-en-mouvement-seville/"
+  },
+  {
+    "id": 2014,
+    "date": "2022-03-06",
+    "path": "/juin-2018-le-maroc-aujourdhui-et-demain/",
+    "empty": false,
+    "english": false,
+    "target": "/actualites/juin-2018-le-maroc-aujourdhui-et-demain/"
+  },
+  {
+    "id": 2022,
+    "date": "2022-03-07",
+    "path": "/2017-le-maroc-en-mouvement-montreal/",
+    "empty": false,
+    "english": false,
+    "target": "/actualites/2017-le-maroc-en-mouvement-montreal/"
+  },
+  {
+    "id": 2042,
+    "date": "2022-03-07",
+    "path": "/juin-2016-le-maroc-aujourdhui-et-demain/",
+    "empty": false,
+    "english": false,
+    "target": "/actualites/juin-2016-le-maroc-aujourdhui-et-demain/"
+  },
+  {
+    "id": 2285,
+    "date": "2022-03-15",
+    "path": "/jewish-days-of-tangier/",
+    "empty": false,
+    "english": false,
+    "target": "/actualites/jewish-days-of-tangier/"
+  },
+  {
+    "id": 2623,
+    "date": "2023-11-17",
+    "path": "/lycee-andre-malraux-visite-le-patrimoine-judeomarocain/",
+    "empty": false,
+    "english": false,
+    "target": "/actualites/lycee-andre-malraux-visite-le-patrimoine-judeomarocain/"
+  },
+  {
+    "id": 2737,
+    "date": "2023-11-19",
+    "path": "/un-seminaire-diplomant-de-formation-le-judaisme-marocain-histoire-et-culture-au-profit-des-guides-touristiques-de-marrakech/",
+    "empty": false,
+    "english": false,
+    "target": "/actualites/un-seminaire-diplomant-de-formation-le-judaisme-marocain-histoire-et-culture-au-profit-des-guides-touristiques-de-marrakech/"
+  },
+  {
+    "id": 2858,
+    "date": "2023-11-26",
+    "path": "/seminaire-de-formation/",
+    "empty": false,
+    "english": false,
+    "target": "/actualites/seminaire-de-formation/"
+  },
+  {
+    "id": 2874,
+    "date": "2023-11-26",
+    "path": "/noche-de-mimona/",
+    "empty": false,
+    "english": false,
+    "target": "/actualites/noche-de-mimona/"
+  },
+  {
+    "id": 2896,
+    "date": "2024-03-09",
+    "path": "/la-3e-edition-des-jewish-days-of-tangier-2023/",
+    "empty": false,
+    "english": false,
+    "target": "/actualites/la-3e-edition-des-jewish-days-of-tangier-2023/"
+  },
+  {
+    "id": 2901,
+    "date": "2024-03-09",
+    "path": "/journees-juives-dagadir/",
+    "empty": false,
+    "english": false,
+    "target": "/actualites/journees-juives-dagadir/"
+  },
+  {
+    "id": 3212,
+    "date": "2024-03-09",
+    "path": "/en/discover-the-agadir-jewish-days-to-celebrate-amazigh-judeo-moroccan-culture/",
+    "empty": false,
+    "english": true,
+    "target": "/en/news/journees-juives-dagadir/"
+  },
+  {
+    "id": 3218,
+    "date": "2024-03-09",
+    "path": "/en/the-3rd-jewish-days-of-tangier-2023/",
+    "empty": false,
+    "english": true,
+    "target": "/en/news/la-3e-edition-des-jewish-days-of-tangier-2023/"
+  },
+  {
+    "id": 3230,
+    "date": "2023-11-26",
+    "path": "/en/the-a-j-m-strengthens-the-transmission-of-moroccan-jewish-culture-through-a-three-day-training-seminar-in-tangiers-and-asilah/",
+    "empty": false,
+    "english": true,
+    "target": "/en/news/seminaire-de-formation/"
+  },
+  {
+    "id": 3243,
+    "date": "2023-11-26",
+    "path": "/en/noche-de-mimona-2/",
+    "empty": false,
+    "english": true,
+    "target": "/en/news/noche-de-mimona/"
+  },
+  {
+    "id": 3251,
+    "date": "2023-11-19",
+    "path": "/en/a-training-seminar-leading-to-a-diploma-in-moroccan-judaism-history-and-culture-for-tourist-guides-in-marrakech/",
+    "empty": false,
+    "english": true,
+    "target": "/en/news/un-seminaire-diplomant-de-formation-le-judaisme-marocain-histoire-et-culture-au-profit-des-guides-touristiques-de-marrakech/"
+  },
+  {
+    "id": 3256,
+    "date": "2023-11-17",
+    "path": "/en/__trashed/",
+    "empty": false,
+    "english": true,
+    "target": null
+  },
+  {
+    "id": 3263,
+    "date": "2022-03-15",
+    "path": "/en/jewish-days-of-tangier-tangier-10-11-and-12-march-20221/",
+    "empty": false,
+    "english": true,
+    "target": "/en/news/jewish-days-of-tangier/"
+  },
+  {
+    "id": 3268,
+    "date": "2022-03-07",
+    "path": "/en/june-2016-morocco-today-and-tomorrow/",
+    "empty": false,
+    "english": true,
+    "target": "/en/news/juin-2016-le-maroc-aujourdhui-et-demain/"
+  },
+  {
+    "id": 3275,
+    "date": "2022-03-07",
+    "path": "/en/2017-morocco-on-the-move-montreal/",
+    "empty": false,
+    "english": true,
+    "target": "/en/news/2017-le-maroc-en-mouvement-montreal/"
+  },
+  {
+    "id": 3287,
+    "date": "2022-03-06",
+    "path": "/en/june-2018-morocco-today-and-tomorrow/",
+    "empty": false,
+    "english": true,
+    "target": "/en/news/juin-2018-le-maroc-aujourdhui-et-demain/"
+  },
+  {
+    "id": 3302,
+    "date": "2022-03-06",
+    "path": "/en/2019-morocco-on-the-move-london/",
+    "empty": true,
+    "english": true,
+    "target": null
+  },
+  {
+    "id": 3307,
+    "date": "2022-03-06",
+    "path": "/en/2019-morocco-on-the-move-almeria/",
+    "empty": false,
+    "english": true,
+    "target": "/en/news/2019-le-maroc-en-mouvement-almeria/"
+  },
+  {
+    "id": 3316,
+    "date": "2022-03-06",
+    "path": "/en/2021-partnership-with-the-moroccan-ministry-of-education/",
+    "empty": false,
+    "english": true,
+    "target": "/en/news/2021-partenariat-avec-le-ministere-de-leducation-nationale-au-maroc/"
+  },
+  {
+    "id": 3321,
+    "date": "2022-03-06",
+    "path": "/en/2021-2022-international-university-cooperation/",
+    "empty": false,
+    "english": true,
+    "target": "/en/news/2021-2022-cooperation-universitaire-internationale/"
+  },
+  {
+    "id": 4354,
+    "date": "2024-10-21",
+    "path": "/en/2019-morocco-on-the-move-almeria-2/",
+    "empty": true,
+    "english": true,
+    "target": null
+  },
+  {
+    "id": 4542,
+    "date": "2024-10-29",
+    "path": "/el-boustane-sepharadi/",
+    "empty": false,
+    "english": false,
+    "target": "/actualites/el-boustane-sepharadi/"
+  },
+  {
+    "id": 4646,
+    "date": "2024-11-27",
+    "path": "/des-etudiants-americains-simmergent-dans-la-culture-juive-marocaine/",
+    "empty": false,
+    "english": false,
+    "target": "/actualites/des-etudiants-americains-simmergent-dans-la-culture-juive-marocaine/"
+  },
+  {
+    "id": 4679,
+    "date": "2024-11-27",
+    "path": "/en/american-students-immerse-themselves-in-moroccan-jewish-culture/",
+    "empty": false,
+    "english": true,
+    "target": "/en/news/des-etudiants-americains-simmergent-dans-la-culture-juive-marocaine/"
+  },
+  {
+    "id": 5000,
+    "date": "2026-02-26",
+    "path": "/renovation-de-la-synagogue-de-gourrama/",
+    "empty": false,
+    "english": false,
+    "target": "/actualites/renovation-de-la-synagogue-de-gourrama/"
+  },
+  {
+    "id": 5031,
+    "date": "2026-02-26",
+    "path": "/en/renovation-of-the-gourrama-synagogue-first-phase-completed-a-call-to-remember/",
+    "empty": false,
+    "english": true,
+    "target": "/en/news/renovation-de-la-synagogue-de-gourrama/"
+  }
+]

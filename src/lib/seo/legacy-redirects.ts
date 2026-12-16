@@ -2,11 +2,11 @@ import { isPublicLocale } from '@/lib/i18n/public'
 import { homePath, newsPath, newsSegment, postPath, projectsSegment } from '@/lib/i18n/routes'
 
 /**
- * Anciennes URL WordPress (D-06 §7). Table versionnée, une entrée par ancienne URL, sans chaîne :
+ * Anciens permaliens publics (D-06 §7). Table versionnée, une entrée par ancienne URL, sans chaîne :
  * chaque cible est une URL finale (barre finale comprise).
  *
- * Source : `docs/migration/wordpress-export.csv` (export des 35 articles : 18 FR, 17 EN). Le test
- * `tests/unit/legacy-redirects.test.ts` parcourt tout l’export et vérifie statut et destination.
+ * Source : `tests/fixtures/legacy-permalinks.json` (35 permaliens : 18 FR, 17 EN). Le test
+ * `tests/unit/legacy-redirects.test.ts` parcourt tout l’inventaire et vérifie statut et destination.
  */
 
 /** Articles FR (§7.1) : même slug sous `/actualites/`. */
@@ -115,7 +115,7 @@ const ARCHIVE_PREFIXES = new Set(['category', 'tag', 'author'])
 const YEAR = /^(201[6-9]|202[0-6])$/
 
 /**
- * Archives WordPress (§7.3) : catégories (dont « Non classé »), étiquettes, auteurs, archives
+ * Archives historiques (§7.3) : catégories (dont « Non classé »), étiquettes, auteurs, archives
  * datées 2016–2026, flux, pagination `/page/<n>/` → archive des actualités. Non reproduites.
  */
 function isLegacyArchive(segments: string[]): boolean {
@@ -137,13 +137,13 @@ export function matchLegacy(pathname: string, searchParams?: URLSearchParams): L
   // Le préfixe FR est un alias : traiter les anciennes URL avant le 308 du proxy.
   const path = normalized.startsWith('/fr/') ? normalized.slice(3) : normalized
 
-  // Liens courts WordPress (y compris les variantes localisées) : seuls les ID connus.
+  // Liens courts historiques (y compris les variantes localisées) : seuls les ID connus.
   if (path === '/' || path === '/en/') {
     const p = searchParams?.get('p')
     return p && /^\d+$/.test(p) ? postMatch(Number(p), false) : null
   }
 
-  // Anciennes pages et représentations WordPress retrouvées dans les résultats de recherche.
+  // Anciennes pages et représentations historiques retrouvées dans les résultats de recherche.
   // Ne pas conserver les paramètres de pagination/filtrage obsolètes.
   if (path === '/en/our-activities/') {
     return { status: 301, location: newsPath(isPublicLocale('en') ? 'en' : 'fr'), keepSearch: false }
@@ -159,7 +159,7 @@ export function matchLegacy(pathname: string, searchParams?: URLSearchParams): L
   if (id !== undefined) return postMatch(id, true)
 
   const segments = path.split('/').filter(Boolean)
-  // Aucune ancienne route WordPress AR/HE : laisser les routes modernes au proxy.
+  // Aucune ancienne route historiques AR/HE : laisser les routes modernes au proxy.
   if (segments[0] === 'ar' || segments[0] === 'he') return null
   const english = segments[0] === 'en'
   if (isLegacyArchive(english ? segments.slice(1) : segments)) {
