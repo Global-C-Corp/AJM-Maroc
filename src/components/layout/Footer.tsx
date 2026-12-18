@@ -51,11 +51,7 @@ export function Footer({ locale, alternates, shownLocales, settings, sections }:
               aria-label={t.common.homeLabel}
               className="inline-flex rounded-md"
             >
-              <Logo
-                logo={settings.organizationLogo}
-                organizationName={settings.organizationName}
-                showName={false}
-              />
+              <Logo variant="full" />
             </Link>
             <p className="mt-3.5 max-w-[38ch] text-body-s text-blue-ribbon-200">
               {t.footer.tagline}

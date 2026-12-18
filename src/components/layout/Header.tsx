@@ -25,7 +25,7 @@ type Props = {
  * En-tête dans le bandeau bleu de marque (maquettes) : il se prolonge dans le hero de chaque page.
  * Non collant : seul le filtre des actualités reste visible au défilement.
  */
-export function Header({ locale, alternates, shownLocales, settings, current, sections }: Props) {
+export function Header({ locale, alternates, shownLocales, current, sections }: Props) {
   const t = getDictionary(locale)
   const items: NavItem[] = [
     { key: 'association', href: homeAnchor(locale, 'association'), label: t.nav.association },
@@ -46,7 +46,7 @@ export function Header({ locale, alternates, shownLocales, settings, current, se
         {/* Nom accessible = texte visible du logo, précédé de « Accueil » (WCAG 2.5.3). */}
         <Link href={homePath(locale)} className="rounded-md">
           <span className="visually-hidden">{t.nav.home} — </span>
-          <Logo logo={settings.organizationLogo} organizationName={settings.organizationName} />
+          <Logo variant="compact" />
         </Link>
 
         <nav aria-label={t.nav.label} className="hidden lg:block">
