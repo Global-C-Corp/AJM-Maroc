@@ -83,11 +83,14 @@ const facebook: EmbedProvider = {
   toEmbedUrl(url) {
     const host = url.hostname.replace(/^(www|m|web)\./, '')
     if (host !== 'facebook.com') return null
-    const path = url.pathname
-    const isVideo = /^\/[^/]+\/videos\/(?:[^/]+\/)?\d+\/?$/.test(path) || path === '/video.php'
+    let path = url.pathname
+    // Forme canonique avec un slug de texte : /<page>/posts/<slug>/<id>/ → /<page>/posts/<id>
+    const post = path.match(/^\/([\w.-]+)\/posts\/(?:[^/]+\/)?([\w.-]+)\/?$/)
+    if (post) path = `/${post[1]}/posts/${post[2]}`
+    const isVideo = /^\/[\w.-]+\/videos\/(?:[^/]+\/)?\d+\/?$/.test(path) || path === '/video.php'
     const isPost =
-      /^\/[^/]+\/posts\/[\w.-]+\/?$/.test(path) ||
-      /^\/[^/]+\/photos\/[\w./-]+$/.test(path) ||
+      Boolean(post) ||
+      /^\/[\w.-]+\/photos\/[\w./-]+$/.test(path) ||
       /^\/photos?\/[\w./-]+$/.test(path) ||
       path === '/permalink.php' ||
       path === '/photo.php'

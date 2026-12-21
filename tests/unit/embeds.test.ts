@@ -37,6 +37,14 @@ describe('resolveEmbed', () => {
     expect(
       resolveEmbed('https://m.facebook.com/permalink.php?story_fbid=123&id=456&ref=share')?.src,
     ).toContain(encodeURIComponent('https://www.facebook.com/permalink.php?story_fbid=123&id=456'))
+    // URL canonique avec slug arabe encodé (forme renvoyée par Facebook) → id seul
+    expect(
+      resolveEmbed(
+        'https://web.facebook.com/AmzaziSaaidOfficiel/posts/%D8%A7%D8%B3%D8%AA%D9%82%D8%A8%D9%84%D8%AA-22/1344590699257708/',
+      )?.src,
+    ).toContain(
+      encodeURIComponent('https://www.facebook.com/AmzaziSaaidOfficiel/posts/1344590699257708'),
+    )
     expect(resolveEmbed('https://www.facebook.com/AJMaroc/videos/1234567890/')?.src).toContain(
       'https://www.facebook.com/plugins/video.php?href=',
     )
