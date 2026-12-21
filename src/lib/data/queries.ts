@@ -15,7 +15,7 @@ import { getPayloadClient } from './payload'
  * données (ex. renommage de slugs en SQL, sans hook ni `revalidateTag`) rend les entrées
  * existantes invalides — le cache de données peut survivre à un déploiement.
  */
-const CACHE_VERSION = 'd07-4'
+const CACHE_VERSION = 'd07-5'
 
 /**
  * Archive paginée (D11) : la page 1 montre 1 carte mise en avant + 9 cartes (3 × 3), les pages
