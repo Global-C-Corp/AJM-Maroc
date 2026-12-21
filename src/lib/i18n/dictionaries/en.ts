@@ -132,7 +132,7 @@ const en: Dictionary = {
   },
   footer: {
     tagline:
-      'Les Amis du Judaïsme Marocain association. Preservation and promotion of Judeo-Moroccan heritage since 2016.',
+      'A non-profit association founded in 2016, dedicated to preserving and promoting Moroccan Jewish heritage and to promoting Judeo-Moroccan culture in Morocco and internationally.',
     addressHeading: 'Contact details',
     languagesHeading: 'Languages',
     contactHeading: 'Contact',
