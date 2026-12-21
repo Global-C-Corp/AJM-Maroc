@@ -178,8 +178,6 @@ export default async function ArticlePage({ params }: { params: Params }) {
     ? formatDateRange(post.eventStart, post.eventEnd, locale)
     : null
   const published = formatDate(post.publishedAt, locale)
-  const translation = locale === 'fr' ? null : post.translations?.[locale]
-  const machineTranslated = Boolean(translation && !translation.manual)
   const publisher = post.publisher || settings.defaultPublisher || settings.organizationName
   const otherLocales = available.filter((l) => l !== locale)
   const projectCount = project ? (stats.byProject[project.id] ?? 0) : 0
@@ -328,20 +326,6 @@ export default async function ArticlePage({ params }: { params: Params }) {
                         </Link>
                       </span>
                     ))}
-                  </p>
-                ) : null}
-                {machineTranslated ? (
-                  <p className="icons-on-brand mt-5 flex max-w-3xl flex-wrap items-center gap-x-2 gap-y-1 rounded-md bg-white/12 px-4 py-3 text-body-s">
-                    <AJMIcon name="dictionary-language-book" size={20} />
-                    <span>{t.article.machineTranslated}</span>
-                    <Link
-                      href={postPath('fr', post.slug)}
-                      hrefLang="fr"
-                      className="font-semibold text-white underline underline-offset-[3px]"
-                    >
-                      {t.article.readOriginal}
-                      <span className="visually-hidden"> ({localeMeta.fr.nativeName})</span>
-                    </Link>
                   </p>
                 ) : null}
               </div>

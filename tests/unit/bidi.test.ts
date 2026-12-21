@@ -8,7 +8,9 @@ describe('isolateLtr', () => {
       'Nacima Kerouad ',
       { ltr: '+212 6 46 73 04 06' },
     ])
-    expect(isolateLtr('Myriam Mesmoudi + 212 6 64 47 53 47 ؛ jewishdaysoftangier@gmail.com')).toEqual([
+    expect(
+      isolateLtr('Myriam Mesmoudi + 212 6 64 47 53 47 ؛ jewishdaysoftangier@gmail.com'),
+    ).toEqual([
       'Myriam Mesmoudi ',
       { ltr: '+ 212 6 64 47 53 47' },
       ' ؛ ',

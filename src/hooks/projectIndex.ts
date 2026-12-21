@@ -181,11 +181,7 @@ const sameResult = (doc: Doc, result: StoredCompleteness) => {
 export async function recomputeProjectIndex(
   payload: Payload,
   projectId: Id,
-  {
-    except,
-    only,
-    req,
-  }: { except?: Locale; only?: readonly Locale[]; req?: PayloadRequest } = {},
+  { except, only, req }: { except?: Locale; only?: readonly Locale[]; req?: PayloadRequest } = {},
 ): Promise<void> {
   for (const locale of only ?? locales) {
     if (locale === except) continue

@@ -68,7 +68,12 @@ export const associationAxes: Array<{
 }> = [
   {
     icon: 'home-2',
-    title: { fr: 'Patrimoine matériel', en: 'Tangible heritage', ar: 'التراث المادي', he: 'מורשת מוחשית' },
+    title: {
+      fr: 'Patrimoine matériel',
+      en: 'Tangible heritage',
+      ar: 'التراث المادي',
+      he: 'מורשת מוחשית',
+    },
     text: {
       fr: 'Sauvegarde, réhabilitation et valorisation des sites, édifices et biens patrimoniaux liés à la présence juive au Maroc.',
       en: 'Preserving, rehabilitating and promoting sites, buildings and heritage assets connected to the Jewish presence in Morocco.',
@@ -78,7 +83,12 @@ export const associationAxes: Array<{
   },
   {
     icon: 'music-note-circle',
-    title: { fr: 'Patrimoine immatériel', en: 'Intangible heritage', ar: 'التراث غير المادي', he: 'מורשת בלתי מוחשית' },
+    title: {
+      fr: 'Patrimoine immatériel',
+      en: 'Intangible heritage',
+      ar: 'التراث غير المادي',
+      he: 'מורשת בלתי מוחשית',
+    },
     text: {
       fr: 'Documentation et valorisation des pratiques culturelles, traditions, langues et expressions artistiques du judaïsme marocain.',
       en: 'Documenting and promoting the cultural practices, traditions, languages and artistic expressions of Moroccan Judaism.',
@@ -98,7 +108,12 @@ export const associationAxes: Array<{
   },
   {
     icon: 'feather-pen',
-    title: { fr: 'Recherche et publications', en: 'Research and publications', ar: 'البحث والمنشورات', he: 'מחקר ופרסומים' },
+    title: {
+      fr: 'Recherche et publications',
+      en: 'Research and publications',
+      ar: 'البحث والمنشورات',
+      he: 'מחקר ופרסומים',
+    },
     text: {
       fr: 'Contribution à la production et à la diffusion de connaissances sur l’histoire et la culture judéo-marocaines.',
       en: 'Contributing to the production and dissemination of knowledge about Moroccan Jewish history and culture.',
@@ -108,7 +123,12 @@ export const associationAxes: Array<{
   },
   {
     icon: 'earth-1',
-    title: { fr: 'Relations internationales', en: 'International relations', ar: 'العلاقات الدولية', he: 'יחסים בינלאומיים' },
+    title: {
+      fr: 'Relations internationales',
+      en: 'International relations',
+      ar: 'العلاقات الدولية',
+      he: 'יחסים בינלאומיים',
+    },
     text: {
       fr: 'Développement de partenariats et de coopérations avec les institutions et organisations nationales et internationales.',
       en: 'Developing partnerships and cooperation with national and international institutions and organisations.',

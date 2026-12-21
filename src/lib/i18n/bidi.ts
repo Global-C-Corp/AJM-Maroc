@@ -2,8 +2,7 @@
  * Coordonnées à isoler en LTR dans un texte RTL : e-mail, URL, numéro de téléphone
  * international. Sans isolation, l’algorithme bidi peut déplacer le « + » ou inverser des groupes.
  */
-const LTR_TOKEN =
-  /([\w.+-]+@[\w-]+(?:\.[\w-]+)+|https?:\/\/[^\s<>"«»]+|\+ ?\d[\d\s().-]{5,}\d)/g
+const LTR_TOKEN = /([\w.+-]+@[\w-]+(?:\.[\w-]+)+|https?:\/\/[^\s<>"«»]+|\+ ?\d[\d\s().-]{5,}\d)/g
 
 export type BidiPart = string | { ltr: string }
 
