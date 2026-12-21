@@ -81,6 +81,12 @@ const en: Dictionary = {
       community: 'Communities',
       other: 'Other partners',
     },
+    categoryDescriptions: {
+      institution: 'Ministries and public bodies that support our work.',
+      university: 'Universities involved in our research and training.',
+      foundation: 'Foundations that fund and co-organise our projects.',
+      community: 'Jewish communities who keep the heritage alive with us.',
+    },
     intro:
       'AJM’s projects are built with institutions, universities, foundations and communities, in Morocco and abroad.',
     heading: 'Partners',

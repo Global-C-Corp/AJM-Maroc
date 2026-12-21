@@ -1,0 +1,19 @@
+{
+  "id": 3,
+  "slug": "jewish-days",
+  "fields": {
+    "name": "Jewish Days",
+    "description": "برمجة سنوية لتظاهرات ثقافية في مدن مختلفة من المملكة، تجمع بين المحاضرات والمعارض والحفلات الموسيقية والعروض السينمائية وزيارات المواقع التراثية.",
+    "definition": null,
+    "familyLabel": "سلسلة فعاليات",
+    "factsFrequency": null,
+    "factsAudience": null,
+    "factsProgramme": null,
+    "courseDetailsLevel": null,
+    "courseDetailsSchedule": null,
+    "seoMetaTitle": "Jewish Days: الثقافة والتراث اليهودي في المغرب | AJM",
+    "seoMetaDescription": "تقترح تظاهرة Jewish Days محاضرات ومعارض وحفلات موسيقية وعروضاً سينمائية وزيارات للتعريف بالتراث اليهودي في مدن المغرب."
+  },
+  "body": [],
+  "arrays": {}
+}

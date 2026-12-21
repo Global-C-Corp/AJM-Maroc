@@ -1,0 +1,66 @@
+{
+  "id": 6,
+  "slug": "projets-educatifs",
+  "fields": {
+    "name": "Coopération pour projets éducatifs",
+    "description": "Contribution à l’intégration de la culture judéo-marocaine dans les programmes scolaires, en collaboration avec le ministère de l’Éducation nationale, et organisation d’activités pédagogiques et de séminaires de formation.",
+    "definition": "La Coopération pour projets éducatifs est le programme de l’Association Les Amis du Judaïsme Marocain (AJM) consacré à la transmission de la culture judéo-marocaine dans le champ éducatif. AJM travaille avec les institutions, les établissements scolaires et les professionnels de la médiation pour intégrer cette histoire dans les apprentissages, les visites et les formations.",
+    "familyLabel": "Programme",
+    "factsFrequency": null,
+    "factsAudience": "Élèves, enseignants, professionnels de la médiation et du tourisme",
+    "factsProgramme": null,
+    "courseDetailsLevel": null,
+    "courseDetailsSchedule": null,
+    "seoMetaTitle": "Projets éducatifs : transmettre le judaïsme marocain | AJM",
+    "seoMetaDescription": "AJM développe des projets éducatifs, visites et formations pour transmettre l’histoire et la culture judéo-marocaines aux élèves, enseignants et médiateurs."
+  },
+  "body": [
+    "Quel est le rôle d’AJM dans les projets éducatifs ?",
+    "AJM développe des actions éducatives pour inscrire la culture judéo-marocaine dans la transmission de l’histoire nationale. Le programme associe coopération institutionnelle, visites pédagogiques, rencontres et formations destinées aux personnes qui enseignent, expliquent ou transmettent ce patrimoine.",
+    "AJM collabore avec le Ministère de l’Éducation nationale pour l’introduction d’éléments de la culture judéo-marocaine dans les programmes officiels.",
+    "Quelles actions sont menées ?",
+    "En 2021, AJM a engagé une coopération avec l’Éducation nationale. En juin 2023, le lycée André-Malraux a participé à une visite consacrée au patrimoine judéo-marocain. AJM organise également des formations pour les professionnels de la médiation et du tourisme.",
+    "La formation des guides touristiques",
+    "En août 2023, AJM a organisé à Marrakech une formation consacrée à l’histoire du judaïsme marocain au profit de quinze guides touristiques. Cette action renforce la qualité de la transmission du patrimoine auprès des visiteurs et des publics qui découvrent les lieux de mémoire juifs du Maroc.",
+    "Pourquoi agir dans l’éducation ?",
+    "La transmission du patrimoine passe par celles et ceux qui le racontent au quotidien. En travaillant avec les enseignants, les établissements scolaires, les guides et les médiateurs, AJM contribue à inscrire la culture judéo-marocaine dans une connaissance partagée de l’histoire du Maroc."
+  ],
+  "arrays": {
+    "milestones": {
+      "xl_pe_m1": {
+        "title": "Coopération avec l’Éducation nationale",
+        "summary": null,
+        "place": "Maroc"
+      },
+      "xl_pe_m2": {
+        "title": "Visite du lycée André-Malraux",
+        "summary": null,
+        "place": null
+      },
+      "xl_pe_m3": {
+        "title": "Formation de guides touristiques",
+        "summary": "Quinze guides ont été formés à l’histoire du judaïsme marocain.",
+        "place": "Marrakech"
+      }
+    },
+    "keyFigures": {
+      "xl_pe_k1": {
+        "label": "Guides de Marrakech formés"
+      }
+    },
+    "sources": {
+      "xl_pe_s1": {
+        "title": "Marrakech : quinze guides de tourisme formés sur l’histoire du judaïsme marocain"
+      },
+      "xl_pe_s2": {
+        "title": "Marrakech : séminaire de formation au profit des guides touristiques sur le judaïsme marocain"
+      }
+    },
+    "partners": {
+      "xl_pe_partner_1": {
+        "role": "Coopération institutionnelle",
+        "period": null
+      }
+    }
+  }
+}

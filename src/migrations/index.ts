@@ -10,6 +10,7 @@ import * as migration_20261214_124720_documents_pdf_file_nullable from './202612
 import * as migration_20261214_131417_documents_pdf_generated_thumbnail from './20261214_131417_documents_pdf_generated_thumbnail'
 import * as migration_20261216_010000_institutional_home_copy from './20261216_010000_institutional_home_copy'
 import * as migration_20261221_173622_localize_display_texts from './20261221_173622_localize_display_texts'
+import * as migration_20261221_180000_ar_he_editorial_translations from './20261221_180000_ar_he_editorial_translations'
 
 export const migrations = [
   {
@@ -71,5 +72,10 @@ export const migrations = [
     up: migration_20261221_173622_localize_display_texts.up,
     down: migration_20261221_173622_localize_display_texts.down,
     name: '20261221_173622_localize_display_texts',
+  },
+  {
+    up: migration_20261221_180000_ar_he_editorial_translations.up,
+    down: migration_20261221_180000_ar_he_editorial_translations.down,
+    name: '20261221_180000_ar_he_editorial_translations',
   },
 ]

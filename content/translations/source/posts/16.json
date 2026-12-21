@@ -1,0 +1,43 @@
+{
+  "id": 16,
+  "slug": "el-boustane-sepharadi",
+  "fields": {
+    "title": "Spectacle Musical El Boustane Sepharadi",
+    "excerpt": "L’AJM présente El Boustane Sepharadi, spectacle musical du Théâtre National Habima, les 30 novembre et 1er décembre 2023 au Théâtre Mohammed V de Rabat, autour de la culture sépharade.",
+    "location": "Théâtre Mohammed V, Rabat",
+    "credits": null,
+    "seoMetaTitle": "El Boustane Sepharadi : spectacle musical à Rabat",
+    "seoMetaDescription": "El Boustane Sepharadi, spectacle du Théâtre National Habima, est présenté à Rabat les 30 novembre et 1er décembre 2023.",
+    "ogTitle": "El Boustane Sepharadi : spectacle musical à Rabat",
+    "ogDescription": "El Boustane Sepharadi, spectacle du Théâtre National Habima, est présenté à Rabat les 30 novembre et 1er décembre 2023."
+  },
+  "richContent": [
+    "<x id=\"0\">🎭 Résumé de l'Événement :</x><x id=\"1\"> Spectacle Musical El Boustane Sepharadi</x>",
+    "<x id=\"0\">🏛️ Présenté par :</x><x id=\"1\"> Association des Amis du Judaïsme Marocain (AJM)</x>",
+    "<x id=\"0\">🗓️ Dates de représentation :</x><x id=\"1\"> 30 novembre et 1er décembre 2023</x>",
+    "<x id=\"0\">📍 Lieu :</x><x id=\"1\"> Théâtre Mohammed V, Rabat</x>",
+    "<x id=\"0\">🎬 Produit par :</x><x id=\"1\"> Théâtre National Habima d'Israël</x>",
+    "<x id=\"0\">🎭 Productrice exécutive :</x><x id=\"1\"> Myriam Elmaleh Leser, AJM</x>",
+    "L'Association des Amis du Judaïsme Marocain (AJM) est heureuse de présenter El Boustane Sepharadi, un spectacle musical emblématique du Théâtre National Habima d'Israël. Cet événement unique célèbre la richesse de la culture judéo-marocaine, mettant en lumière les traditions et l’histoire partagées entre le Maroc et la communauté sépharade. Le spectacle aura lieu au Théâtre Mohammed V de Rabat les 30 novembre et 1er décembre et devrait accueillir plus de 2 000 spectateurs, venus découvrir ce joyau culturel.",
+    "Un Voyage au Cœur de la Culture Sépharade",
+    "Écrit par l’écrivain et ancien président israélien Yitzhak Navon, El Boustane Sepharadi transporte les spectateurs dans les quartiers sépharades de Jérusalem au début du 20e siècle. Avec des récits d’amour, d’amitié et de vie communautaire, le spectacle révèle la richesse du patrimoine judéo-sépharade. Les chansons et danses traditionnelles sépharades, accompagnées de costumes et décors authentiques, plongent le public dans un univers coloré, reflet vivant de l’héritage sépharade marocain. Myriam Elmaleh Leser, productrice exécutive et représentante de l'AJM, souligne l'importance de cet événement pour la préservation du patrimoine et le dialogue interculturel : “Avec El Boustane Sepharadi, nous voulons tisser de nouveaux liens culturels entre Israël et le Maroc. Depuis la reprise des relations diplomatiques, l'intérêt pour des événements célébrant notre héritage commun ne cesse de croître.” Elle ajoute que l’AJM souhaite partager l’histoire et les valeurs sépharades qui résonnent avec les racines culturelles du Maroc.",
+    "Pour Myriam Elmaleh Leser, productrice exécutive et représentante de l’AJM, ce spectacle est bien plus qu’une représentation théâtrale. \"Avec El Boustane Sepharadi, nous voulons tisser de nouveaux liens culturels entre Israël et le Maroc,\" explique Elmaleh Leser. \"Depuis la reprise des relations diplomatiques, l'intérêt pour des événements qui célèbrent notre héritage commun ne cesse de croître.\"",
+    "Points Forts de la Production",
+    "Sous la direction du célèbre metteur en scène israélien Tzedi Tzarfati, le spectacle associe chansons, danses et costumes traditionnels pour recréer une ambiance de quartier sépharade vibrant et authentique. La troupe du Théâtre National Habima, prestigieux théâtre israélien, fait preuve d’un talent artistique exceptionnel, offrant au public marocain une immersion dans la richesse du patrimoine sépharade.",
+    "Le terme El Boustane Sepharadi, signifiant \"Le Jardin Sépharade\" ou \"L'Orangerie,\" symbolise la résilience et la richesse de la communauté sépharade, qui a su transmettre son patrimoine malgré les siècles et les épreuves. Décors soignés, costumes colorés et chorégraphies captivantes transforment la scène en un véritable havre de traditions et de partage culturel.",
+    "Informations Pratiques",
+    "<x id=\"0\">Dates et Heures :</x><x id=\"1\"> 30 novembre et 1er décembre, 20h</x>",
+    "<x id=\"0\">Lieu :</x><x id=\"1\"> Théâtre Mohammed V, Rabat</x>",
+    "<x id=\"0\">Capacité d'accueil :</x><x id=\"1\"> Plus de 2 000 spectateurs</x>"
+  ],
+  "arrays": {
+    "contributors": {
+      "06dd8acca6aec644170cfc33": {
+        "role": "Auteur du spectacle"
+      },
+      "c8d944ca9a5d41858f56f7b6": {
+        "role": "Productrice exécutive"
+      }
+    }
+  }
+}

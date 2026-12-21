@@ -1,0 +1,43 @@
+{
+  "id": 4,
+  "slug": "2019-le-maroc-en-mouvement-almeria",
+  "fields": {
+    "title": "2019 : Le Maroc en Mouvement, Alméria",
+    "excerpt": "Le Maroc en Mouvement réunit à Alméria des experts autour des réalités et des défis politiques, économiques, sociaux et culturels du Maroc contemporain.",
+    "location": "Alméria",
+    "credits": null,
+    "seoMetaTitle": "2019 : Le Maroc en Mouvement, Alméria",
+    "seoMetaDescription": "À Alméria en 2019, l’AJM réunit des experts pour des conférences-débats sur le Maroc contemporain et ses défis.",
+    "ogTitle": "2019 : Le Maroc en Mouvement, Alméria",
+    "ogDescription": "À Alméria en 2019, l’AJM réunit des experts pour des conférences-débats sur le Maroc contemporain et ses défis."
+  },
+  "richContent": [
+    "Depuis octobre 2012, huit projets « Le Maroc en Mouvement » ont vu le jour.",
+    "L’Association AJM invite pour une journée des experts de différentes spécialités à intervenir auprès de Marocains du monde et des citoyens des pays d’accueil dans le cadre de conférences-débats sur le Maroc contemporain, ses réalités et ses défis sur les plans politique, économique, social et culturel.",
+    "En 2019 à Alméria, sont intervenus : Mina Rhouch, Pablo Pumares, Brahim El Maznez, Antonio Chaves Rendón, Brahim Hafidi, José Antonio Salinas.",
+    "Avec le soutien du Conseil de la Communauté Marocaine de l'Étranger.",
+    "En collaboration avec AMAE - Asociación Medio Ambiente y Educación en Almería AMAE"
+  ],
+  "arrays": {
+    "contributors": {
+      "2a0559480d4312f3783b07e8": {
+        "role": "Intervenant(e)"
+      },
+      "ea8ec1f23a867659ceb4a5d4": {
+        "role": "Intervenant(e)"
+      },
+      "88742dfe15b03029e1a57311": {
+        "role": "Intervenant(e)"
+      },
+      "6cf032c141b5e8cb6b530cc8": {
+        "role": "Intervenant(e)"
+      },
+      "a2a48454e8ee0ac1c7222d20": {
+        "role": "Intervenant(e)"
+      },
+      "c138128b1e54bef44cc2f5bd": {
+        "role": "Intervenant(e)"
+      }
+    }
+  }
+}

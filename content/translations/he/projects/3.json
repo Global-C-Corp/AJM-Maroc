@@ -1,0 +1,19 @@
+{
+  "id": 3,
+  "slug": "jewish-days",
+  "fields": {
+    "name": "Jewish Days",
+    "description": "תוכנית שנתית של אירועי תרבות בערים שונות ברחבי הממלכה, המשלבת הרצאות, תערוכות, קונצרטים, הקרנות וסיורים באתרי מורשת.",
+    "definition": null,
+    "familyLabel": "סדרת אירועים",
+    "factsFrequency": null,
+    "factsAudience": null,
+    "factsProgramme": null,
+    "courseDetailsLevel": null,
+    "courseDetailsSchedule": null,
+    "seoMetaTitle": "Jewish Days: תרבות ומורשת יהודית במרוקו | AJM",
+    "seoMetaDescription": "אירועי Jewish Days מציעים הרצאות, תערוכות, קונצרטים, הקרנות וסיורים להיכרות עם המורשת היהודית בערי מרוקו."
+  },
+  "body": [],
+  "arrays": {}
+}

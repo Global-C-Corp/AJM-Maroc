@@ -1,0 +1,27 @@
+{
+  "id": 8,
+  "slug": "rehabilitation",
+  "fields": {
+    "name": "Réhabilitation",
+    "description": "Initiation, promotion et accompagnement de projets de réhabilitation et de valorisation des lieux historiques de présence juive au Maroc.",
+    "definition": "Le programme Réhabilitation de l’Association Les Amis du Judaïsme Marocain (AJM) est consacré à la préservation et à la remise en valeur de lieux liés à la présence juive au Maroc. AJM promeut et anime ces projets afin de sauvegarder le patrimoine juif marocain matériel et de transmettre l’histoire des sites concernés.",
+    "familyLabel": "Programme",
+    "factsFrequency": null,
+    "factsAudience": null,
+    "factsProgramme": null,
+    "courseDetailsLevel": null,
+    "courseDetailsSchedule": null,
+    "seoMetaTitle": "Réhabilitation du patrimoine juif marocain | AJM",
+    "seoMetaDescription": "AJM agit pour préserver et remettre en valeur les lieux liés à la présence juive au Maroc et transmettre l’histoire de ce patrimoine."
+  },
+  "body": [
+    "Quel est l’objectif du programme Réhabilitation ?",
+    "AJM agit pour préserver les lieux qui témoignent de la présence juive au Maroc et pour leur redonner une place visible dans le patrimoine national. La réhabilitation concerne des sites porteurs d’histoire, de mémoire et de vie communautaire.",
+    "Ce travail s’inscrit directement dans la mission d’AJM de préservation du patrimoine juif marocain matériel et de transmission de cette histoire aux générations actuelles et futures.",
+    "La rénovation de la synagogue de Gourrama",
+    "AJM a porté une action de rénovation de la synagogue de Gourrama. Ce projet contribue à préserver un lieu de présence juive et à maintenir son histoire dans la mémoire du territoire.",
+    "Préserver des lieux, transmettre une histoire",
+    "La réhabilitation ne concerne pas seulement les bâtiments. Elle permet aussi de conserver les traces d’une présence juive ancienne au Maroc et de rappeler la place de cette histoire dans le patrimoine commun du pays."
+  ],
+  "arrays": {}
+}

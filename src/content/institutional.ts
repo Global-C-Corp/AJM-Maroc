@@ -4,8 +4,9 @@
  * ⚠️ Texte institutionnel à utiliser EXACTEMENT — ne pas reformuler sans instruction AJM.
  * Version française révisée et validée par AJM pour la page d’accueil.
  *
- * La version anglaise a été confirmée par AJM. Les versions AR / HE restent des traductions
- * de travail soumises à une relecture humaine avant validation éditoriale définitive.
+ * La version anglaise a été confirmée par AJM. Les versions AR / HE sont des traductions complètes
+ * établies depuis la source française (le nom officiel reste en caractères latins). Toute
+ * correction demandée par AJM se fait ici, sans toucher au français.
  */
 import type { Locale } from '@/lib/i18n/config'
 
@@ -14,8 +15,8 @@ type Localized = { fr: string } & Partial<Record<Exclude<Locale, 'fr'>, string>>
 export const institutionalText: Localized = {
   fr: 'Les Amis du Judaïsme Marocain (AJM) est une association à but non lucratif, fondée en 2016 à l’initiative de citoyens marocains juifs et musulmans.\n\nSon objet associatif porte sur la préservation du patrimoine juif marocain, matériel et immatériel, la diffusion des connaissances relatives à la culture judéo-marocaine et la transmission de ses différentes expressions historiques et culturelles.\n\nL’AJM développe, à l’échelle nationale et internationale, des programmes culturels, éducatifs, scientifiques et patrimoniaux, en collaboration avec des acteurs institutionnels, académiques et associatifs.',
   en: 'Les Amis du Judaïsme Marocain (AJM) is a non-profit association founded in 2016 on the initiative of Jewish and Muslim Moroccan citizens.\n\nIts mission is to preserve Morocco’s tangible and intangible Jewish heritage, disseminate knowledge about Moroccan Jewish culture, and transmit its different historical and cultural expressions.\n\nAJM develops cultural, educational, scientific and heritage programmes at national and international level, in collaboration with institutional, academic and civil-society partners.',
-  ar: 'Les Amis du Judaïsme Marocain (AJM) جمعية غير ربحية تأسست سنة 2016 بمبادرة من مواطنين مغاربة يهود ومسلمين.\n\nتتمثل رسالتها في صون التراث اليهودي المغربي المادي وغير المادي، ونشر المعرفة بالثقافة اليهودية المغربية، ونقل مختلف تعبيراتها التاريخية والثقافية.\n\nتطوّر AJM برامج ثقافية وتربوية وعلمية وتراثية على المستويين الوطني والدولي، بالتعاون مع فاعلين مؤسساتيين وأكاديميين وجمعويين.',
-  he: 'Les Amis du Judaïsme Marocain (AJM) היא עמותה ללא מטרות רווח שנוסדה בשנת 2016 ביוזמת אזרחים מרוקאים יהודים ומוסלמים.\n\nמטרתה היא לשמר את המורשת היהודית המרוקאית המוחשית והבלתי מוחשית, להפיץ ידע על התרבות היהודית המרוקאית ולהעביר את ביטוייה ההיסטוריים והתרבותיים השונים.\n\nAJM מפתחת תוכניות תרבותיות, חינוכיות, מדעיות ומורשתיות ברמה הלאומית והבינלאומית, בשיתוף גורמים מוסדיים, אקדמיים וחברתיים.',
+  ar: 'Les Amis du Judaïsme Marocain (AJM) جمعية غير ربحية تأسست سنة 2016 بمبادرة من مواطنين مغاربة يهود ومسلمين.\n\nيتمثّل غرضها الجمعوي في صون التراث اليهودي المغربي المادي وغير المادي، ونشر المعرفة بالثقافة اليهودية المغربية، ونقل مختلف تعبيراتها التاريخية والثقافية.\n\nتطوّر AJM برامج ثقافية وتربوية وعلمية وتراثية على المستويين الوطني والدولي، بالتعاون مع فاعلين مؤسساتيين وأكاديميين وجمعويين.',
+  he: 'Les Amis du Judaïsme Marocain (AJM) היא עמותה ללא כוונת רווח שנוסדה בשנת 2016 ביוזמת אזרחים מרוקאים יהודים ומוסלמים.\n\nמטרות העמותה הן שימור המורשת היהודית המרוקאית, המוחשית והבלתי מוחשית, הפצת הידע על התרבות היהודית־מרוקאית והנחלת ביטוייה ההיסטוריים והתרבותיים השונים.\n\nAJM מפתחת תוכניות תרבותיות, חינוכיות, מדעיות ומורשתיות ברמה הלאומית והבינלאומית, בשיתוף גורמים מוסדיים ואקדמיים ועם עמותות.',
 }
 
 export const heroTitle: Localized = {
@@ -27,7 +28,7 @@ export const heroTitle: Localized = {
 
 /**
  * Accroche du hero, titre de la section « L’association » et axes : rédaction française validée.
- * EN : traduction confirmée par AJM. AR / HE : traductions de travail à relire et valider.
+ * EN : traduction confirmée par AJM. AR / HE : traductions complètes depuis le français.
  */
 export const heroLede: Localized = {
   fr: 'Créée en 2016, l’AJM œuvre à la sauvegarde du patrimoine juif marocain, au développement de la connaissance de la culture judéo-marocaine et à la reconnaissance de sa place dans l’histoire et l’identité nationale.',
@@ -46,7 +47,7 @@ export const associationHeading: Localized = {
 export const pressIntro: Localized = {
   fr: 'Retrouvez la couverture médiatique des activités, des initiatives et des interventions de l’association dans la presse nationale et internationale.',
   en: 'Discover national and international media coverage of the association’s activities, initiatives and public interventions.',
-  ar: 'اطّلعوا على التغطية الإعلامية لأنشطة الجمعية ومبادراتها وتدخلاتها في الصحافة الوطنية والدولية.',
+  ar: 'اطّلعوا على التغطية الإعلامية لأنشطة الجمعية ومبادراتها ومداخلاتها في الصحافة الوطنية والدولية.',
   he: 'הכירו את הסיקור בתקשורת הלאומית והבינלאומית של פעילויות העמותה, יוזמותיה והופעותיה הציבוריות.',
 }
 
@@ -87,7 +88,7 @@ export const associationAxes: Array<{
   },
   {
     icon: 'user-collaborate-group',
-    title: { fr: 'Transmission', en: 'Transmission', ar: 'النقل والتوارث', he: 'העברה' },
+    title: { fr: 'Transmission', en: 'Transmission', ar: 'النقل والتوارث', he: 'הנחלה' },
     text: {
       fr: 'Développement de programmes éducatifs, pédagogiques et culturels destinés à différents publics.',
       en: 'Developing educational, pedagogical and cultural programmes for different audiences.',
@@ -101,7 +102,7 @@ export const associationAxes: Array<{
     text: {
       fr: 'Contribution à la production et à la diffusion de connaissances sur l’histoire et la culture judéo-marocaines.',
       en: 'Contributing to the production and dissemination of knowledge about Moroccan Jewish history and culture.',
-      ar: 'المساهمة في إنتاج ونشر المعرفة حول تاريخ وثقافة اليهود المغاربة.',
+      ar: 'المساهمة في إنتاج ونشر المعرفة حول التاريخ والثقافة اليهودية المغربية.',
       he: 'תרומה ליצירה ולהפצה של ידע על ההיסטוריה והתרבות היהודית המרוקאית.',
     },
   },

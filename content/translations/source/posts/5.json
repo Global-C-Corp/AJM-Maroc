@@ -1,0 +1,37 @@
+{
+  "id": 5,
+  "slug": "2019-le-maroc-en-mouvement-londres",
+  "fields": {
+    "title": "2019 : Le Maroc en Mouvement, Londres",
+    "excerpt": "En 2019, Le Maroc en Mouvement propose à Londres une journée de conférences-débats sur le Maroc contemporain, avec des intervenants de différentes spécialités.",
+    "location": "Londres",
+    "credits": null,
+    "seoMetaTitle": "2019 : Le Maroc en Mouvement, Londres",
+    "seoMetaDescription": "À Londres en 2019, l’AJM organise des conférences-débats sur les réalités et les défis du Maroc contemporain.",
+    "ogTitle": "2019 : Le Maroc en Mouvement, Londres",
+    "ogDescription": "À Londres en 2019, l’AJM organise des conférences-débats sur les réalités et les défis du Maroc contemporain."
+  },
+  "richContent": [
+    "Depuis octobre 2012, huit projets « Le Maroc en Mouvement » ont vu le jour.",
+    "L’Association AJM invite pour une journée des experts de différentes spécialités à intervenir auprès de Marocains du monde et des citoyens des pays d’accueil dans le cadre de conférences-débats sur le Maroc contemporain, ses réalités et ses défis sur les plans politique, économique, social et culturel.",
+    "En 2019 à Londres, sont intervenus : Nada Biaz, Lahcen Oulhaj, Driss Ouaouicha, Kate Thomson.",
+    "Avec le soutien du Ministère délégué auprès du Ministère des affaires étrangères et de la coopération internationale chargé des marocains résidant à l'étranger et des affaires de la migration.",
+    "En collaboration avec : The British Moroccan Society of Commerce"
+  ],
+  "arrays": {
+    "contributors": {
+      "4d0aa644a653b054b15e5638": {
+        "role": "Intervenant(e)"
+      },
+      "7db5aa62cd227786e6317713": {
+        "role": "Intervenant(e)"
+      },
+      "5ffb0caa83335a254018315a": {
+        "role": "Intervenant(e)"
+      },
+      "d62fc3ecd58c5423eba336b2": {
+        "role": "Intervenant(e)"
+      }
+    }
+  }
+}

@@ -84,6 +84,12 @@ const fr = {
       community: 'Communautés',
       other: 'Autres partenaires',
     },
+    categoryDescriptions: {
+      institution: 'Ministères et organismes qui soutiennent nos actions.',
+      university: 'Universités associées à nos recherches et formations.',
+      foundation: 'Fondations qui financent et co-organisent nos projets.',
+      community: 'Communautés juives qui font vivre le patrimoine avec nous.',
+    },
     intro:
       'L’AJM développe ses projets en collaboration avec des institutions publiques, des universités, des fondations et des communautés, au Maroc et à l’international.',
     heading: 'Partenaires',

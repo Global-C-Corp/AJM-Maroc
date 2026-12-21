@@ -1,0 +1,28 @@
+{
+  "id": 4,
+  "slug": "relations-internationales",
+  "fields": {
+    "name": "Relations internationales",
+    "description": "Développement d’un réseau de relations avec les associations, les musées, les bibliothèques et les organisations philanthropiques partageant un intérêt pour le judaïsme marocain.",
+    "definition": "Les Relations internationales regroupent les liens entretenus par l’Association Les Amis du Judaïsme Marocain (AJM) à travers le monde avec ses membres, d’autres associations, des bibliothèques, des musées et des organisations philanthropiques. Ce réseau réunit des acteurs qui partagent un intérêt pour le judaïsme marocain, sa mémoire, sa culture et son patrimoine.",
+    "familyLabel": "Programme",
+    "factsFrequency": null,
+    "factsAudience": null,
+    "factsProgramme": null,
+    "courseDetailsLevel": null,
+    "courseDetailsSchedule": null,
+    "seoMetaTitle": "Relations internationales et judaïsme marocain | AJM",
+    "seoMetaDescription": "AJM développe à travers le monde un réseau de relations avec associations, bibliothèques, musées et organisations engagés autour du judaïsme marocain."
+  },
+  "body": [
+    "Qu’est-ce que le programme de relations internationales d’AJM ?",
+    "AJM entretient à travers le monde des relations avec ses membres et avec des organisations qui partagent son intérêt pour le judaïsme marocain. Ces liens inscrivent l’action de l’association dans un réseau international de personnes et d’institutions engagées autour de cette histoire et de ce patrimoine.",
+    "Avec quels types d’organisations AJM travaille-t-elle ?",
+    "Les relations internationales d’AJM associent notamment d’autres associations, des bibliothèques, des musées et des organisations philanthropiques. Elles mettent en contact des acteurs aux profils différents mais réunis par un intérêt commun pour la culture et le patrimoine juifs marocains.",
+    "Pourquoi développer un réseau international ?",
+    "Le judaïsme marocain appartient à une histoire qui se prolonge bien au-delà des frontières du Royaume à travers les communautés marocaines établies dans de nombreux pays. Les relations internationales permettent à AJM de maintenir ces liens et de faire circuler les initiatives, les connaissances et les projets.",
+    "Un prolongement naturel de l’action d’AJM",
+    "Ce réseau complète les programmes de conférences, de coopération académique, d’éducation et de transmission culturelle. Il permet à AJM de relier les acteurs qui partagent la même volonté de préserver et de faire connaître le patrimoine judéo-marocain."
+  ],
+  "arrays": {}
+}

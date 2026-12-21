@@ -1,0 +1,37 @@
+{
+  "id": 11,
+  "slug": "fetes-juives",
+  "fields": {
+    "name": "Célébration des fêtes juives",
+    "description": "Organisation de rencontres à l’occasion des fêtes et célébrations du calendrier juif, permettant aux publics de différentes confessions de découvrir leurs dimensions culturelles et traditionnelles.",
+    "definition": "La Célébration des fêtes juives est un programme de l’Association Les Amis du Judaïsme Marocain (AJM) qui ouvre des temps de la vie juive à des amis et invités de différentes confessions. À travers la Mimouna, le Chabbat, Soukkot et d’autres rencontres, AJM partage les traditions dans un esprit de transmission, de convivialité et de dialogue.",
+    "familyLabel": "Série d’événements",
+    "factsFrequency": null,
+    "factsAudience": "Amis et invités de différentes confessions",
+    "factsProgramme": "Mimouna, Chabbat, Soukkot",
+    "courseDetailsLevel": null,
+    "courseDetailsSchedule": null,
+    "seoMetaTitle": "Fêtes juives au Maroc : rencontres AJM",
+    "seoMetaDescription": "AJM partage les traditions des fêtes juives, notamment la Mimouna, le Chabbat et Soukkot, avec des amis et invités de différentes confessions."
+  },
+  "body": [
+    "Pourquoi AJM célèbre-t-elle les fêtes juives ?",
+    "AJM organise des rencontres à l’occasion des fêtes juives et de moments importants de la vie communautaire afin de partager les traditions, les usages et les pratiques culturelles qui font partie du judaïsme marocain.",
+    "Ces célébrations accueillent des amis et invités de différentes confessions et créent un espace de convivialité, de découverte et de dialogue autour d’une tradition vécue.",
+    "Quelles fêtes sont célébrées ?",
+    "AJM organise notamment des rencontres autour de la Mimouna, du Chabbat et de Soukkot. Chaque rendez-vous permet de découvrir les gestes, les repas, les chants, les récits et les usages associés à ces moments de la vie juive.",
+    "Noche de Mimona",
+    "En avril 2023, AJM a organisé « Noche de Mimona », une célébration consacrée à la Mimouna. Cette rencontre s’inscrit dans le travail de l’association pour partager les traditions juives marocaines avec un public ouvert et interconfessionnel.",
+    "Partager une tradition vivante",
+    "La célébration des fêtes juives permet de transmettre le patrimoine immatériel par l’expérience directe. Elle fait découvrir une culture à travers ses pratiques vivantes et renforce les liens entre les personnes qui y participent."
+  ],
+  "arrays": {
+    "milestones": {
+      "xl_fj_m1": {
+        "title": "Noche de Mimona",
+        "summary": null,
+        "place": null
+      }
+    }
+  }
+}

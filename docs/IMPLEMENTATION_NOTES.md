@@ -168,6 +168,18 @@ s-maxage=3600, stale-while-revalidate=86400`. Exclue du proxy de locale et de la
   réécrire les traductions `manual` et les laisser `outdated` pour relecture humaine.
 - Seul un fournisseur `pseudo` (développement) existe ; il est refusé en production. Sans
   fournisseur, les statuts passent `error` avec un message explicite et le FR reste publiable.
+- Textes d’affichage localisés (migration `20261221_173622_localize_display_texts`) : lieu et
+  crédits d’un article, rôle des intervenants, ville des lieux et de la prochaine date d’un projet,
+  lieu des jalons, période des partenaires de projet, nom des partenaires, adresse du bureau. La
+  migration recopie la valeur existante dans chaque langue avant de supprimer l’ancienne colonne
+  (rien n’est perdu). Lieu, crédits et rôles entrent dans le texte source (hash) des articles.
+- Traductions AR / HE versionnées dans `content/translations/` (texte source figé dans `source/`) et
+  appliquées par la migration `20261221_180000_ar_he_editorial_translations`
+  (`src/lib/translation/applyEditorial.ts`) : écriture des seules locales AR / HE, document ignoré
+  si son français a changé depuis l’export, statuts `up-to-date` + `reviewedAt`, hash source
+  recalculé. `scripts/i18n/export-sources.ts` réexporte l’état d’une base (lecture seule).
+- Texte riche en page RTL : e-mails, URL et téléphones isolés dans un `<span dir="ltr">`
+  (`src/lib/i18n/bidi.ts`, convertisseur `text` de `RichContent`).
 
 ### Sécurité
 
@@ -239,8 +251,11 @@ s-maxage=3600, stale-while-revalidate=86400`. Exclue du proxy de locale et de la
   uniquement sur instruction AJM).
 - Adresse du siège social : quartier reçu corrompu (« Youssou a »), conservé tel quel en base mais
   **non affiché** (`headOfficeConfirmed = false`) jusqu’à validation.
-- Titre du hero et texte institutionnel : pas de traduction validée → affichés en français avec
-  `lang="fr"` sur EN / AR / HE.
+- Titre du hero et texte institutionnel : traduits en EN, AR et HE (`src/content/institutional.ts`) ;
+  le repli français balisé `lang="fr"` ne sert plus que si une langue manque.
+- **Traduction intégrale AR / HE** (décembre 2026) : dictionnaires, textes institutionnels,
+  19 articles, 11 projets, 50 médias, 47 partenaires et réglages traduits depuis le français.
+  Rapport, anomalies FR et points à arbitrer : `docs/content/qa-traduction-ar-he.md`.
 - Libellés d’interface EN / AR / HE : à relire par des locuteurs natifs.
 - Logo : aucun fourni → pictogramme d’arc du prototype + « AJM » (`BrandMark`, remplacé
   automatiquement par le logo saisi dans les Réglages) ; image de partage par défaut

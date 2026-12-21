@@ -45,26 +45,10 @@ export function PartnerLogo({
 }
 
 const categories = [
-  {
-    key: 'institution',
-    icon: 'office-building-1',
-    description: 'Ministères et organismes qui soutiennent nos actions.',
-  },
-  {
-    key: 'university',
-    icon: 'graduation-cap',
-    description: 'Universités associées à nos recherches et formations.',
-  },
-  {
-    key: 'foundation',
-    icon: null,
-    description: 'Fondations qui financent et co-organisent nos projets.',
-  },
-  {
-    key: 'community',
-    icon: 'group-meeting-approval',
-    description: 'Communautés juives qui font vivre le patrimoine avec nous.',
-  },
+  { key: 'institution', icon: 'office-building-1' },
+  { key: 'university', icon: 'graduation-cap' },
+  { key: 'foundation', icon: null },
+  { key: 'community', icon: 'group-meeting-approval' },
 ] as const
 
 /** Icône main/étoile de la maquette fournie (Streamline Flex Color, CC BY 4.0). */
@@ -165,18 +149,14 @@ export function Partners({ partners, locale }: { partners: Partner[]; locale: Lo
           <p className="mt-4 max-w-[52ch]">{t.partners.intro}</p>
         </div>
         <ul className="grid gap-x-8 sm:grid-cols-2">
-          {categories.map(({ key, icon, description }) => (
+          {categories.map(({ key, icon }) => (
             <li key={key} className="border-t border-border py-5">
               <h3 className="flex items-center gap-3 font-body text-body-l font-semibold tracking-normal">
                 {icon ? <AJMIcon name={icon} size={32} className="shrink-0" /> : <FoundationIcon />}
                 {t.partners.categories[key]}
               </h3>
-              <p
-                lang={locale !== 'fr' ? 'fr' : undefined}
-                dir="ltr"
-                className="mt-1.5 text-base leading-normal text-fg-muted"
-              >
-                {description}
+              <p className="mt-1.5 text-base leading-normal text-fg-muted">
+                {t.partners.categoryDescriptions[key]}
               </p>
             </li>
           ))}

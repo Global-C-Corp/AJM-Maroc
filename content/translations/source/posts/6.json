@@ -1,0 +1,36 @@
+{
+  "id": 6,
+  "slug": "2018-le-maroc-en-mouvement-seville",
+  "fields": {
+    "title": "2018 : Le Maroc en Mouvement, Séville",
+    "excerpt": "En 2018, l’AJM organise à Séville une rencontre du projet Le Maroc en Mouvement, réunissant des experts pour échanger sur le Maroc contemporain.",
+    "location": "Séville",
+    "credits": null,
+    "seoMetaTitle": "2018 : Le Maroc en Mouvement, Séville",
+    "seoMetaDescription": "Le Maroc en Mouvement à Séville en 2018 : des experts débattent des réalités et des défis du Maroc contemporain.",
+    "ogTitle": "2018 : Le Maroc en Mouvement, Séville",
+    "ogDescription": "Le Maroc en Mouvement à Séville en 2018 : des experts débattent des réalités et des défis du Maroc contemporain."
+  },
+  "richContent": [
+    "Depuis octobre 2012, huit projets « Le Maroc en Mouvement » ont vu le jour.",
+    "L’Association AJM invite pour une journée des experts de différentes spécialités à intervenir auprès de Marocains du monde et des citoyens des pays d’accueil dans le cadre de conférences-débats sur le Maroc contemporain, ses réalités et ses défis sur les plans politique, économique, social et culturel.",
+    "En 2018 à Séville, sont intervenus : El Hassan Belarbi Aftallaoui, Aicha Haddou, Abdelaziz Ait Ali, Amel Abou El Aazm.",
+    "En collaboration avec : AMAE - Asociación Medio Ambiente y Educación en Almería AMAE"
+  ],
+  "arrays": {
+    "contributors": {
+      "a343710292ee80d1c93be0e1": {
+        "role": "Intervenant(e)"
+      },
+      "3e45ee5f12e49c6c5f7aeb1a": {
+        "role": "Intervenant(e)"
+      },
+      "0f38cd58d6d278acbcde3cdb": {
+        "role": "Intervenant(e)"
+      },
+      "cbbb24a07f624dbfdd67eb00": {
+        "role": "Intervenant(e)"
+      }
+    }
+  }
+}

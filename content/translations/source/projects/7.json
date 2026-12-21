@@ -1,0 +1,26 @@
+{
+  "id": 7,
+  "slug": "edition",
+  "fields": {
+    "name": "Édition",
+    "description": "Participation à la production et à la diffusion de publications, de ressources documentaires, de supports cartographiques et de contenus audiovisuels consacrés au judaïsme marocain.",
+    "definition": "Le projet Édition de l’Association Les Amis du Judaïsme Marocain (AJM) regroupe sa participation à l’édition d’ouvrages ainsi qu’à la production de médias visuels et audiovisuels. Il prolonge le travail de transmission de l’association en diffusant des contenus consacrés à la culture, à la mémoire et au patrimoine judéo-marocains.",
+    "familyLabel": "Publications",
+    "factsFrequency": "Ouvrages, médias visuels, médias audiovisuels",
+    "factsAudience": null,
+    "factsProgramme": null,
+    "courseDetailsLevel": null,
+    "courseDetailsSchedule": null,
+    "seoMetaTitle": "Publications AJM : livres et médias | AJM",
+    "seoMetaDescription": "AJM participe à l’édition d’ouvrages et à la production de médias visuels et audiovisuels consacrés à la culture et au patrimoine judéo-marocains."
+  },
+  "body": [
+    "Qu’est-ce que le projet Édition ?",
+    "AJM participe à l’édition d’ouvrages et à la production de médias visuels et audiovisuels en lien avec la culture, la mémoire et le patrimoine judéo-marocains. Ces supports permettent de conserver, organiser et diffuser des contenus au-delà des événements et des rencontres.",
+    "Quels formats sont concernés ?",
+    "Le projet couvre les ouvrages imprimés ainsi que les supports visuels et audiovisuels. Il permet à AJM d’adapter la transmission à différents usages : lecture, image, documentation, diffusion culturelle et contenus destinés au public.",
+    "Éditer pour transmettre",
+    "L’édition prolonge le travail de mémoire de l’association en donnant une forme durable aux contenus consacrés au judaïsme marocain. Elle complète les projets éducatifs, les spectacles, les rencontres et les actions patrimoniales d’AJM."
+  ],
+  "arrays": {}
+}

@@ -1,0 +1,101 @@
+{
+  "id": 1,
+  "slug": "madem",
+  "fields": {
+    "name": "Le Maroc aujourd’hui et demain (MADEM)",
+    "description": "Organisation de voyages d’étude destinés aux jeunes juifs d’origine marocaine résidant à l’étranger, afin de leur permettre d’appréhender les réalités politiques, économiques, sociales, culturelles et religieuses du Maroc contemporain.",
+    "definition": "Le Maroc aujourd’hui et demain (MADEM) est le programme de voyages d’étude de l’Association Les Amis du Judaïsme Marocain (AJM), destiné à de jeunes Juifs d’origine marocaine vivant à l’étranger. Il leur permet de renouer avec le pays de leurs ancêtres tout en découvrant le Maroc contemporain dans ses dimensions politique, économique, sociale, culturelle, religieuse et patrimoniale.",
+    "familyLabel": "Programme",
+    "factsFrequency": "Rencontres institutionnelles, économie et innovation, patrimoine juif, culture, échanges universitaires et vie communautaire",
+    "factsAudience": "Jeunes Juifs d’origine marocaine résidant à l’étranger",
+    "factsProgramme": null,
+    "courseDetailsLevel": null,
+    "courseDetailsSchedule": null,
+    "seoMetaTitle": "MADEM : voyage d’étude et de découverte au Maroc | AJM",
+    "seoMetaDescription": "MADEM est le voyage d’étude d’AJM destiné aux jeunes Juifs d’origine marocaine vivant à l’étranger pour découvrir le Maroc contemporain et leurs racines."
+  },
+  "body": [
+    "Qu’est-ce que MADEM ?",
+    "MADEM — Le Maroc aujourd’hui et demain — est un voyage d’étude et de découverte organisé par l’Association Les Amis du Judaïsme Marocain (AJM) pour de jeunes Juifs d’origine marocaine résidant à l’étranger. Le programme crée un lien direct entre leurs racines familiales et le Maroc d’aujourd’hui, à travers une immersion dans la vie politique, économique, sociale, culturelle, religieuse et patrimoniale du Royaume.",
+    "Chaque édition réunit environ vingt participants pendant une semaine. AJM conçoit le programme, sélectionne et accompagne le groupe, coordonne les rencontres et organise le séjour en partenariat avec les institutions et acteurs marocains mobilisés.",
+    "À qui s’adresse MADEM ?",
+    "MADEM s’adresse à de jeunes Juifs d’origine marocaine vivant à l’étranger qui souhaitent approfondir leur lien avec le Maroc, mieux connaître le pays de leurs ancêtres et comprendre ses réalités contemporaines. Les éditions ont réuni des participants venus notamment du Canada, du Chili, des États-Unis, de France et d’Israël.",
+    "Que propose le programme ?",
+    "Le voyage combine rencontres institutionnelles, visites d’entreprises et de sites économiques, échanges universitaires, découverte des territoires, visites de lieux de mémoire juifs, patrimoine, culture et vie communautaire.",
+    "Le programme a notamment conduit les participants à Rabat, Casablanca, Ouarzazate, Marrakech, Ben Guérir, Essaouira, Dakhla, Agadir, Taroudant, Illigh et Tiznit. Les activités ont porté sur des secteurs comme l’agriculture, la pêche, l’énergie, l’innovation, l’enseignement supérieur et le développement territorial, parallèlement à la découverte du patrimoine judéo-marocain.",
+    "Quelle place occupe le patrimoine judéo-marocain ?",
+    "Le patrimoine est au cœur de MADEM. Les participants visitent des mellahs, synagogues, cimetières, musées et lieux de mémoire, rencontrent des acteurs de la vie juive marocaine et prennent part à des temps communautaires, notamment autour du Chabbat.",
+    "Ces séquences inscrivent la mémoire familiale dans les lieux, les pratiques et l’histoire du judaïsme marocain, tout en la reliant au Maroc contemporain.",
+    "Comment AJM organise-t-elle le voyage ?",
+    "AJM assure la conception et la coordination du programme, la liaison avec les participants et les partenaires, l’encadrement de la délégation et le bon déroulement du séjour.",
+    "Le ministère chargé des Marocains résidant à l’étranger a accompagné et financé plusieurs éditions du programme, notamment le transport, l’hébergement et la restauration. Des repas casher sont prévus dans le cadre du séjour, notamment pour le Chabbat.",
+    "L’esprit de MADEM",
+    "MADEM est une expérience de transmission, de découverte et de rencontre. Le programme permet à de jeunes Juifs d’origine marocaine de retrouver une relation concrète avec le Maroc, de mieux connaître son histoire et son patrimoine juif, et de découvrir directement ses institutions, ses territoires, ses acteurs et ses transformations."
+  ],
+  "arrays": {
+    "factsPlaces": {
+      "xl_madem_place_01": {
+        "name": "Rabat",
+        "city": "Rabat"
+      },
+      "xl_madem_place_02": {
+        "name": "Casablanca",
+        "city": "Casablanca"
+      },
+      "xl_madem_place_03": {
+        "name": "Ouarzazate",
+        "city": "Ouarzazate"
+      },
+      "xl_madem_place_04": {
+        "name": "Marrakech",
+        "city": "Marrakech"
+      },
+      "xl_madem_place_05": {
+        "name": "Ben Guérir",
+        "city": "Ben Guérir"
+      },
+      "xl_madem_place_06": {
+        "name": "Essaouira",
+        "city": "Essaouira"
+      },
+      "xl_madem_place_07": {
+        "name": "Dakhla",
+        "city": "Dakhla"
+      },
+      "xl_madem_place_08": {
+        "name": "Agadir",
+        "city": "Agadir"
+      },
+      "xl_madem_place_09": {
+        "name": "Taroudant",
+        "city": "Taroudant"
+      },
+      "xl_madem_place_10": {
+        "name": "Illigh",
+        "city": "Illigh"
+      },
+      "xl_madem_place_11": {
+        "name": "Tiznit",
+        "city": "Tiznit"
+      }
+    },
+    "milestones": {
+      "xl_madem_m1": {
+        "title": "Voyage d’étude 2018",
+        "summary": "Voyage d’étude sur le Maroc contemporain combinant patrimoine juif, institutions, innovation, universités et économie.",
+        "place": "Rabat, Casablanca, Ouarzazate, Marrakech, Ben Guérir, Essaouira"
+      },
+      "xl_madem_m2": {
+        "title": "Voyage d’étude 2019",
+        "summary": "Une vingtaine de jeunes Juifs d’origine marocaine découvrent le Maroc contemporain et son patrimoine.",
+        "place": "Casablanca, Dakhla, Agadir, Taroudant, Illigh, Tiznit, Marrakech"
+      }
+    },
+    "partners": {
+      "xl_madem_partner_1": {
+        "role": "Partenaire institutionnel ; organisation/soutien selon les éditions, financement annoncé du voyage 2022",
+        "period": "2018, 2019, 2022 (annoncé)"
+      }
+    }
+  }
+}

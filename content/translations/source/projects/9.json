@@ -1,0 +1,28 @@
+{
+  "id": 9,
+  "slug": "spectacles",
+  "fields": {
+    "name": "Production de spectacles",
+    "description": "Production et diffusion de créations théâtrales, musicales et artistiques en lien avec l’objet culturel de l’association, à destination du grand public.",
+    "definition": "La Production de spectacles est le programme culturel par lequel l’Association Les Amis du Judaïsme Marocain (AJM) crée et présente au grand public des pièces de théâtre, comédies musicales, concerts et conférences. Ces productions donnent une forme vivante à la culture, à l’histoire, à la mémoire et au patrimoine judéo-marocains.",
+    "familyLabel": "Série d’événements",
+    "factsFrequency": "Théâtre, comédie musicale, concert, conférence",
+    "factsAudience": "Grand public",
+    "factsProgramme": null,
+    "courseDetailsLevel": null,
+    "courseDetailsSchedule": null,
+    "seoMetaTitle": "Spectacles sur le patrimoine judéo-marocain | AJM",
+    "seoMetaDescription": "AJM produit des pièces, comédies musicales, concerts et conférences qui font vivre la culture, la mémoire et le patrimoine judéo-marocains."
+  },
+  "body": [
+    "Pourquoi AJM produit-elle des spectacles ?",
+    "AJM utilise la scène, la musique et la rencontre avec le public comme des moyens de transmission de la culture judéo-marocaine. Les spectacles permettent de faire vivre des récits, des traditions, des mémoires et des expressions artistiques dans un format accessible au grand public.",
+    "Quels formats sont proposés ?",
+    "Le programme comprend des pièces de théâtre, des comédies musicales, des concerts et des conférences en lien avec l’objet de l’association. Chaque format permet d’aborder le patrimoine judéo-marocain par une expérience artistique, culturelle ou pédagogique.",
+    "El Boustane Sepharadi",
+    "« El Boustane Sepharadi » fait partie des productions portées par AJM. Ce spectacle musical s’inscrit dans le travail de l’association pour faire connaître et partager les expressions culturelles liées au patrimoine séfarade et judéo-marocain.",
+    "Une transmission par le vivant",
+    "La production de spectacles complète le travail patrimonial, éducatif et éditorial d’AJM en donnant au public une expérience directe de la culture. Elle crée des moments de rencontre où mémoire, création artistique et transmission se rejoignent."
+  ],
+  "arrays": {}
+}

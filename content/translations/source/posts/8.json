@@ -1,0 +1,34 @@
+{
+  "id": 8,
+  "slug": "2017-le-maroc-en-mouvement-montreal",
+  "fields": {
+    "title": "2017 : Le Maroc en Mouvement, Montréal",
+    "excerpt": "L’AJM réunit à Montréal des experts pour une journée de conférences-débats sur les réalités et les défis du Maroc contemporain, dans le cadre du projet Le Maroc en Mouvement.",
+    "location": "Montréal",
+    "credits": null,
+    "seoMetaTitle": "2017 : Le Maroc en Mouvement, Montréal",
+    "seoMetaDescription": "À Montréal en 2017, Le Maroc en Mouvement propose des conférences-débats consacrées au Maroc contemporain.",
+    "ogTitle": "2017 : Le Maroc en Mouvement, Montréal",
+    "ogDescription": "À Montréal en 2017, Le Maroc en Mouvement propose des conférences-débats consacrées au Maroc contemporain."
+  },
+  "richContent": [
+    "Depuis octobre 2012, huit projets « Le Maroc en Mouvement » ont vu le jour.",
+    "<x id=\"0\">L’Association AJM</x><x id=\"1\"> invite pour une journée des experts de différentes spécialités à intervenir auprès de Marocains du monde et des citoyens des pays d’accueil dans le cadre de conférences-débats sur le Maroc contemporain, ses réalités et ses défis sur les plans politique, économique, social et culturel.</x>",
+    "En 2017 à Montréal, sont intervenus : Albert Sasson, Abderrazak El Hanouchi, Amel Abou El Aazm.",
+    "Avec le soutien du Ministère délégué auprès du Ministère des affaires étrangères et de la coopération internationale chargé des marocains résidant à l'étranger et des affaires de la migration.",
+    "En collaboration avec : Dar Al Maghrib Montréal"
+  ],
+  "arrays": {
+    "contributors": {
+      "c06e09ee1d7bb113be5f08d0": {
+        "role": "Intervenant(e)"
+      },
+      "e4b91698b7594e4c23d4e874": {
+        "role": "Intervenant(e)"
+      },
+      "5b0fb12cee0a7b4b134f9bdb": {
+        "role": "Intervenant(e)"
+      }
+    }
+  }
+}

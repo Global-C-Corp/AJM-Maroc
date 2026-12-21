@@ -1,0 +1,19 @@
+{
+  "id": 3,
+  "slug": "jewish-days",
+  "fields": {
+    "name": "Jewish Days",
+    "description": "Programmation annuelle de manifestations culturelles dans différentes villes du Royaume, associant conférences, expositions, concerts, projections et visites de sites patrimoniaux.",
+    "definition": null,
+    "familyLabel": "Série d’événements",
+    "factsFrequency": null,
+    "factsAudience": null,
+    "factsProgramme": null,
+    "courseDetailsLevel": null,
+    "courseDetailsSchedule": null,
+    "seoMetaTitle": "Jewish Days : culture et patrimoine juif au Maroc | AJM",
+    "seoMetaDescription": "Les Jewish Days proposent des conférences, expositions, concerts, projections et visites pour faire découvrir le patrimoine juif dans les villes du Maroc."
+  },
+  "body": [],
+  "arrays": {}
+}

@@ -1,0 +1,33 @@
+{
+  "id": 10,
+  "slug": "cours-hebreu",
+  "fields": {
+    "name": "Cours d’hébreu",
+    "description": "Organisation de cours interactifs d’hébreu en ligne, en partenariat avec l’École de tourisme de l’Université de Haïfa.",
+    "definition": "Les Cours d’hébreu sont un programme d’enseignement interactif en ligne organisé par l’Association Les Amis du Judaïsme Marocain (AJM) en partenariat avec l’École de Tourisme de l’Université de Haïfa. Les séances se déroulent à distance et offrent un cadre structuré pour l’apprentissage de l’hébreu au sein des activités de l’association.",
+    "familyLabel": "Cours",
+    "factsFrequency": null,
+    "factsAudience": null,
+    "factsProgramme": null,
+    "courseDetailsLevel": null,
+    "courseDetailsSchedule": null,
+    "seoMetaTitle": "Cours d’hébreu en ligne | AJM",
+    "seoMetaDescription": "AJM organise des cours d’hébreu interactifs en ligne en partenariat avec l’École de Tourisme de l’Université de Haïfa."
+  },
+  "body": [
+    "Qu’est-ce que le programme de cours d’hébreu ?",
+    "AJM organise des cours d’hébreu interactifs en ligne dans le cadre de ses activités de transmission. Le format à distance permet de suivre les séances en ligne et d’intégrer l’apprentissage de la langue dans un programme accessible depuis différents lieux.",
+    "Un partenariat avec l’Université de Haïfa",
+    "Les cours sont organisés en partenariat avec l’École de Tourisme de l’Université de Haïfa. Cette coopération inscrit l’enseignement de l’hébreu dans les relations académiques et internationales développées par AJM.",
+    "L’hébreu dans les activités d’AJM",
+    "L’apprentissage de l’hébreu complète les actions culturelles, patrimoniales et éducatives de l’association. Il constitue l’un des moyens par lesquels AJM crée des passerelles entre langue, culture, histoire et transmission."
+  ],
+  "arrays": {
+    "partners": {
+      "xl_ch_partner_1": {
+        "role": "Partenaire académique du cours",
+        "period": null
+      }
+    }
+  }
+}

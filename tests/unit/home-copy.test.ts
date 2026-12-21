@@ -17,7 +17,12 @@ describe('rédaction institutionnelle de la page d’accueil', () => {
     )
     expect(heroLede.fr).not.toContain('millénaire')
     expect(institutionalParagraphs(institutionalText.fr)).toHaveLength(3)
-    expect(pickLocalized(heroTitle, 'en')).toEqual({ text: heroTitle.fr, lang: 'fr' })
+    for (const locale of ['en', 'ar', 'he'] as const) {
+      expect(pickLocalized(heroTitle, locale)).toEqual({ text: heroTitle[locale], lang: locale })
+      expect(institutionalParagraphs(institutionalText[locale] ?? '')).toHaveLength(3)
+    }
+    // Repli explicite (lang="fr") uniquement si une traduction manque.
+    expect(pickLocalized({ fr: 'Texte' }, 'ar')).toEqual({ text: 'Texte', lang: 'fr' })
   })
 
   it('conserve le nombre dynamique de projets et les onze descriptions', () => {

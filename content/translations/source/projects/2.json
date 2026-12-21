@@ -1,0 +1,121 @@
+{
+  "id": 2,
+  "slug": "maroc-en-mouvement",
+  "fields": {
+    "name": "Le Maroc en Mouvement",
+    "description": "Organisation de rencontres, de conférences et de réunions d’information à l’international, consacrées aux évolutions, aux enjeux et aux perspectives de développement du Maroc.",
+    "definition": "Le Maroc en Mouvement est le programme international de conférences de l’Association Les Amis du Judaïsme Marocain (AJM), lancé en octobre 2012 pour présenter le Maroc contemporain, ses réalités et ses défis politiques, économiques, sociaux et culturels. Il s’adresse aux Marocains du monde ainsi qu’aux citoyens des pays d’accueil intéressés par le Maroc.",
+    "familyLabel": "Programme",
+    "factsFrequency": "Experts marocains + spécialistes locaux, présentations, débats, synthèse et réception",
+    "factsAudience": "Marocains du monde et citoyens des pays d’accueil",
+    "factsProgramme": "Développement, climat, démocratie, droits humains, sécurité régionale, coexistence, culture et société",
+    "courseDetailsLevel": null,
+    "courseDetailsSchedule": null,
+    "seoMetaTitle": "Le Maroc en Mouvement : dialogues internationaux | AJM",
+    "seoMetaDescription": "Depuis 2012, Le Maroc en Mouvement réunit experts marocains et spécialistes locaux autour des réalités, transformations et enjeux du Maroc contemporain."
+  },
+  "body": [
+    "Qu’est-ce que Le Maroc en Mouvement ?",
+    "Le Maroc en Mouvement est une série de conférences et de rencontres internationales consacrées au Maroc contemporain. Depuis octobre 2012, AJM organise ces rendez-vous pour présenter les évolutions du Royaume, ouvrir le dialogue sur ses grands enjeux et créer un espace d’échange entre intervenants marocains, spécialistes locaux et publics des pays d’accueil.",
+    "Le programme s’adresse aux Marocains vivant à l’étranger ainsi qu’aux citoyens des pays d’accueil qui souhaitent mieux connaître le Maroc, son fonctionnement, ses transformations et les questions qui traversent sa société.",
+    "Comment se déroulent les rencontres ?",
+    "Chaque rencontre associe généralement deux ou trois experts venus du Maroc à un nombre comparable de spécialistes du pays d’accueil. Les interventions sont suivies de discussions avec le public, d’une synthèse des échanges et d’un temps de rencontre.",
+    "Les thèmes sont définis avec les organisations partenaires afin de construire un dialogue directement lié au contexte de chaque ville et aux sujets d’intérêt commun entre le Maroc et le pays d’accueil.",
+    "Quels sujets sont abordés ?",
+    "Le Maroc en Mouvement aborde les grandes dimensions du Maroc contemporain : Constitution, place des femmes, médias, société civile, économie, plans sectoriels de développement, vie culturelle, migrations, coexistence, changement climatique, démocratie, droits humains et sécurité régionale.",
+    "Le programme met en regard les expériences marocaines et celles des pays d’accueil afin de favoriser une compréhension concrète des réalités du Royaume et des enjeux qu’il partage avec ses partenaires internationaux.",
+    "Où Le Maroc en Mouvement a-t-il été organisé ?",
+    "Le programme a organisé des rencontres à Lyon, Londres, Lisbonne, Montréal, Séville et Almería, puis en Scandinavie à Copenhague, Stockholm et Oslo.",
+    "En mai 2023, le Scandinavia–Morocco Dialogue s’est tenu à Copenhague le 8 mai, à Stockholm le 10 mai et à Oslo le 12 mai. Les échanges ont porté sur le nouveau modèle de développement du Maroc, le changement climatique, la démocratie, les droits humains, la sécurité régionale et la lutte contre l’extrémisme.",
+    "Avec quels partenaires AJM organise-t-elle ces rencontres ?",
+    "AJM construit Le Maroc en Mouvement avec des partenaires institutionnels, académiques et locaux. La série Scandinavie 2023 a bénéficié du soutien du Ministère des Affaires étrangères, de la Coopération africaine et des Marocains résidant à l’étranger ainsi que de la Fondation Hassan II pour les Marocains résidant à l’étranger.",
+    "À Copenhague, AJM a travaillé avec le Danish Council for Relations ; à Stockholm, la rencontre s’est tenue à Stockholm University ; à Oslo, elle a été organisée avec le Norwegian Institute of International Affairs (NUPI).",
+    "L’objectif du programme",
+    "Le Maroc en Mouvement contribue à faire connaître un Maroc moderne, multiculturel et ouvert au dialogue. Le programme rapproche les publics du Maroc réel, de ses institutions, de sa société et de ses transformations en donnant la parole à des acteurs directement engagés dans les sujets abordés."
+  ],
+  "arrays": {
+    "factsPlaces": {
+      "xl_mem_place_01": {
+        "name": "Lyon",
+        "city": "Lyon"
+      },
+      "xl_mem_place_02": {
+        "name": "Londres",
+        "city": "Londres"
+      },
+      "xl_mem_place_03": {
+        "name": "Lisbonne",
+        "city": "Lisbonne"
+      },
+      "xl_mem_place_04": {
+        "name": "Montréal",
+        "city": "Montréal"
+      },
+      "xl_mem_place_05": {
+        "name": "Séville",
+        "city": "Séville"
+      },
+      "xl_mem_place_06": {
+        "name": "Almería",
+        "city": "Almería"
+      },
+      "xl_mem_place_07": {
+        "name": "Copenhague",
+        "city": "Copenhague"
+      },
+      "xl_mem_place_08": {
+        "name": "Stockholm",
+        "city": "Stockholm"
+      },
+      "xl_mem_place_09": {
+        "name": "Oslo",
+        "city": "Oslo"
+      }
+    },
+    "milestones": {
+      "xl_mem_m1": {
+        "title": "Scandinavia–Morocco Dialogue",
+        "summary": "Développement et climat, démocratie et droits humains, sécurité régionale et lutte contre l’extrémisme.",
+        "place": "Copenhague, Danemark"
+      },
+      "xl_mem_m2": {
+        "title": "Scandinavia–Morocco Dialogue",
+        "summary": "Rencontre à Stockholm University avec experts marocains et suédois.",
+        "place": "Stockholm, Suède"
+      },
+      "xl_mem_m3": {
+        "title": "Scandinavia–Morocco Dialogue",
+        "summary": "Rencontre organisée avec le Norwegian Institute of International Affairs.",
+        "place": "Oslo, Norvège"
+      }
+    },
+    "partners": {
+      "xl_mem_partner_1": {
+        "role": "Soutien",
+        "period": "2023"
+      },
+      "xl_mem_partner_2": {
+        "role": "Soutien",
+        "period": "2023"
+      },
+      "xl_mem_partner_3": {
+        "role": "Collaboration locale à Copenhague",
+        "period": "2023"
+      },
+      "xl_mem_partner_4": {
+        "role": "Collaboration locale à Oslo",
+        "period": "2023"
+      },
+      "xl_mem_partner_5": {
+        "role": "Lieu de la rencontre de Stockholm",
+        "period": "2023"
+      }
+    },
+    "attachments": {
+      "6b1ffe5680aa653f328f5b7c": {
+        "title": "Maroc en Mouvement Scandinavie ® AJM 2023",
+        "description": null
+      }
+    }
+  }
+}
