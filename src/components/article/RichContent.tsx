@@ -71,7 +71,10 @@ export function RichContent({ data, locale }: Props) {
         const parts = rtl ? isolateLtr(args.node.text) : []
         if (!parts.some((part) => typeof part === 'object')) return render(args.node)
         return parts.map((part, i) => {
-          const rendered = render({ ...args.node, text: typeof part === 'string' ? part : part.ltr })
+          const rendered = render({
+            ...args.node,
+            text: typeof part === 'string' ? part : part.ltr,
+          })
           return typeof part === 'string' ? (
             <Fragment key={i}>{rendered}</Fragment>
           ) : (
