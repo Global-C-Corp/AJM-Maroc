@@ -1,4 +1,4 @@
-/** Interface labels (EN). TODO(AJM): proofreading by a native speaker. */
+/** Interface labels (EN) — version confirmed by AJM. */
 import { systemLabels } from '../system'
 import type { Dictionary } from './fr'
 
