@@ -26,7 +26,7 @@ const publicCsp = [
   "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://www.googletagmanager.com https://*.google-analytics.com https://i.ytimg.com https://i.vimeocdn.com",
   "font-src 'self'",
   "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
-  'frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com https://maps.google.com https://w.soundcloud.com https://open.spotify.com https://www.googletagmanager.com',
+  'frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com https://maps.google.com https://w.soundcloud.com https://open.spotify.com https://www.facebook.com https://www.googletagmanager.com',
   "media-src 'self' https://*.public.blob.vercel-storage.com",
   'upgrade-insecure-requests',
 ].join('; ')

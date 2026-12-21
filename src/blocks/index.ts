@@ -82,6 +82,7 @@ export const EmbedBlock: Block = {
         { label: '4:3', value: '4/3' },
         { label: '1:1', value: '1/1' },
         { label: 'Audio (bandeau)', value: 'audio' },
+        { label: 'Publication (portrait, ex. Facebook)', value: 'portrait' },
       ],
     },
     { name: 'caption', type: 'text', label: 'Légende' },
