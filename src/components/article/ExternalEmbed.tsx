@@ -10,7 +10,7 @@ type Props = {
   originalUrl: string
   provider: string
   title: string
-  aspectRatio?: '16/9' | '4/3' | '1/1' | 'audio' | null
+  aspectRatio?: '16/9' | '4/3' | '1/1' | 'audio' | 'portrait' | null
   caption?: string | null
   labels: {
     load: string
@@ -31,6 +31,8 @@ const ratios: Record<string, string> = {
   '4/3': 'aspect-[4/3]',
   '1/1': 'aspect-square',
   audio: 'h-[166px]',
+  // Publication sociale : on demande au plugin Facebook une largeur de 500 px (sa valeur par défaut).
+  portrait: 'mx-auto aspect-[3/4] max-w-[500px]',
 }
 
 /**
@@ -72,7 +74,7 @@ export function ExternalEmbed({
             <button
               type="button"
               onClick={() => setLoaded(true)}
-              aria-label={`${audio ? labels.load : labels.play} — ${title}`}
+              aria-label={`${audio || aspectRatio === 'portrait' ? labels.load : labels.play} — ${title}`}
               className={cx(
                 'grid shrink-0 place-items-center rounded-full bg-accent text-deep shadow-[0_0_0_10px_rgb(255_213_40/0.25)] transition-transform hover:scale-105',
                 audio ? 'size-14' : 'size-[76px]',

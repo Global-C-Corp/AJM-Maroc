@@ -72,8 +72,41 @@ const spotify: EmbedProvider = {
   },
 }
 
+/**
+ * Publication ou vidéo Facebook publique, via le plugin officiel « Embedded Posts » en iframe
+ * (aucun SDK JavaScript). Seules les URL canoniques sont acceptées : les liens courts
+ * `/share/…` ne sont pas lus par le plugin, il faut l’URL donnée par « Intégrer » sur Facebook.
+ */
+const facebook: EmbedProvider = {
+  id: 'facebook',
+  name: 'Facebook',
+  toEmbedUrl(url) {
+    const host = url.hostname.replace(/^(www|m|web)\./, '')
+    if (host !== 'facebook.com') return null
+    const path = url.pathname
+    const isVideo = /^\/[^/]+\/videos\/(?:[^/]+\/)?\d+\/?$/.test(path) || path === '/video.php'
+    const isPost =
+      /^\/[^/]+\/posts\/[\w.-]+\/?$/.test(path) ||
+      /^\/[^/]+\/photos\/[\w./-]+$/.test(path) ||
+      /^\/photos?\/[\w./-]+$/.test(path) ||
+      path === '/permalink.php' ||
+      path === '/photo.php'
+    if (!isVideo && !isPost) return null
+    // On ne garde que les paramètres qui identifient la publication (pas de traceurs).
+    const params = new URLSearchParams()
+    for (const key of ['story_fbid', 'id', 'fbid', 'v']) {
+      const value = url.searchParams.get(key)
+      if (value && /^[\w.-]+$/.test(value)) params.set(key, value)
+    }
+    const query = params.toString()
+    const href = `https://www.facebook.com${path}${query ? `?${query}` : ''}`
+    const plugin = isVideo ? 'video' : 'post'
+    return `https://www.facebook.com/plugins/${plugin}.php?href=${encodeURIComponent(href)}&show_text=true&width=500`
+  },
+}
+
 export const videoProviders = [youtube, vimeo]
-export const embedProviders = [youtube, vimeo, googleMaps, soundcloud, spotify]
+export const embedProviders = [youtube, vimeo, googleMaps, soundcloud, spotify, facebook]
 
 export function resolveEmbed(
   raw: unknown,

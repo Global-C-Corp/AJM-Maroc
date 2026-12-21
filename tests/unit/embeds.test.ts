@@ -24,6 +24,31 @@ describe('resolveEmbed', () => {
     expect(resolveEmbed(42)).toBeNull()
   })
 
+  it('Facebook : publication et vidéo publiques → plugin officiel en iframe', () => {
+    const post = resolveEmbed(
+      'https://www.facebook.com/AJMaroc/posts/pfbid02abcDEF123?__cft__[0]=tracker&mibextid=xyz',
+    )
+    expect(post?.provider.id).toBe('facebook')
+    expect(post?.src).toBe(
+      'https://www.facebook.com/plugins/post.php?href=' +
+        encodeURIComponent('https://www.facebook.com/AJMaroc/posts/pfbid02abcDEF123') +
+        '&show_text=true&width=500',
+    )
+    expect(
+      resolveEmbed('https://m.facebook.com/permalink.php?story_fbid=123&id=456&ref=share')?.src,
+    ).toContain(encodeURIComponent('https://www.facebook.com/permalink.php?story_fbid=123&id=456'))
+    expect(resolveEmbed('https://www.facebook.com/AJMaroc/videos/1234567890/')?.src).toContain(
+      'https://www.facebook.com/plugins/video.php?href=',
+    )
+  })
+
+  it('Facebook : refuse les liens courts, les pages et les autres domaines', () => {
+    expect(resolveEmbed('https://www.facebook.com/share/p/1FaQs8YFDR/')).toBeNull()
+    expect(resolveEmbed('https://www.facebook.com/AJMaroc')).toBeNull()
+    expect(resolveEmbed('https://facebook.com.evil.example/AJMaroc/posts/1')).toBeNull()
+    expect(resolveEmbed('https://www.facebook.com/AJMaroc/posts/1', videoProviders)).toBeNull()
+  })
+
   it('les vidéos n’acceptent pas les autres fournisseurs', () => {
     const maps = 'https://www.google.com/maps/embed?pb=abc'
     expect(resolveEmbed(maps, embedProviders)?.provider.id).toBe('google-maps')

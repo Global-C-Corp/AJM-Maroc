@@ -1688,11 +1688,11 @@ export interface VideoBlock {
  */
 export interface EmbedBlock {
   /**
-   * Fournisseurs acceptés : YouTube, Vimeo, Google Maps, SoundCloud, Spotify. Aucun code HTML.
+   * Fournisseurs acceptés : YouTube, Vimeo, Google Maps, SoundCloud, Spotify, Facebook. Aucun code HTML.
    */
   url: string;
   title: string;
-  aspectRatio?: ('16/9' | '4/3' | '1/1' | 'audio') | null;
+  aspectRatio?: ('16/9' | '4/3' | '1/1' | 'audio' | 'portrait') | null;
   caption?: string | null;
   id?: string | null;
   blockName?: string | null;
