@@ -143,7 +143,7 @@ export function Footer({ locale, alternates, shownLocales, settings, sections }:
         </div>
 
         <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/18 pt-5 text-label text-blue-ribbon-200">
-          <span lang="fr">{format(t.footer.rights, { year })}</span>
+          <span lang={locale}>{format(t.footer.rights, { year })}</span>
           {/* TODO(AJM): « Mentions légales » et « Politique de confidentialité » quand les textes seront fournis. */}
           <ConsentSettingsButton label={t.footer.manageCookies} />
         </div>
