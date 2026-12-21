@@ -6,15 +6,15 @@ n’a été corrigée en silence** : elles sont listées ci-dessous pour arbitra
 
 ## 1. Périmètre traduit
 
-| Contenu                                                              | AR | HE | Source                                                 |
-| -------------------------------------------------------------------- | -- | -- | ------------------------------------------------------ |
-| Dictionnaires d’interface (parité des clés avec `fr.ts`)             | ✅ | ✅ | `src/lib/i18n/dictionaries/`                           |
-| Textes institutionnels (hero, association, cinq axes, pied de page)  | ✅ | ✅ | `src/content/institutional.ts`                         |
-| 19 articles (titre, chapeau, corps Lexical, SEO, OG, lieu, crédits, rôles des intervenants, documents joints) | ✅ | ✅ | `content/translations/{ar,he}/posts/` |
-| 11 projets (tous les champs localisés, y compris lieux, jalons, partenaires, chiffres clés, sources) | ✅ | ✅ | `content/translations/{ar,he}/projects/` |
-| 50 médias (texte alternatif, légende)                                | ✅ | ✅ | `content/translations/{ar,he}/media.json`              |
-| 47 partenaires (nom affiché)                                         | ✅ | ✅ | `content/translations/{ar,he}/partners.json`           |
-| Réglages du site (adresse du bureau, titres et descriptions SEO de l’accueil et des actualités) | ✅ | ✅ | `content/translations/{ar,he}/site-settings.json`      |
+| Contenu                                                                                                       | AR  | HE  | Source                                            |
+| ------------------------------------------------------------------------------------------------------------- | --- | --- | ------------------------------------------------- |
+| Dictionnaires d’interface (parité des clés avec `fr.ts`)                                                      | ✅  | ✅  | `src/lib/i18n/dictionaries/`                      |
+| Textes institutionnels (hero, association, cinq axes, pied de page)                                           | ✅  | ✅  | `src/content/institutional.ts`                    |
+| 19 articles (titre, chapeau, corps Lexical, SEO, OG, lieu, crédits, rôles des intervenants, documents joints) | ✅  | ✅  | `content/translations/{ar,he}/posts/`             |
+| 11 projets (tous les champs localisés, y compris lieux, jalons, partenaires, chiffres clés, sources)          | ✅  | ✅  | `content/translations/{ar,he}/projects/`          |
+| 50 médias (texte alternatif, légende)                                                                         | ✅  | ✅  | `content/translations/{ar,he}/media.json`         |
+| 47 partenaires (nom affiché)                                                                                  | ✅  | ✅  | `content/translations/{ar,he}/partners.json`      |
+| Réglages du site (adresse du bureau, titres et descriptions SEO de l’accueil et des actualités)               | ✅  | ✅  | `content/translations/{ar,he}/site-settings.json` |
 
 Le texte source figé de chaque document est dans `content/translations/source/`. La migration de
 contenu compare la base à ce texte avant d’écrire ; un document dont le français a changé depuis
@@ -50,7 +50,7 @@ traduction donne la forme correcte et l’écart est signalé ici.
 - posts/9 [20]/[30] : David Govrin est présenté comme « ambassadeur d'Israël à Rabat » alors que [3] parle du « Bureau de Liaison d'Israël à Rabat » ; traduit fidèlement, à vérifier par AJM.
 - posts/10 [0] : nom de l'association écrit « l'Association des Amis du Judaïsme Marocain (A.J.M.) » au lieu du nom officiel « Association Les Amis du Judaïsme Marocain (AJM) » ; AR/HE utilisent le nom officiel. Espace manquante dans « marocain.Cette ».
 - posts/11 [0] : nom écrit « L'Association des Amis du Judaïsme Marocain (AJM) » au lieu du nom officiel ; AR/HE utilisent le nom officiel.
-- posts/12 titre : double espace dans « culture judéo-marocaine  à travers » ; sigle écrit « L'A.J.M. ».
+- posts/12 titre : double espace dans « culture judéo-marocaine à travers » ; sigle écrit « L'A.J.M. ».
 - posts/12 [0] : nom écrit « l'Association des Amis du Judaïsme Marocain (A.J.M.) » ; année de l'événement absente (« les 28, 29 et 30 avril »), non ajoutée en AR/HE.
 - posts/14 titre : « La 3é édition » (abréviation : « 3e »). [8] « le four, le hammam juifs » (accord ambigu).
 - posts/15 titre : « A la découverte » (accent : « À ») ; « la Culture amazigh Judéo-Marocaine » (accord et majuscules). Corps : « amazigh » invariable par endroits, « amazighe » ailleurs.
@@ -70,12 +70,22 @@ traduction donne la forme correcte et l’écart est signalé ici.
 - **EN — villes** : les champs `city` (lieux des projets) étaient partagés entre langues ; la
   migration de localisation a recopié la valeur française dans chaque langue. L’anglais affiche
   donc « Londres » (comme avant la migration) ; à traduire en EN par AJM.
-- **EN — indexation du projet 6** : statut d’indexation EN stocké antérieur aux derniers critères ;
-  laissé tel quel (seules les langues AR / HE ont été recalculées).
+- **Indexation FR / EN des projets périmée** : les statuts stockés datent d’avant les dernières
+  modifications (ex. « Projets éducatifs » : FR évalué le 21/12 à 02:39 avec un critère « relecture
+  humaine » qui ne concerne pas le français ; EN évalué avant sa relecture de 14:59). Laissés tels
+  quels : seules les langues AR / HE ont été recalculées. Conséquence : « Projets éducatifs » est
+  `index` en AR / HE (tous les critères satisfaits) mais `noindex` en FR / EN. Pour mettre FR / EN à
+  jour : ouvrir le projet dans l’admin et l’enregistrer.
 - **Presse** : les éléments 6 (SNRT News) et 8 (Times Of Israel) ont un titre d’article mais pas de
   langue renseignée ; le site suppose le français. À renseigner dans l’admin.
-- **Pages projet FR** : toutes `noindex` sauf « Projets éducatifs » (grille de complétude non
-  satisfaite, situation antérieure). Les pages AR / HE suivent la même grille.
+- **Pages projet** : toutes `noindex` en FR / EN (grille de complétude non satisfaite ou statut
+  périmé, voir ci-dessus). En AR / HE, seule « Projets éducatifs » est indexable.
+- **Médias ajoutés pendant la mission** : 17 logos (ids 57 à 73) ont été téléversés le 21/12 entre
+  17:43 et 18:20, après l’export. Ils ne sont pas dans la migration ; leurs textes alternatifs
+  restent en français (statut `error` : aucun fournisseur de traduction configuré). Sans effet
+  visible : un logo de partenaire prend comme texte alternatif le nom du partenaire, traduit.
+  Les médias 57 (Nordic Center) et 58 (UM6P) n’ont de texte alternatif qu’en anglais (téléversés
+  avec l’admin en anglais) : à compléter en français.
 - **Hash source** : 17 articles sur 19 avaient un hash source périmé et les projets n’en avaient
   pas (situation antérieure). La migration de contenu les recalcule ; une réouverture FR sans
   modification ne relance donc aucune traduction (testé).
@@ -91,17 +101,21 @@ traduction donne la forme correcte et l’écart est signalé ici.
 - Noms des partenaires : désormais localisés (champ `Partners.name`), mais hors du flux de
   traduction automatique ; une modification FR d’un nom doit être reportée à la main dans EN / AR / HE.
 - Aucune indexation forcée : `noindex` et grille de complétude inchangés.
+- Ouverture publique : AR / HE ajoutés aux langues de production (`productionDefault`,
+  `src/lib/i18n/public.ts`). Pour refermer une langue sans redéployer : `PUBLIC_LOCALES` sur Vercel.
 
 ## 6. Contrôles effectués
 
-| Contrôle                                                                                     | Résultat |
-| -------------------------------------------------------------------------------------------- | -------- |
-| Parité des clés `fr` = `en` = `ar` = `he`, variables identiques, aucun libellé vide ou en français | ✅ `tests/unit/i18n-dictionaries.test.ts` |
-| Contenus éditoriaux AR / HE complets, même structure Lexical que le FR, aucun mot français hors noms propres | ✅ `tests/unit/editorial-translations.test.ts` (62 tests) |
-| Migration sur copie de la production : 256 écritures, 0 document ignoré, FR / EN identiques avant / après | ✅ |
-| Migration sur base vide : aucune écriture, aucun échec                                         | ✅ |
-| Rendu de 52 URL AR / HE : 200, `lang` / `dir` corrects, canonical, hreflang, sitemap, robots    | ✅ |
-| Aucun repli français visible (accueil, actualités, projets, MADEM, 3 articles, desktop + mobile) | ✅ `tests/e2e/i18n-ar-he.spec.ts` (20 tests) |
-| Captures RTL desktop / mobile (accueil, MADEM, article, listes) sans débordement horizontal   | ✅ |
-| `pnpm lint`, `pnpm typecheck`, `pnpm test` (393), `pnpm test:int` (41), `pnpm build`         | ✅ |
-| `pnpm test:e2e` sur la copie de production                                                    | 79 ✅, 4 ❌ dans `projects.spec.ts` : ce fichier suppose le seed de démonstration (bloc `#definition`, EN non relu) ; sans lien avec AR / HE |
+| Contrôle                                                                                                                                                                                                                                                                       | Résultat                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parité des clés `fr` = `en` = `ar` = `he`, variables identiques, aucun libellé vide ou en français                                                                                                                                                                             | ✅ `tests/unit/i18n-dictionaries.test.ts`                                                                                                    |
+| Contenus éditoriaux AR / HE complets, même structure Lexical que le FR, aucun mot français hors noms propres                                                                                                                                                                   | ✅ `tests/unit/editorial-translations.test.ts` (62 tests)                                                                                    |
+| Migration sur copie de la production : 256 écritures, 0 document ignoré, FR / EN identiques avant / après                                                                                                                                                                      | ✅                                                                                                                                           |
+| Migration sur base vide : aucune écriture, aucun échec                                                                                                                                                                                                                         | ✅                                                                                                                                           |
+| Rendu de 52 URL AR / HE : 200, `lang` / `dir` corrects, canonical, hreflang, sitemap, robots                                                                                                                                                                                   | ✅                                                                                                                                           |
+| Aucun repli français visible (accueil, actualités, projets, MADEM, 3 articles, desktop + mobile)                                                                                                                                                                               | ✅ `tests/e2e/i18n-ar-he.spec.ts` (20 tests)                                                                                                 |
+| Captures RTL desktop / mobile (accueil, MADEM, article, listes) sans débordement horizontal                                                                                                                                                                                    | ✅                                                                                                                                           |
+| `pnpm lint`, `pnpm typecheck`, `pnpm test` (393), `pnpm test:int` (41), `pnpm build`                                                                                                                                                                                           | ✅                                                                                                                                           |
+| Production (Neon) avant écriture : snapshot `before-ar-he-full-translation` (21/12, 18:04 UTC), remplaçant l’ancien snapshot du 13/12 (quota d’un snapshot sur le plan gratuit)                                                                                                | ✅                                                                                                                                           |
+| Production après migrations : empreintes des lignes FR et EN identiques avant / après (9 tables localisées, statuts EN des articles et projets, anciennes valeurs partagées) ; 19 articles, 11 projets et 50 médias `up-to-date` en AR et HE, aucune erreur, `reviewedBy` vide | ✅                                                                                                                                           |
+| `pnpm test:e2e` sur la copie de production                                                                                                                                                                                                                                     | 79 ✅, 4 ❌ dans `projects.spec.ts` : ce fichier suppose le seed de démonstration (bloc `#definition`, EN non relu) ; sans lien avec AR / HE |

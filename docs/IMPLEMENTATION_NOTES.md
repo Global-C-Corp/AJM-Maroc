@@ -63,11 +63,11 @@ développement (PDF de test générés par le code).
 
 ### Pages projet et SEO (D-06, plan `docs/plans/seo-pages-projet.md`)
 
-- Langues publiques (D5) : `PUBLIC_LOCALES`, sinon `fr,en` sur le site de production et toutes
-  les langues ailleurs. « Production » a une seule définition (`isProductionSite`,
-  `src/lib/site-url.ts`), partagée avec robots.txt : `VERCEL_ENV=production`, ou
-  `NODE_ENV=production` hors Vercel. Conséquence : `pnpm build && pnpm start` en local sert
-  `fr,en` ; pour les tests e2e AR / HE, construire et démarrer avec `PUBLIC_LOCALES=fr,en,ar,he`.
+- Langues publiques (D5) : `PUBLIC_LOCALES`, sinon `fr,en,ar,he` sur le site de production
+  (AR / HE ouverts le 21 décembre 2026, après la traduction intégrale) et toutes les langues
+  ailleurs. « Production » a une seule définition (`isProductionSite`, `src/lib/site-url.ts`),
+  partagée avec robots.txt : `VERCEL_ENV=production`, ou `NODE_ENV=production` hors Vercel. Pour
+  refermer une langue sans changer le code : définir `PUBLIC_LOCALES` (ex. `fr,en`) sur Vercel.
 - Traductions (D4) : hors français, une page projet n’est servie qu’avec une relecture humaine
   (`review.reviewedAt`), et n’est indexable que relue et à jour. Le forçage `force-index` (avec
   motif) ne lève jamais ce critère de langue (`force-index-language`).

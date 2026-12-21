@@ -87,11 +87,19 @@ describe('publicLocales (D5)', () => {
       'ar',
       'he',
     ])
+    // Production : les quatre langues depuis la traduction intégrale AR / HE.
     expect(publicLocales({ VERCEL_ENV: 'production' } as unknown as NodeJS.ProcessEnv)).toEqual([
       'fr',
       'en',
+      'ar',
+      'he',
     ]) // Même test que robots.txt : hébergement hors Vercel en production, preview Vercel.
-    expect(publicLocales({ NODE_ENV: 'production' } as NodeJS.ProcessEnv)).toEqual(['fr', 'en'])
+    expect(publicLocales({ NODE_ENV: 'production' } as NodeJS.ProcessEnv)).toEqual([
+      'fr',
+      'en',
+      'ar',
+      'he',
+    ])
     expect(
       publicLocales({ VERCEL_ENV: 'preview', NODE_ENV: 'production' } as NodeJS.ProcessEnv),
     ).toEqual(['fr', 'en', 'ar', 'he'])
