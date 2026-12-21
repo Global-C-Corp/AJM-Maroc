@@ -750,6 +750,9 @@ export interface Project {
  */
 export interface Partner {
   id: number;
+  /**
+   * Nom affiché ; saisir l’orthographe officielle dans chaque langue.
+   */
   name: string;
   /**
    * Regroupement de la section « Partenaires » de la page d’accueil.
@@ -1569,6 +1572,9 @@ export interface SiteSetting {
       }[]
     | null;
   contact?: {
+    /**
+     * Adresse rédigée dans chaque langue (arabe, hébreu…).
+     */
     officeAddress?: string | null;
     headOfficeAddress?: string | null;
     /**

@@ -1,5 +1,5 @@
 import { AJMIcon, type IconName } from '@/components/ui/Icon'
-import { LtrLines } from '@/components/ui/LtrLines'
+import { AddressLines, LtrLines } from '@/components/ui/LtrLines'
 import { getContactDelivery } from '@/lib/contact/delivery'
 import { getDictionary, type Locale } from '@/lib/i18n'
 import { homeSections } from '@/lib/i18n/routes'
@@ -28,8 +28,8 @@ export function Contact({
           icon: 'location-pin-3',
           label: t.contact.office,
           value: (
-            <address className="not-italic" lang="fr">
-              <LtrLines text={c.officeAddress} />
+            <address className="not-italic">
+              <AddressLines text={c.officeAddress} locale={locale} />
             </address>
           ),
         }

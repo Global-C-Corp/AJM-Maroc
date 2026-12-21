@@ -109,7 +109,7 @@ describe.skipIf(!hasDb)('traduction asynchrone (Posts)', () => {
       collection: 'posts',
       id,
       locale: 'fr',
-      data: { location: 'Rabat' },
+      data: { author: 'Rédaction de test' },
       overrideAccess: true,
     })
     expect(await pendingJobs()).toBe(0)

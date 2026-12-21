@@ -19,7 +19,11 @@ export function PressMediaItem({
   hidden?: boolean
 }) {
   const date = formatDate(item.publicationDate, locale)
-  const details = [item.articleTitle, date].filter(Boolean).join(' — ')
+  const title = item.articleTitle?.trim()
+  // Titre cité dans la langue de l’article ; sans langue saisie, langue source du site (FR).
+  const articleLang = item.language ?? 'fr'
+  const titleLang = title && articleLang !== locale ? articleLang : undefined
+  const details = [title, date].filter(Boolean).join(' — ')
   const body = (
     <>
       {item.logo && typeof item.logo === 'object' ? (
@@ -35,7 +39,13 @@ export function PressMediaItem({
           {item.name}
         </span>
       )}
-      {details ? <span className="visually-hidden">{details}</span> : null}
+      {title || date ? (
+        <span className="visually-hidden">
+          {title ? <span lang={titleLang}>{title}</span> : null}
+          {title && date ? ' — ' : null}
+          {date}
+        </span>
+      ) : null}
     </>
   )
   const classes =
@@ -52,6 +62,7 @@ export function PressMediaItem({
       href={item.url}
       target="_blank"
       rel="noopener noreferrer"
+      hrefLang={titleLang}
       tabIndex={hidden ? -1 : undefined}
       title={details || undefined}
       className={`${classes} hover:border-brand-strong`}

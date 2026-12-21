@@ -1,12 +1,15 @@
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 import { type JSXConvertersFunction, RichText } from '@payloadcms/richtext-lexical/react'
 import Image from 'next/image'
+import { Fragment } from 'react'
 
 import { availableLocales } from '@/lib/data/availability'
 import { toGalleryImages } from '@/lib/data/gallery'
 import { toImage } from '@/lib/data/media'
 import { embedProviders, resolveEmbed, videoProviders } from '@/lib/embeds'
 import { getDictionary, type Locale } from '@/lib/i18n'
+import { isolateLtr } from '@/lib/i18n/bidi'
+import { localeMeta } from '@/lib/i18n/config'
 import { postPath } from '@/lib/i18n/routes'
 import type { EmbedBlock, GalleryBlock, Post, ProgrammeBlock, VideoBlock } from '@/payload-types'
 
@@ -57,8 +60,27 @@ export function RichContent({ data, locale }: Props) {
       const target = availableLocales(post).includes(locale) ? locale : 'fr'
       return postPath(target, post.slug)
     }
+    const rtl = localeMeta[locale].dir === 'rtl'
     return {
       ...defaultConverters,
+      // Page RTL : e-mails, URL et téléphones isolés en LTR (ordre des caractères préservé).
+      text: (args) => {
+        const base = defaultConverters.text
+        const render = (node: typeof args.node) =>
+          typeof base === 'function' ? base({ ...args, node }) : node.text
+        const parts = rtl ? isolateLtr(args.node.text) : []
+        if (!parts.some((part) => typeof part === 'object')) return render(args.node)
+        return parts.map((part, i) => {
+          const rendered = render({ ...args.node, text: typeof part === 'string' ? part : part.ltr })
+          return typeof part === 'string' ? (
+            <Fragment key={i}>{rendered}</Fragment>
+          ) : (
+            <span key={i} dir="ltr">
+              {rendered}
+            </span>
+          )
+        })
+      },
       link: ({ node, nodesToJSX }) => {
         const children = nodesToJSX({ nodes: node.children })
         const fields = node.fields

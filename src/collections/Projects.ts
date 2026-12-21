@@ -159,7 +159,13 @@ const factsTab: Field[] = [
                 localized: true,
                 admin: { width: '40%' },
               },
-              { name: 'city', type: 'text', label: 'Ville', admin: { width: '35%' } },
+              {
+                name: 'city',
+                type: 'text',
+                label: 'Ville',
+                localized: true,
+                admin: { width: '35%' },
+              },
               {
                 name: 'country',
                 type: 'text',
@@ -198,7 +204,13 @@ const factsTab: Field[] = [
             fields: [
               { name: 'start', type: 'date', label: 'Début', admin: { width: '33%' } },
               { name: 'end', type: 'date', label: 'Fin', admin: { width: '33%' } },
-              { name: 'city', type: 'text', label: 'Ville', admin: { width: '34%' } },
+              {
+                name: 'city',
+                type: 'text',
+                label: 'Ville',
+                localized: true,
+                admin: { width: '34%' },
+              },
             ],
           },
           {
@@ -295,7 +307,13 @@ const evidenceTab: Field[] = [
             },
           },
           { name: 'endDate', type: 'date', label: 'Fin', admin: { width: '22%' } },
-          { name: 'place', type: 'text', label: 'Lieu', admin: { width: '38%' } },
+          {
+            name: 'place',
+            type: 'text',
+            label: 'Lieu',
+            localized: true,
+            admin: { width: '38%' },
+          },
         ],
       },
       { name: 'title', type: 'text', label: 'Titre', required: true, localized: true },
@@ -439,6 +457,7 @@ const relationsTab: Field[] = [
             name: 'period',
             type: 'text',
             label: 'Période',
+            localized: true,
             admin: { width: '40%', description: 'Ex. « 2022, 2023 ».' },
           },
         ],

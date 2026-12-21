@@ -102,7 +102,13 @@ export const SiteSettings: GlobalConfig = {
               type: 'group',
               label: 'Coordonnées',
               fields: [
-                { name: 'officeAddress', type: 'textarea', label: 'Bureau — adresse' },
+                {
+                  name: 'officeAddress',
+                  type: 'textarea',
+                  label: 'Bureau — adresse',
+                  localized: true,
+                  admin: { description: 'Adresse rédigée dans chaque langue (arabe, hébreu…).' },
+                },
                 { name: 'headOfficeAddress', type: 'textarea', label: 'Siège social — adresse' },
                 {
                   name: 'headOfficeConfirmed',

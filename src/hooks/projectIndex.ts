@@ -175,15 +175,19 @@ const sameResult = (doc: Doc, result: StoredCompleteness) => {
 }
 
 /**
- * Recalcule l’indexation d’un projet dans chaque locale (ou toutes sauf `except`) et n’écrit
+ * Recalcule l’indexation d’un projet dans chaque locale (ou `only`, sauf `except`) et n’écrit
  * que ce qui change. Écritures marquées pour ne relancer ni traduction ni recalcul.
  */
 export async function recomputeProjectIndex(
   payload: Payload,
   projectId: Id,
-  { except, req }: { except?: Locale; req?: PayloadRequest } = {},
+  {
+    except,
+    only,
+    req,
+  }: { except?: Locale; only?: readonly Locale[]; req?: PayloadRequest } = {},
 ): Promise<void> {
-  for (const locale of locales) {
+  for (const locale of only ?? locales) {
     if (locale === except) continue
     const doc = (await payload.findByID({
       collection: 'projects',

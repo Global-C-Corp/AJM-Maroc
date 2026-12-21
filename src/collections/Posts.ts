@@ -143,6 +143,7 @@ export const Posts: CollectionConfig = {
                   name: 'location',
                   type: 'text',
                   label: 'Lieu',
+                  localized: true,
                   admin: {
                     width: '50%',
                     description: 'Ex. « Rabat », « Essaouira, Bayt Dakira ».',
@@ -250,7 +251,7 @@ export const Posts: CollectionConfig = {
               labels: { singular: 'Contributeur', plural: 'Contributeurs' },
               fields: [
                 { name: 'name', type: 'text', label: 'Nom', required: true },
-                { name: 'role', type: 'text', label: 'Rôle' },
+                { name: 'role', type: 'text', label: 'Rôle', localized: true },
               ],
             },
             {
@@ -260,7 +261,12 @@ export const Posts: CollectionConfig = {
               hasMany: true,
               label: 'Partenaires associés',
             },
-            { name: 'credits', type: 'textarea', label: 'Crédits (photos, sources…)' },
+            {
+              name: 'credits',
+              type: 'textarea',
+              label: 'Crédits (photos, sources…)',
+              localized: true,
+            },
           ],
         },
         {

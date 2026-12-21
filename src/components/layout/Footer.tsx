@@ -1,7 +1,7 @@
 import Link from 'next/link'
 
 import { ConsentSettingsButton } from '@/components/consent/ConsentSettingsButton'
-import { LtrLines } from '@/components/ui/LtrLines'
+import { AddressLines } from '@/components/ui/LtrLines'
 import { format, getDictionary, localeMeta, type Locale } from '@/lib/i18n'
 import { homeAnchor, homePath, newsPath, projectsPath } from '@/lib/i18n/routes'
 import { PROJECT_PAGES_LIVE } from '@/lib/projects/pages'
@@ -78,8 +78,8 @@ export function Footer({ locale, alternates, shownLocales, settings, sections }:
               <h2 className={heading}>{t.footer.addressHeading}</h2>
               <address className="mt-3.5 flex max-w-[38ch] flex-col gap-1 text-body-s text-blue-ribbon-200 not-italic">
                 {contact.officeAddress ? (
-                  <span lang="fr">
-                    <LtrLines text={contact.officeAddress} />
+                  <span>
+                    <AddressLines text={contact.officeAddress} locale={locale} />
                   </span>
                 ) : null}
                 {contact.phone ? (

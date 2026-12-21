@@ -28,7 +28,14 @@ export const Partners: CollectionConfig = {
     ],
   },
   fields: [
-    { name: 'name', type: 'text', label: 'Nom', required: true },
+    {
+      name: 'name',
+      type: 'text',
+      label: 'Nom',
+      required: true,
+      localized: true,
+      admin: { description: 'Nom affiché ; saisir l’orthographe officielle dans chaque langue.' },
+    },
     {
       name: 'category',
       type: 'select',
