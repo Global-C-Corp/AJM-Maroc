@@ -4,8 +4,8 @@
  * ⚠️ Texte institutionnel à utiliser EXACTEMENT — ne pas reformuler sans instruction AJM.
  * Version française révisée et validée par AJM pour la page d’accueil.
  *
- * Les versions EN / AR / HE sont des traductions de travail dérivées du français source.
- * Elles restent soumises à une relecture humaine AJM avant validation éditoriale définitive.
+ * La version anglaise a été confirmée par AJM. Les versions AR / HE restent des traductions
+ * de travail soumises à une relecture humaine avant validation éditoriale définitive.
  */
 import type { Locale } from '@/lib/i18n/config'
 
@@ -27,7 +27,7 @@ export const heroTitle: Localized = {
 
 /**
  * Accroche du hero, titre de la section « L’association » et axes : rédaction française validée.
- * EN / AR / HE : traductions de travail à relire et valider par AJM.
+ * EN : traduction confirmée par AJM. AR / HE : traductions de travail à relire et valider.
  */
 export const heroLede: Localized = {
   fr: 'Créée en 2016, l’AJM œuvre à la sauvegarde du patrimoine juif marocain, au développement de la connaissance de la culture judéo-marocaine et à la reconnaissance de sa place dans l’histoire et l’identité nationale.',
