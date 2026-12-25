@@ -53,7 +53,7 @@ export function HeroDocumentCard({
         aria-hidden="true"
         {...documentDataAttributes(doc)}
         className={cx(
-          'block self-center transition-transform duration-200 hover:-translate-y-[3px] motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+          'block self-center transition-transform duration-200 hover:-translate-y-1 motion-reduce:transition-none motion-reduce:hover:translate-y-0',
           thumb &&
             'overflow-hidden rounded-[3px] shadow-[0_0_0_1px_rgb(17_34_90/0.08),0_10px_22px_rgb(17_34_90/0.28)]',
         )}
@@ -73,7 +73,7 @@ export function HeroDocumentCard({
         )}
       </a>
       <div className="min-w-0">
-        <p className="text-xs leading-snug font-semibold tracking-[0.08em] text-brand-strong uppercase">
+        <p className="text-[0.8125rem] leading-snug font-medium text-brand-strong">
           {format(t.documents.heroType, { type: doc.typeLabel })}
         </p>
         <p

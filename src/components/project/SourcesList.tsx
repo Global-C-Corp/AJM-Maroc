@@ -30,7 +30,7 @@ export function SourcesList({ project, locale }: { project: Project; locale: Loc
               key={source.id ?? index}
               className="grid grid-cols-[6.5em_minmax(0,1fr)] gap-x-4 text-body-s"
             >
-              <span className="pt-0.5 text-[0.8125rem] font-semibold tracking-wide text-fg-muted uppercase">
+              <span className="pt-0.5 text-[0.8125rem] font-medium text-fg-muted">
                 {p.sourceTypes[source.sourceType]}
               </span>
               <span>

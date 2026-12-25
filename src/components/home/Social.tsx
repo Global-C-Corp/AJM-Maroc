@@ -44,7 +44,7 @@ export function Social({
                   href={profile.url}
                   target="_blank"
                   rel="noopener noreferrer me"
-                  className="inline-flex min-h-12 items-center gap-2.5 rounded-md bg-white px-[18px] font-semibold text-deep transition-colors hover:bg-bg-subtle"
+                  className="inline-flex min-h-12 items-center gap-2.5 rounded-md bg-white px-5 font-semibold text-deep transition-colors hover:bg-bg-subtle"
                 >
                   {icon ? <AJMIcon name={icon} size={24} /> : null}
                   {networkName(profile.network)}

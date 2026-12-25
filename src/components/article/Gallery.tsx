@@ -107,7 +107,7 @@ export function Gallery({
                   alt=""
                   fill
                   sizes="(min-width: 561px) 240px, 50vw"
-                  className="object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+                  className="object-cover transition-opacity duration-150 group-hover:opacity-90"
                 />
                 {more ? (
                   <span

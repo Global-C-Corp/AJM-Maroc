@@ -96,7 +96,7 @@ export function ProjectCard({
     </>
   )
   const classes =
-    'flex w-full flex-col gap-2.5 rounded-lg border border-border bg-surface px-3 pt-3 pb-[18px]'
+    'flex w-full flex-col gap-2.5 rounded-lg border border-border bg-surface px-3 pt-3 pb-5'
   if (pageHref) {
     return (
       <Link href={pageHref} className={cx(classes, 'group')}>

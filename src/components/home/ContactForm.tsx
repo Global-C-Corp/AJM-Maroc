@@ -314,7 +314,7 @@ export function ContactForm({
           type="submit"
           disabled={status.state === 'sending'}
           aria-disabled={status.state === 'sending'}
-          className="inline-flex min-h-12 items-center rounded-md bg-brand px-[26px] text-button text-on-brand transition-colors hover:bg-brand-hover disabled:opacity-70"
+          className="inline-flex min-h-12 items-center rounded-md bg-brand px-7 text-button text-on-brand transition-colors hover:bg-brand-hover disabled:opacity-70"
         >
           {status.state === 'sending' ? labels.sending : labels.submit}
         </button>

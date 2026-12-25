@@ -81,7 +81,7 @@ export function NewsArchive({
               ].map((stat) => (
                 <div key={stat.label} className="flex flex-col-reverse">
                   <dt className="text-label font-normal text-on-brand-muted">{stat.label}</dt>
-                  <dd className="font-heading text-[2.125rem] leading-none font-bold text-white">
+                  <dd className="font-heading text-[2.125rem] leading-none font-semibold text-white">
                     {stat.value}
                   </dd>
                 </div>

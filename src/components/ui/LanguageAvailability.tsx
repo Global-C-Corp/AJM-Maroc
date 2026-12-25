@@ -49,7 +49,7 @@ export function LanguageAvailability({
                   <b aria-current="true" className="font-semibold">
                     {name}
                   </b>
-                  <span className="rounded-[6px] bg-accent px-[7px] py-px text-[0.8125rem] text-on-accent">
+                  <span className="rounded-[6px] bg-accent px-2 py-px text-[0.8125rem] text-on-accent">
                     {t.language.statusCurrent}
                   </span>
                 </>

@@ -110,12 +110,12 @@ export function ProjectHero({
           {definition ? (
             <p
               id="definition"
-              className="mt-[18px] max-w-[58ch] text-[clamp(1.1875rem,1.05rem+0.45vw,1.375rem)] leading-[1.5] font-medium"
+              className="mt-4 max-w-[58ch] text-[clamp(1.1875rem,1.05rem+0.45vw,1.375rem)] leading-[1.5] font-medium"
             >
               {definition}
             </p>
           ) : project.description ? (
-            <p className="mt-[18px] max-w-[58ch] text-[clamp(1.1875rem,1.05rem+0.45vw,1.375rem)] leading-[1.5] font-medium">
+            <p className="mt-4 max-w-[58ch] text-[clamp(1.1875rem,1.05rem+0.45vw,1.375rem)] leading-[1.5] font-medium">
               {project.description}
             </p>
           ) : null}

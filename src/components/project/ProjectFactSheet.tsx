@@ -13,7 +13,7 @@ import {
 } from '@/lib/projects/view'
 import type { Project } from '@/payload-types'
 
-export const factBox = 'rounded-lg bg-bg-subtle p-[22px]'
+export const factBox = 'rounded-lg bg-bg-subtle p-6'
 const linkClass = 'font-semibold text-brand-strong underline underline-offset-[3px]'
 
 /**
@@ -148,12 +148,12 @@ export function NextEditionBox({
   return (
     <section
       aria-labelledby={`next-edition-title-${idSuffix}`}
-      className="rounded-lg border-[1.5px] border-dashed border-brand bg-surface p-[22px]"
+      className="rounded-lg border-[1.5px] border-dashed border-brand bg-surface p-6"
     >
       <h2 id={`next-edition-title-${idSuffix}`} className="mb-3.5 text-card">
         {p.nextTitle}
       </h2>
-      <p className="font-heading text-[1.625rem] leading-[1.1] font-bold">
+      <p className="font-heading text-[1.625rem] leading-[1.1] font-semibold">
         {when ? <time dateTime={isoDate(next?.start)}>{when}</time> : p.nextTbd}
       </p>
       {next?.city ? <p className="mt-1.5 text-body-s">{next.city}</p> : null}
@@ -176,7 +176,7 @@ export function NextEditionBox({
       ) : null}
       <a
         href="#participer"
-        className="icons-on-brand mt-3.5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-brand px-[18px] text-button text-white transition-colors hover:bg-brand-strong"
+        className="icons-on-brand mt-3.5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-brand px-5 text-button text-white transition-colors hover:bg-brand-strong"
       >
         <AJMIcon name="mail-send-envelope" size={20} />
         {p.notify}

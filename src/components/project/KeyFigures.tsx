@@ -30,7 +30,7 @@ export function KeyFigures({ project, locale }: { project: Project; locale: Loca
                 key={figure.id ?? index}
                 className="grid content-start gap-1.5 border-t-4 border-accent pt-4"
               >
-                <b className="font-heading text-[clamp(2.75rem,1.9rem+2.6vw,3.75rem)] leading-none font-bold text-brand-strong">
+                <b className="font-heading text-[clamp(2.75rem,1.9rem+2.6vw,3.75rem)] leading-none font-semibold text-brand-strong">
                   {figure.value}
                 </b>
                 <span className="font-semibold">{figure.label}</span>

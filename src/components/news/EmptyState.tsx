@@ -22,7 +22,7 @@ export function EmptyState({
       {action ? (
         <Link
           href={action.href}
-          className="mt-1 inline-flex min-h-12 items-center rounded-md bg-brand px-[22px] text-button text-on-brand transition-colors hover:bg-brand-hover"
+          className="mt-1 inline-flex min-h-12 items-center rounded-md bg-brand px-6 text-button text-on-brand transition-colors hover:bg-brand-hover"
         >
           {action.label}
         </Link>

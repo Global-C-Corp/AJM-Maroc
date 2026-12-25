@@ -107,7 +107,7 @@ export function MilestonesTimeline({
                   <h3 className="text-card">{m.title}</h3>
                   {m.summary ? <p className="text-body-s">{m.summary}</p> : null}
                   {post || source || docs.length ? (
-                    <span className="flex flex-wrap gap-x-[18px]">
+                    <span className="flex flex-wrap gap-x-4">
                       {post || source ? (
                         <a
                           href={(post ?? source)!}

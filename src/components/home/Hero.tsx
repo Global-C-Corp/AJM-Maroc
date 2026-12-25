@@ -8,8 +8,8 @@ import { homeAnchor, newsPath } from '@/lib/i18n/routes'
 /** Classes des deux boutons du bandeau bleu (maquette : `.btn` jaune et `.btn-line`). */
 export const onBrandButton = {
   solid:
-    'inline-flex min-h-12 items-center rounded-md bg-accent px-[22px] font-semibold text-on-accent transition-colors hover:bg-accent-hover',
-  line: 'inline-flex min-h-12 items-center rounded-md px-[22px] font-semibold text-white shadow-[inset_0_0_0_1.5px_rgb(255_255_255/0.7)] transition-colors hover:bg-white/12',
+    'inline-flex min-h-12 items-center rounded-md bg-accent px-6 font-semibold text-on-accent transition-colors hover:bg-accent-hover',
+  line: 'inline-flex min-h-12 items-center rounded-md px-6 font-semibold text-white shadow-[inset_0_0_0_1.5px_rgb(255_255_255/0.7)] transition-colors hover:bg-white/12',
 }
 
 /** Hero de la landing : suite du bandeau bleu de l’en-tête, titre, accroche, appels à l’action, arcade. */

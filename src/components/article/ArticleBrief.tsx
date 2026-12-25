@@ -7,7 +7,7 @@ import { format, getDictionary, type Locale } from '@/lib/i18n'
 import { newsPath, postPath } from '@/lib/i18n/routes'
 import type { Post, Project } from '@/payload-types'
 
-const box = 'rounded-lg bg-bg-subtle p-[22px]'
+const box = 'rounded-lg bg-bg-subtle p-6'
 const boxTitle = 'mb-3 text-card'
 
 /**

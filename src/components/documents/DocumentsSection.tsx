@@ -41,7 +41,7 @@ export function ProjectDocumentsSection({
           locale={locale}
           className="mt-8"
         />
-        <p className="mt-[18px] text-label font-normal text-fg-muted">{t.projectFoot}</p>
+        <p className="mt-4 text-label font-normal text-fg-muted">{t.projectFoot}</p>
       </div>
     </section>
   )
@@ -78,7 +78,7 @@ export function ArticleDocumentsSection({
         variant="compact"
         idPrefix="article"
         locale={locale}
-        className="mt-[18px]"
+        className="mt-4"
       />
     </section>
   )

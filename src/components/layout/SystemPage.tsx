@@ -32,7 +32,11 @@ export function SystemPage({ children }: { children: (locale: Locale) => ReactNo
             className="flex items-center gap-3 rounded-md text-white"
           >
             <BrandMark />
-            <b lang="fr" dir="ltr" className="font-heading text-[1.875rem] leading-none font-bold">
+            <b
+              lang="fr"
+              dir="ltr"
+              className="font-heading text-[1.875rem] leading-none font-semibold"
+            >
               AJM
             </b>
           </Link>

@@ -76,7 +76,7 @@ export function ExternalEmbed({
               onClick={() => setLoaded(true)}
               aria-label={`${audio || aspectRatio === 'portrait' ? labels.load : labels.play} — ${title}`}
               className={cx(
-                'grid shrink-0 place-items-center rounded-full bg-accent text-deep shadow-[0_0_0_10px_rgb(255_213_40/0.25)] transition-transform hover:scale-105',
+                'grid shrink-0 place-items-center rounded-full bg-accent text-deep transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white',
                 audio ? 'size-14' : 'size-[76px]',
               )}
             >

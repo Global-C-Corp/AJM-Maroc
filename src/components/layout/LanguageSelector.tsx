@@ -66,7 +66,7 @@ export function LanguageSelector({ locale, alternates, shownLocales, labels }: P
                     <li key={code}>
                       <span aria-current="true" className={row}>
                         <b className="font-semibold">{name}</b>
-                        <span className="rounded-[6px] bg-accent px-[7px] py-px text-[0.8125rem] text-on-accent">
+                        <span className="rounded-[6px] bg-accent px-2 py-px text-[0.8125rem] text-on-accent">
                           {labels.statusCurrent}
                           <span className="visually-hidden"> ({labels.current})</span>
                         </span>

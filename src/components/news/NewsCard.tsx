@@ -63,13 +63,13 @@ function Thumb({
           sizes={imageSizes[layout]}
           alt=""
           priority={priority}
-          className="transition-transform duration-300 group-hover:scale-[1.03]"
+          className="transition-opacity duration-150 group-hover:opacity-90"
         />
       ) : (
         <ZelligePanel
           zellige={zelligeAt(post.id)}
           shade
-          className="transition-transform duration-300 group-hover:scale-[1.03]"
+          className="transition-opacity duration-150 group-hover:opacity-90"
         />
       )}
       {post.project ? (
@@ -111,7 +111,7 @@ export function PostMeta({
   return (
     <dl
       className={cx(
-        'flex flex-wrap gap-x-[18px] gap-y-1 text-label font-normal text-fg-muted',
+        'flex flex-wrap gap-x-4 gap-y-1 text-label font-normal text-fg-muted',
         className,
       )}
     >
@@ -164,7 +164,7 @@ export function NewsCard({
     return (
       <article className="group relative flex h-full overflow-hidden rounded-lg border border-border bg-surface max-[900px]:grid max-[900px]:grid-cols-[minmax(0,38%)_minmax(0,1fr)] min-[901px]:flex-col">
         <Thumb post={post} layout={layout} />
-        <div className="flex flex-col gap-2 px-5 pt-1 pb-[22px] max-[900px]:pt-4 min-[901px]:pt-4">
+        <div className="flex flex-col gap-2 px-5 pt-1 pb-6 max-[900px]:pt-4 min-[901px]:pt-4">
           {why ? (
             <span className="text-[0.8125rem] font-semibold text-brand-strong">{why}</span>
           ) : null}

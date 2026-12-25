@@ -118,9 +118,9 @@ export function DocumentCard({
       className={cx(
         'grid items-center gap-x-7 gap-y-4 rounded-lg border border-border bg-surface',
         full
-          ? 'grid-cols-[88px_minmax(0,1fr)_auto] px-[26px] py-[22px] max-[720px]:grid-cols-[64px_minmax(0,1fr)]'
-          : 'grid-cols-[64px_minmax(0,1fr)_auto] px-5 py-[18px] max-[720px]:grid-cols-[56px_minmax(0,1fr)]',
-        'max-[720px]:gap-x-4 max-[720px]:gap-y-3.5 max-[720px]:p-[18px]',
+          ? 'grid-cols-[88px_minmax(0,1fr)_auto] px-7 py-6 max-[720px]:grid-cols-[64px_minmax(0,1fr)]'
+          : 'grid-cols-[64px_minmax(0,1fr)_auto] px-5 py-5 max-[720px]:grid-cols-[56px_minmax(0,1fr)]',
+        'max-[720px]:gap-x-4 max-[720px]:gap-y-3.5 max-[720px]:p-5',
       )}
     >
       {doc.thumbnail ? (
@@ -143,7 +143,7 @@ export function DocumentCard({
         />
       )}
       <div className="min-w-0">
-        <p className="text-[0.8125rem] leading-snug font-semibold tracking-[0.06em] text-brand-strong uppercase">
+        <p className="text-[0.8125rem] leading-snug font-medium text-brand-strong">
           {doc.typeLabel}
         </p>
         <Heading

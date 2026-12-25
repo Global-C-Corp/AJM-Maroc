@@ -28,7 +28,7 @@ export function Association({ locale }: { locale: Locale }) {
           </h2>
           <div {...fallbackAttrs(text, locale)}>
             {institutionalParagraphs(text.text).map((paragraph) => (
-              <p key={paragraph.slice(0, 24)} className="mt-[18px] max-w-[62ch]">
+              <p key={paragraph.slice(0, 24)} className="mt-4 max-w-[62ch]">
                 {paragraph}
               </p>
             ))}
